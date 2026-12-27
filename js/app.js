@@ -6,7 +6,8 @@ const sorted=()=>{const o=Object.fromEntries(MOODS.map((m,i)=>[m.k,i]));return S
 const darkNow=()=>document.documentElement.dataset.theme==='dark';
 const applyTheme=dark=>{document.documentElement.dataset.theme=dark?'dark':'light';L.set('theme',dark?'dark':'light');const b=$('[data-a="theme"]',TOP);if(b){b.setAttribute('aria-pressed',String(dark));b.title=dark?'切回浅色':'切到深色';b.innerHTML=dark?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z"/></svg>'}};
 window.setMood=k=>{const m=MOOD[k],s=document.documentElement.style;s.setProperty('--f',m.f);s.setProperty('--t',m.t);$('meta[name=theme-color]').content=darkNow()?'#16130f':m.f};
-const head=()=>{if(TOP.firstChild)return;TOP.innerHTML=`<a class="logo" href="#/" aria-label="Gus的书桌">${DeskSwitch.svg(DeskSwitch.BOOK)}</a><nav class="bar" aria-label="十二情绪"><div class="sw">${MOODS.map(m=>`<button data-m="${m.k}" style="background-color:${m.f};background-image:url(mood/${m.k}_b.webp?2)" title="${m.z}" aria-label="${m.z}"></button>`).join('')}</div><div class="bar-sub"><button data-step="-1" class="nav-p"></button><span class="nav-c"></span><button data-step="1" class="nav-n"></button></div></nav><div class="acts"><button data-a="theme" aria-label="切换明暗" title="切到深色"></button><button data-a="add" aria-label="放入书" title="放入书"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></button><button class="to" data-a="thesis" aria-label="去论文工作台" title="论文工作台">${DeskSwitch.svg(DeskSwitch.ROMB)}</button></div>`;applyTheme(L.get('theme')==='dark')};
+let _swp;const loadSweep=()=>_swp||(_swp=import('./theme-sweep.js?v=16').catch(()=>{_swp=null;return null}));
+const head=()=>{if(TOP.firstChild)return;TOP.innerHTML=`<a class="logo" href="#/" aria-label="Gus的书桌">${DeskSwitch.svg(DeskSwitch.BOOK)}</a><nav class="bar" aria-label="十二情绪"><div class="sw">${MOODS.map(m=>`<button data-m="${m.k}" style="background-color:${m.f}" title="${m.z}" aria-label="${m.z}"></button>`).join('')}</div><div class="bar-sub"><button data-step="-1" class="nav-p"></button><span class="nav-c"></span><button data-step="1" class="nav-n"></button></div></nav><div class="acts"><button data-a="theme" aria-label="切换明暗" title="切到深色"></button><button data-a="add" aria-label="放入书" title="放入书"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></button><button class="to" data-a="thesis" aria-label="去论文工作台" title="论文工作台">${DeskSwitch.svg(DeskSwitch.ROMB)}</button></div>`;applyTheme(L.get('theme')==='dark')};
 const syncBar=(k,hover)=>{const bar=$('.bar',TOP);if(!bar||!MOOD[k])return;const i=MOODS.findIndex(m=>m.k===k),prev=MOODS[(i+11)%12],cur=MOODS[i],next=MOODS[(i+1)%12];
  bar.querySelectorAll('.sw button').forEach(b=>{const on=b.dataset.m===k;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'true':'false')});
  const p=$('.nav-p',bar),c=$('.nav-c',bar),n=$('.nav-n',bar);
@@ -17,9 +18,9 @@ const TO=()=>$('.to svg');
 TOP.addEventListener('click',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m){if(m!==now)location.hash='#/m/'+m;return}
  const st=e.target.closest('[data-step]')?.dataset.step;if(st){turn(+st);return}
  const btn=e.target.closest('[data-a]'),a=btn?.dataset.a;
- if(a==='theme'){const next=!darkNow(),mm=MOOD[now]||MOODS[0],cols=next?['#16130f',mm.t,'#b38936','#e9e2d4']:[mm.t,mm.f,'#c9a54e','#fbf8f1'],go=()=>{applyTheme(next);if(now)setMood(now)};if(window.ThemeSweep)ThemeSweep.run({el:btn,toDark:next,colors:cols,change:go});else go();return}
+ if(a==='theme'){const next=!darkNow(),mm=MOOD[now]||MOODS[0],cols=next?['#16130f',mm.t,'#b38936','#e9e2d4']:[mm.t,mm.f,'#c9a54e','#fbf8f1'],go=()=>{applyTheme(next);if(now)setMood(now)};loadSweep().then(mod=>mod?mod.runSweep({el:btn,toDark:next,colors:cols,change:go}):go());return}
  if(a==='add')$('#file').click();if(a==='thesis')DeskSwitch.go(THESIS,btn,false)});
-TOP.addEventListener('pointerover',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m&&now)syncBar(now,m);const tb=e.target.closest('[data-a="theme"]');if(tb&&!tb._w&&window.ThemeSweep){tb._w=1;ThemeSweep.warm(tb)}});
+TOP.addEventListener('pointerover',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m&&now)syncBar(now,m);const tb=e.target.closest('[data-a="theme"]');if(tb&&!tb._w){tb._w=1;loadSweep().then(mod=>mod&&mod.warm(tb))}});
 TOP.addEventListener('pointerout',e=>{if(e.target.closest('.sw')&&!e.relatedTarget?.closest?.('.sw')&&now)syncBar(now)});
 TOP.addEventListener('mouseover',e=>{const b=e.target.closest('.to');if(b&&!b._h){b._h=1;DeskSwitch.morph(b,DeskSwitch.ROMB,DeskSwitch.BOOK,260);b.addEventListener('mouseleave',()=>{b._h=0;DeskSwitch.morph(b,DeskSwitch.BOOK,DeskSwitch.ROMB,260)},{once:true})}});
 
@@ -44,14 +45,14 @@ function wheel(k,id){head();const m=MOOD[k],a=sorted().filter(b=>b.e===k),I0=MOO
   if(a.length){H.insertAdjacentHTML('beforeend',ring(a));anim(H.lastChild,[{transform:`rotate(${34*dir}deg)`,opacity:0},{transform:'none',opacity:1}],{duration:1000,delay:was?260:120,easing:'cubic-bezier(.16,.8,.2,1)',fill:'backwards'})}
   const D=$('.disc'),t=D.lastElementChild;D.setAttribute('aria-label',m.z+'，下一种情绪');t.textContent=m.z;anim(t,[{opacity:0},{opacity:1}],{duration:700,delay:was?200:0,fill:'backwards'});
   paint($('.bg'),`mood/${k}_b.webp?2`,k,900);paint($('.pic'),`mood/${k}.webp?2`,k,900);
-  a.forEach(b=>{const u=rimg(b.id);if(u&&!got.has(u))pic(u).then(()=>got.add(u))});
+  a.forEach(b=>{const u=rimg(b.id);if(u&&!got.has(u))pic(u).then(()=>got.add(u));if(plateKey(b.id))preloadPlate(b.id).then(()=>gotP.add(b.id))});
   for(const n of[1,-1]){const x=MOODS[(I0+n+12)%12].k;setTimeout(()=>{pic(`mood/${x}_b.webp?2`);pic(`mood/${x}.webp?2`)},700)}}
  pin=null;see(null);if(id){pin=id;see(id)}}
 let shown=null;
 function see(id){if(shown===id&&id)return;shown=id;const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);const art=b&&hasCover(b.id);e.parentNode.classList.toggle('dim',!!b);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
- const off=()=>{e.classList.remove('on');e.parentNode.classList.remove('solo')},show=()=>{if(shown!==id||!e.isConnected)return;e.innerHTML=round(b);plates(e);e.offsetWidth;e.classList.add('on');e.parentNode.classList.add('solo')};
- if(!art){off();return}const u=rimg(id);if(!u||got.has(u))show();else{off();pic(u).then(()=>{got.add(u);show()})}}
-const got=new Set(),rimg=id=>{const k=roundImg(id);return k&&`covers/${k}-r.webp`};
+ const off=()=>{e.classList.remove('on');e.parentNode.classList.remove('solo')},show=async()=>{if(shown!==id||!e.isConnected)return;e.innerHTML=round(b);if(plateKey(id))await Promise.all([...e.querySelectorAll('.pl:empty')].map(async p=>{p.innerHTML=await preloadPlate(id)}));if(shown!==id||!e.isConnected)return;e.offsetWidth;e.classList.add('on');e.parentNode.classList.add('solo')};
+ if(!art){off();return}const u=rimg(id);if(u&&!got.has(u)){off();pic(u).then(()=>{got.add(u);show()})}else if(plateKey(id)&&!gotP.has(id)){off();preloadPlate(id).then(()=>{gotP.add(id);show()})}else show()}
+const got=new Set(),gotP=new Set(),rimg=id=>{const k=roundImg(id);return k&&`covers/${k}-r.webp`};
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{const r=$('.ring:not(.go)');if(!r||!now)return;r.outerHTML=ring(sorted().filter(b=>b.e===now));const s=shown;shown=null;if(s)see(s)},180)});
 // 站里的书去第二页（folio/）；自己放进来的书还在这里读
 const leave=u=>{const o=$('.o');if(o)o.classList.add('leave');setTimeout(()=>location.href=u,300)};
@@ -104,9 +105,9 @@ let dg=0;addEventListener('dragenter',e=>{if([...e.dataTransfer?.types||[]].incl
 addEventListener('drop',e=>{e.preventDefault();dg=0;document.body.classList.remove('drop');const f=[...e.dataTransfer.files];if(f.length)Import.files(f)});
 addEventListener('DOMContentLoaded',route);
 })();
-// 停在首页时先备好第二页：程序、纸和布的图，再是这一圈书的封面
+// 停在首页空闲时轻量预热这一圈书的元数据和封面，不抢占首屏带宽
 (()=>{if(navigator.connection?.saveData)return;const done=new Set,q=[];let on=0;
- const go=()=>{while(on<4&&q.length){on++;fetch('folio/'+q.shift(),{priority:'low'}).then(r=>r.blob()).catch(()=>{}).finally(()=>{on--;go()})}};
+ const go=()=>{while(on<2&&q.length){on++;fetch('folio/'+q.shift(),{priority:'low'}).then(r=>r.blob()).catch(()=>{}).finally(()=>{on--;go()})}};
  const add=u=>{if(!done.has(u)){done.add(u);q.push(u)}};
- const ring=()=>{document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`books/${i}.json?2`);add(`books/${i}.jpg?2`)}});go()};
- setTimeout(async()=>{try{(await(await fetch('folio/preload.json')).json()).forEach(add)}catch{}ring();addEventListener('hashchange',()=>setTimeout(ring,900))},1500)})();
+ const ring=()=>{document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`books/${i}.json?3`);add(`books/${i}.jpg?3`)}});go()};
+ setTimeout(async()=>{ring();try{(await(await fetch('folio/preload.json?3')).json()).forEach(add)}catch{}go();addEventListener('hashchange',()=>setTimeout(ring,1200))},3200)})();

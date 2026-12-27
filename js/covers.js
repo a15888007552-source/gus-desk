@@ -64,7 +64,7 @@ window.cover=(b,cls='',hi)=>{const u='u'+(++uid),h=(C[b.id]?C[b.id]():plain(b)).
  return `<div class="cv ${cls}" role="img" aria-label="${esc(b.t)}">${hi?h.replace(/src="[^"]+" data-hi="([^"]+)"/g,'src="$1"'):h}</div>`};
 // 圆封面：矢量封面均使用原生 200×200 圆形居中构图（RO），画作与剪影按最佳圆形取景框居中裁切（O）
 const rsv=(s,bg)=>`<svg viewBox="0 0 200 200" aria-hidden="true">${bg?`<rect width="200" height="200" fill="${bg}"/>`:''}${s}</svg>`;
-const O={pride:[100,120,92],gatsby:[100,100,100],nahan:[50,218,50],dalloway:[100,150,78],mobydick:[100,100,100],crime:[100,100,100,'k'],alice:[66,198,66,0,180],karenina:[108,118,90],lighthouse:[100,100,100],chahua:[100,145,96],honghei:[114,108,84],bianxing:[100,112,92],baofali:[100,118,92],huoluan:[100,142,96],janeeyre:[100,100,100],dorian:[100,110,96],frankenstein:[100,120,96],dubliners:[100,165,98],sherlock:[100,100,100,'k'],walden:[99,166,94],meditations:[100,112,96],wuthering:[100,148,98],panghuang:[100,100,100],yecao:[100,100,100],zhaohua:[100,146,98],gushi:[100,100,100],hulan:[100,100,100],laixin:[100,148,96],nuowei:[100,100,100],xiaowangzi:[100,100,100],xidaduo:[100,100,100],piao:[100,100,100,'k'],zhaimen:[100,100,100],cantan:[100,100,100],aerjinong:[100,100,100]};
+const O={pride:[100,120,92],gatsby:[100,100,100],nahan:[50,218,50],dalloway:[100,150,78],mobydick:[100,100,100],crime:[100,100,100,'k'],alice:[66,198,66,0,180],karenina:[108,106,91],lighthouse:[100,100,100],chahua:[100,150,100],honghei:[128,82,71],bianxing:[100,92,90],baofali:[100,74,73],huoluan:[100,150,100],janeeyre:[100,100,100],dorian:[100,110,96],frankenstein:[100,120,96],dubliners:[100,190,100],sherlock:[100,100,100,'k'],walden:[99,170,98],meditations:[100,110,98],wuthering:[100,150,100],panghuang:[100,100,100],yecao:[100,100,100],zhaohua:[100,150,100],gushi:[100,100,100],hulan:[100,100,100],laixin:[100,150,100],nuowei:[100,100,100],xiaowangzi:[100,100,100],xidaduo:[100,100,100],piao:[100,100,100,'k'],zhaimen:[100,100,100],cantan:[100,100,100],aerjinong:[100,100,100]};
 // 阿尔吉侬：花一朵朵长大，又一朵朵小回去
 const fl=(x,z)=>`<g transform="translate(${x} 100) scale(${z})"><g fill="#E9E34F">${range(6,i=>`<circle cx="${(5.4*Math.cos(i*1.047)).toFixed(2)}" cy="${(5.4*Math.sin(i*1.047)).toFixed(2)}" r="3.3"/>`)}</g><circle r="2.5" fill="#2E2F45"/></g>`;
 // 封面底色和页面底色太近的，圆里换一档，圆边才立得住
@@ -99,6 +99,9 @@ window.round=b=>{
  return c.replace(/<span class[^>]*>.*?<\/span>/g,'').replace(/<img src="covers\/(\w+)[^>]*>/,(_,q)=>`<img src="covers/${q}-r.webp" alt="" draggable="false" style="inset:auto;left:${(x-r)/2}%;top:${((y-r)/3).toFixed(3)}%;width:${r}%;height:${(r/1.5).toFixed(3)}%">`).replace('<div class="cv ro"',`<div class="cv ro" style="width:${(1e4/r).toFixed(2)}%;left:${(50-50*x/r).toFixed(2)}%;top:${(50-50*y/r).toFixed(2)}%${a?`;transform:rotate(${a}deg);transform-origin:${x/2}% ${y/3}%`:''}"`)
 };
 window.roundImg=id=>!RO[id]&&C[id]&&(String(C[id]).match(/im\('(\w+)'\)/)||[])[1];
-window.plates=root=>root.querySelectorAll('.pl:empty').forEach(async e=>{const k=e.dataset.pl;if(!plates.has(k))plates.set(k,fetch(`covers/${k}.svg`).then(r=>r.text()));e.innerHTML=await plates.get(k)});
+window.plateKey=id=>!RO[id]&&C[id]&&(String(C[id]).match(/pl\('(\w+)'/)||[])[1];
+const fetchPlate=k=>{if(!plates.has(k))plates.set(k,fetch(`covers/${k}.svg`).then(r=>r.text()));return plates.get(k)};
+window.preloadPlate=id=>{const k=plateKey(id);return k?fetchPlate(k):Promise.resolve()};
+window.plates=root=>root.querySelectorAll('.pl:empty').forEach(async e=>{e.innerHTML=await fetchPlate(e.dataset.pl)});
 window.hasCover=id=>!!C[id];window.esc=esc;
 })();

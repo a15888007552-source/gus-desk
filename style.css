@@ -18,7 +18,7 @@ h1,h2,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 #top{position:fixed;inset:0 0 auto;height:76px;padding:0 var(--pad);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;z-index:20;pointer-events:none}
 .bar{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:6px}
 .sw{display:flex;align-items:stretch;width:min(336px,50vw);height:16px;gap:2px}
-.sw button{flex:1;position:relative;background-size:260%;background-position:center;opacity:.82;transition:flex .38s var(--e),transform .32s var(--e),opacity .25s;border:0}
+.sw button{flex:1;position:relative;opacity:.86;transition:flex .38s var(--e),transform .32s var(--e),opacity .25s;border:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E")}
 .sw button:hover{opacity:1;transform:translateY(-2px)}
 .sw button.on{flex:2.2;opacity:1;transform:none}
 .sw button.on::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--t);opacity:.88}

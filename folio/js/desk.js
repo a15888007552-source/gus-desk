@@ -5,7 +5,7 @@ import { importFiles } from './library.js';
 
 const BOOK = (new URLSearchParams(location.search).get('b') || '').replace(/[^a-z0-9]/g, '');
 const ID = 'gus-' + BOOK;
-const EDITION = 2; // higher: the books that came with the site are fetched anew (marks and places stay)
+const EDITION = 3; // higher: the books that came with the site are fetched anew (marks and places stay)
 const at = (f) => new URL('../books/' + f, import.meta.url);
 let mood = 'ai';
 
@@ -44,8 +44,8 @@ export async function library() {
   return all;
 }
 
-// (JSON made plain objects of them)
-const list = (o) => Float32Array.from(Object.values(o));
+// (JSON made plain objects or arrays of them)
+const list = (o) => Float32Array.from(Array.isArray(o) ? o : Object.values(o));
 /** Its pages come while it already stands there; what they were made from (to set them anew) last of all. */
 let text = null;
 async function bring() {
@@ -53,8 +53,8 @@ async function bring() {
   let { blob } = has;
   if (!blob || !blob.size) await store.putFile(ID, (blob = await get(BOOK + '.pdf', 'blob')));
   if (!has.src || !has.map?.places?.length) (async () => {
-    const [{ map, src }, epub] = await Promise.all([get(BOOK + '.json', 'json'), get(BOOK + '.epub', 'blob')]);
-    if (src) await store.putFile(ID, blob, { src: epub, srcName: BOOK + '.epub', map: { places: list(map.places), lines: map.lines.map(list) } });
+    const [map, epub] = await Promise.all([get(BOOK + '.map.json', 'json'), get(BOOK + '.epub', 'blob')]);
+    if (map?.places) await store.putFile(ID, blob, { src: epub, srcName: BOOK + '.epub', map: { places: list(map.places), lines: map.lines.map(list) } });
   })().catch(() => {});
 }
 /** Its file, once it is here. */
