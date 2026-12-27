@@ -97,7 +97,8 @@ export async function writeNote() {
   const P = r.picked;
   const book = r.meta.id;
   if (!P) {
-    const page = r.pageHere();
+    // (leaves still on their way: the page they come to)
+    const page = r.pageHere(r.fan ? r.fan.s1 : r.ahead);
     const old = notesOf(book).find((x) => x.page === page && !x.q);
     return show(old || { page, q: '' }, null);
   }
@@ -146,7 +147,7 @@ export async function goToNote(id) {
   const t = performance.now();
   const here = () => Object.values(r.spreadPages()).includes(note.page);
   do await new Promise((ok) => setTimeout(ok, 120));
-  while (r.isOpen && (r.flights.length || !here()) && performance.now() - t < 6000);
+  while (r.isOpen && (r.flights.length || r.fan || !here()) && performance.now() - t < 12000);
   if (r.isOpen) showNote(id);
 }
 
