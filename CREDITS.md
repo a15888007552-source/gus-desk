@@ -57,18 +57,18 @@
 
 均为公有领域或 CC0 的画作局部，按每种情绪的底色重新调过色，并处理成复印机质感，不是原画的样子。
 
-- 爱：圆 Joseph Mallord William Turner，The Burning of the Houses of Lords and Commons, 16 October 1834，https://clevelandart.org/art/1942.647；底纹同一幅
-- 谑：圆 Henri-Edmond Cross，The Pink Cloud，https://clevelandart.org/art/2020.106；底纹 Claude Monet，Low Tide at Pourville, near Dieppe, 1882，https://clevelandart.org/art/1947.196
-- 恨：圆 Frederic Edwin Church，Twilight in the Wilderness，https://clevelandart.org/art/1965.233；底纹同一幅
-- 念：圆 George Inness，Cows in a Field，https://clevelandart.org/art/1955.544；底纹同一幅
-- 豪：圆 Frederic Edwin Church，The Monastery of San Pedro (Our Lady of the Snows)，https://clevelandart.org/art/1915.684；底纹同一幅
-- 欲：圆 Pierre-Auguste Renoir，Roses in a Vase，https://clevelandart.org/art/1941.14；底纹同一幅
-- 惧：圆 Albert Pinkham Ryder，The Race Track (Death on a Pale Horse)，https://clevelandart.org/art/1928.8；底纹同一幅
-- 静：圆 Vilhelm Hammershøi，SMK（丹麦国立美术馆）KMS3696，https://open.smk.dk/artwork/image/KMS3696；底纹 Alfred Sisley，Saint-Mammès, Loing Canal，https://clevelandart.org/art/1961.262
-- 游：圆 Claude Monet，Low Tide at Pourville, near Dieppe, 1882，https://clevelandart.org/art/1947.196；底纹同一幅
-- 孤：圆 Martin Johnson Heade，Point Judith, Rhode Island，https://clevelandart.org/art/1970.161；底纹 Winslow Homer，Early Morning After a Storm at Sea，https://clevelandart.org/art/1924.195
-- 郁：圆 Eugène Jansson，Evening Mood-Lidingö，https://clevelandart.org/art/2005.4；底纹 Julius Caesar Ibbetson，A Storm Behind the Isle of Wight，https://clevelandart.org/art/1948.461
-- 迷：圆 Joseph Mallord William Turner，Queen Mab's Cave，https://clevelandart.org/art/1916.1036；底纹 Claude Monet，Water Lilies (Agapanthus)，https://clevelandart.org/art/1960.81
+- 爱：圆 Joseph Mallord William Turner，The Burning of the Houses of Lords and Commons, 16 October 1834，https://clevelandart.org/art/1942.647
+- 谑：圆 Henri-Edmond Cross，The Pink Cloud，https://clevelandart.org/art/2020.106
+- 恨：圆 Frederic Edwin Church，Twilight in the Wilderness，https://clevelandart.org/art/1965.233
+- 念：圆 George Inness，Cows in a Field，https://clevelandart.org/art/1955.544
+- 豪：圆 Frederic Edwin Church，The Monastery of San Pedro (Our Lady of the Snows)，https://clevelandart.org/art/1915.684
+- 欲：圆 Pierre-Auguste Renoir，Roses in a Vase，https://clevelandart.org/art/1941.14
+- 惧：圆 Albert Pinkham Ryder，The Race Track (Death on a Pale Horse)，https://clevelandart.org/art/1928.8
+- 静：圆 Vilhelm Hammershøi，SMK（丹麦国立美术馆）KMS3696，https://open.smk.dk/artwork/image/KMS3696
+- 游：圆 Claude Monet，Low Tide at Pourville, near Dieppe, 1882，https://clevelandart.org/art/1947.196
+- 孤：圆 Martin Johnson Heade，Point Judith, Rhode Island，https://clevelandart.org/art/1970.161
+- 郁：圆 Eugène Jansson，Evening Mood-Lidingö，https://clevelandart.org/art/2005.4
+- 迷：圆 Joseph Mallord William Turner，Queen Mab's Cave，https://clevelandart.org/art/1916.1036
 
 ## 字体与程序
 
