@@ -31,11 +31,14 @@ function wheel(k,id){head();const m=MOOD[k],a=sorted().filter(b=>b.e===k),I0=MOO
   if(a.length){H.insertAdjacentHTML('beforeend',ring(a));anim(H.lastChild,[{transform:`rotate(${34*dir}deg)`,opacity:0},{transform:'none',opacity:1}],{duration:1000,delay:was?260:120,easing:'cubic-bezier(.16,.8,.2,1)',fill:'backwards'})}
   const D=$('.disc'),t=D.lastElementChild;D.setAttribute('aria-label',m.z+'，下一种情绪');t.textContent=m.z;anim(t,[{opacity:0},{opacity:1}],{duration:700,delay:was?200:0,fill:'backwards'});
   paint($('.bg'),`mood/${k}_b.webp?2`,k,900);paint($('.pic'),`mood/${k}.webp?2`,k,900);
+  a.forEach(b=>{const u=rimg(b.id);if(u&&!got.has(u))pic(u).then(()=>got.add(u))});
   for(const n of[1,-1]){const x=MOODS[(I0+n+12)%12].k;setTimeout(()=>{pic(`mood/${x}_b.webp?2`);pic(`mood/${x}.webp?2`)},700)}}
  pin=null;see(null);if(id){pin=id;see(id)}}
 let shown=null;
-function see(id){if(shown===id&&id)return;shown=id;const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);const art=b&&hasCover(b.id);e.parentNode.classList.toggle('dim',!!b);e.parentNode.classList.toggle('solo',!!art);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
- if(!art){e.classList.remove('on');return}e.innerHTML=round(b);plates(e);e.offsetWidth;e.classList.add('on')}
+function see(id){if(shown===id&&id)return;shown=id;const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);const art=b&&hasCover(b.id);e.parentNode.classList.toggle('dim',!!b);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+ const off=()=>{e.classList.remove('on');e.parentNode.classList.remove('solo')},show=()=>{if(shown!==id||!e.isConnected)return;e.innerHTML=round(b);plates(e);e.offsetWidth;e.classList.add('on');e.parentNode.classList.add('solo')};
+ if(!art){off();return}const u=rimg(id);if(!u||got.has(u))show();else{off();pic(u).then(()=>{got.add(u);show()})}}
+const got=new Set(),rimg=id=>{const k=roundImg(id);return k&&`covers/${k}-r.webp`};
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{const r=$('.ring:not(.go)');if(!r||!now)return;r.outerHTML=ring(sorted().filter(b=>b.e===now));const s=shown;shown=null;if(s)see(s)},180)});
 const enter=id=>{const b=Store.book(id);if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
 const turn=n=>{const i=MOODS.findIndex(m=>m.k===now);location.hash='#/m/'+MOODS[(i+n+12)%12].k};
