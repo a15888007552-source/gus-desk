@@ -40,11 +40,14 @@ function see(id){if(shown===id&&id)return;shown=id;const e=$('.see'),r=$('.ring:
  if(!art){off();return}const u=rimg(id);if(!u||got.has(u))show();else{off();pic(u).then(()=>{got.add(u);show()})}}
 const got=new Set(),rimg=id=>{const k=roundImg(id);return k&&`covers/${k}-r.webp`};
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{const r=$('.ring:not(.go)');if(!r||!now)return;r.outerHTML=ring(sorted().filter(b=>b.e===now));const s=shown;shown=null;if(s)see(s)},180)});
-const enter=id=>{const b=Store.book(id);if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
+// 站里的书去第二页（folio/）；自己放进来的书还在这里读
+const leave=u=>{const o=$('.o');if(o)o.classList.add('leave');setTimeout(()=>location.href=u,300)};
+addEventListener('pageshow',e=>{if(e.persisted)$('.o')?.classList.remove('leave')});
+const enter=id=>{const b=Store.book(id);if(BOOKS.some(x=>x.id===id)&&!b.own){leave('folio/?b='+id);return}if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
 const turn=n=>{const i=MOODS.findIndex(m=>m.k===now);location.hash='#/m/'+MOODS[(i+n+12)%12].k};
 V.addEventListener('click',e=>{if(!$('.o'))return;const g=e.target.closest('.bk')?.dataset.id;
  if(e.target.closest('.disc')&&!pin){turn(1);return}
- if(g||e.target.closest('.see')){const id=g||pin||shown;if(pin===id)enter(id);else{pin=id;see(id)}return}
+ if(g||e.target.closest('.see')){const id=g||pin||shown;pin=id;see(id);enter(id);return}
  pin=null;see(null)});
 V.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!$('.o'))return;const g=e.target.closest('.bk');if(g)see(g.dataset.id);else if(!e.target.closest('.see'))see(pin)});
 V.addEventListener('focusin',e=>{const g=e.target.closest?.('.bk');if(g&&g.matches(':focus-visible'))see(g.dataset.id)});

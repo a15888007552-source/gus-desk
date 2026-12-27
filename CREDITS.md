@@ -75,3 +75,4 @@
 - Noto Serif SC、霞鹜文楷、EB Garamond、Literata：SIL Open Font License 1.1
 - pdf.js：Apache License 2.0（见 vendor/pdf/）
 - 英汉词典数据：ECDICT，MIT License，https://github.com/skywind3000/ECDICT
+- 第二页与第三页（folio/）：Folio，proclus381，GNU GPL v3，https://github.com/proclus381/folio ；改动见 folio/CHANGES.md

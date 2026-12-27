@@ -1,0 +1,8 @@
+/* Gus的书桌: what the site doesn't use is put away; the page comes up out of the colour of its light */
+html, body { background: #93806a; }
+body { --bg: #93806a; --fg: #f3e8d3; }
+#stage { transition: opacity .55s ease; }
+body:not(.lit) :is(#stage, #bar, #tray) { opacity: 0 !important; }
+#sort-btn, #add-btn, #settings-btn, #details-btn, #empty, #lp-board { display: none !important; }
+body[data-mode='shelf'] #now-btn, body[data-mode='shelf'] #find-btn { display: none !important; }
+[data-tab='then'], [data-pane='then'], .line:has(> #ty-new) { display: none !important; }

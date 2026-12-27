@@ -1,0 +1,83 @@
+// Gus的书桌: the pages between the circle of titles and Folio's own shelf and reader.
+// The address says which book (?b=nahan): it stands alone on the shelf; a tap opens it. Part of a modified Folio, GPL-3.0.
+import * as store from './store.js';
+import { importFiles } from './library.js';
+
+const BOOK = (new URLSearchParams(location.search).get('b') || '').replace(/[^a-z0-9]/g, '');
+const ID = 'gus-' + BOOK;
+const EDITION = 1; // higher: the books that came with the site are fetched anew (marks and places stay)
+const at = (f) => new URL('../books/' + f, import.meta.url);
+let mood = 'ai';
+
+export const goHome = () => {
+  document.body.classList.remove('lit');
+  setTimeout(() => (location.href = new URL('../../#/m/' + mood, import.meta.url)), 260);
+};
+
+const get = async (f, as) => {
+  const r = await fetch(at(f) + '?' + EDITION);
+  if (!r.ok) throw new Error(f + ' ' + r.status);
+  return r[as]();
+};
+
+/** The one book that was asked for; the first time it is brought from the site. */
+export async function library() {
+  if (!BOOK) return location.replace(new URL('../../', import.meta.url)), [];
+  const old = (await store.listBooks()).find((m) => m.id === ID);
+  if (!old || (old.gus !== EDITION && !old.userFile)) {
+    try {
+      const { meta, map, src } = await get(BOOK + '.json', 'json');
+      const [cover, pdf, epub] = await Promise.all([get(BOOK + '.jpg', 'blob'), !meta.stub && get(BOOK + '.pdf', 'blob'), src && get(BOOK + '.epub', 'blob')]);
+      const m = { ...meta, id: ID, gus: EDITION, addedAt: Date.now() };
+      if (old) for (const k of ['openedAt', 'spread', 'bookmarks']) if (old[k]) m[k] = old[k];
+      await store.addBook(m, pdf || new Blob([]), cover, epub ? { src: epub, srcName: BOOK + '.epub', map } : null);
+    } catch (e) {
+      if (!old) throw e;
+    }
+  }
+  const all = (await store.listBooks()).filter((m) => m.id === ID);
+  if (all[0]) {
+    mood = all[0].mood || mood;
+    document.title = all[0].title;
+  }
+  return all;
+}
+
+/** A book whose text isn't here yet: yours is put between its boards. */
+export function wants(app, meta) {
+  if (!meta.stub) return false;
+  app.ui.toast(`选《${meta.title}》的文件`);
+  document.getElementById('file-input').click();
+  return true;
+}
+export async function take(app, files) {
+  const file = [...files].find((f) => /\.(pdf|epub|txt)$/i.test(f.name));
+  const was = app.metas[0];
+  if (!file || !was) return;
+  app.ui.toast('正在装订…', 60000);
+  const { added, failed } = await importFiles([file], [], null, { about: { title: was.title, author: was.author, sure: true } });
+  if (failed.length || !added[0]) return app.ui.toast('这个文件打不开');
+  const tmp = added[0];
+  const made = await store.getMade(tmp.id);
+  const cover = await store.getCover(ID);
+  const { stub, gus, ...keep } = was;
+  await store.addBook({ ...tmp, id: ID, title: was.title, author: was.author, look: was.look, mood: was.mood, coverV: was.coverV, cut: 1, userFile: true }, made.blob, cover, made.src ? { src: made.src, srcName: made.srcName, map: made.map } : null);
+  await store.deleteBook(tmp.id);
+  location.reload();
+}
+
+/** Shown once the book stands there in its light, not piece by piece. */
+export function rise(app) {
+  document.getElementById('home-btn').addEventListener('click', goHome);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !app.reader.isOpen && !document.querySelector('.pop:not([hidden])')) goHome();
+  });
+  const t = performance.now();
+  const look = () => {
+    const e = app.shelf.entries[0];
+    if ((e && e.coverState === 'ready') || performance.now() - t > 6000) requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('lit')));
+    else setTimeout(look, 40);
+  };
+  look();
+}
+window.addEventListener('pageshow', (e) => e.persisted && document.body.classList.add('lit'));

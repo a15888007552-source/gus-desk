@@ -15,7 +15,7 @@ const simp=s=>{if(!sm){sm=new Map();const[a,b]=T2S,x=[...a],y=[...b];x.forEach((
 const jsonCache=new Map();
 const json=u=>{if(!jsonCache.has(u))jsonCache.set(u,fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()}).catch(e=>{jsonCache.delete(u);throw e}));return jsonCache.get(u)};
 window.Store={L,I,json,simp,
- t2s:()=>window.T2S?Promise.resolve():(Store._t||(Store._t=new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/t2s.js';s.onload=ok;s.onerror=no;document.head.append(s)}))),
+ t2s:()=>window.T2S?Promise.resolve():(Store._t||(Store._t=new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/t2s.js?2';s.onload=ok;s.onerror=no;document.head.append(s)}))),
  // 书目 = 站内的书 + 自己放进来的书；自己的译本优先
  books(){const own=L.get('own',{}),orig=L.get('orig',{}),mood=L.get('mood',{});const a=BOOKS.map(b=>own[b.id]?(b.n&&orig[b.id]?{...b,two:1}:{...b,...own[b.id],id:b.id,own:1,two:b.n>0}):b);
   for(const k in own)if(!BOOKS.some(b=>b.id===k))a.push({...own[k],id:k,own:1});
