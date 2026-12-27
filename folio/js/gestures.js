@@ -1,5 +1,6 @@
 // Touch, Pencil, mouse and wheel on the open book: what each gesture does (turn, peel, catch, tap the bars,
 // zoom and pan, draw), and finding the page under a finger. Mixed into Reader (reader.js).
+import { noteUnder, showNote } from './notes.js';
 import * as THREE from 'three';
 import { clamp, lerp } from './anim.js';
 import { DEG, _m } from './reader-common.js';
@@ -427,6 +428,8 @@ export class Gestures {
       return;
     }
     this.app.clearPeek();
+    const noted = !this.tool && noteUnder(this, this.hitPage(x, y));
+    if (noted) return showNote(noted);
     const now = at || performance.now();
     // Twice on the text: closer, or back. The first tap has been answered already (nobody waits for a page to turn), so
     // the second takes that back. In the outer margins every tap turns, however fast they come; and so it does while

@@ -182,6 +182,7 @@ export class RoomUI {
     if ($('light-pop').hidden) return;
     for (const t of $('lp-lights').children) t.setAttribute('aria-pressed', String(L.isOn(t.dataset.light)));
     $('lp-dark').setAttribute('aria-pressed', String(L.dark));
+    document.body.classList.toggle('dusk', !!L.dark);
     this.lightRows();
     this.syncTime();
   }

@@ -1,6 +1,7 @@
 // The words on the open pages: what a search finds is marked on the paper and gone to, a word you hold is picked up (drag
 // for more; copy it, look for it, highlight it), and a highlighter set down on a line of text runs along the lines, as
 // far as you draw it. Mixed into Reader (reader.js); the words come from text.js.
+import { linesOn } from './notes.js';
 import * as THREE from 'three';
 import { LV, NR } from './airleaf.js';
 import { clamp } from './anim.js';
@@ -264,6 +265,14 @@ export class Words {
         if (!out.has(h.n)) out.set(h.n, []);
         for (const b of boxes(t, h.a, h.b)) out.get(h.n).push({ x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, on: i === f.at });
       });
+    }
+    // (and the words that have a typed note: notes.js)
+    if (this.text) {
+      const at = 2 * (this.fan ? this.fan.s1 : this.s) + this.d.from - 4;
+      for (let n = Math.max(1, at); n <= Math.min(this.meta.pages, at + 7); n++) {
+        const l = linesOn(this, n, () => this.markFinds());
+        if (l.length) out.set(n, [...(out.get(n) || []), ...l]);
+      }
     }
     this.ink.setFinds(out);
     this.app.invalidate();

@@ -21,6 +21,7 @@ import * as pagestore from './pagestore.js';
 import { canvasTexture, standInPage } from './textures.js';
 import * as store from './store.js';
 import { fileOf, wants } from './desk.js';
+import { writeNote } from './notes.js';
 import { DEG, _N, _P, _T, _U, _e, _m, _q, _v, _w } from './reader-common.js';
 import { ReaderFit } from './reader-fit.js';
 import { Pages } from './pages.js';
@@ -1239,6 +1240,9 @@ export class Reader {
         return true;
       case 'b':
         this.toggleBookmark();
+        return true;
+      case 'n':
+        writeNote();
         return true;
       case 'Escape':
         if (this.tool) this.setTool(this.tool);

@@ -28,7 +28,7 @@ export async function library() {
     try {
       const [{ meta }, cover] = await Promise.all([get(BOOK + '.json', 'json'), get(BOOK + '.jpg', 'blob')]);
       const m = { ...meta, id: ID, gus: EDITION, addedAt: Date.now() };
-      if (old) for (const k of ['openedAt', 'spread', 'bookmarks']) if (old[k]) m[k] = old[k];
+      if (old) for (const k of ['openedAt', 'spread', 'side', 'bookmarks', 'flagNames']) if (old[k]) m[k] = old[k];
       await store.addBook(m, new Blob([]), cover);
     } catch (e) {
       if (!old) throw e;
@@ -38,20 +38,23 @@ export async function library() {
   if (all[0]) {
     mood = all[0].mood || mood;
     document.title = all[0].title;
+    document.body.style.setProperty('--cloth', all[0].look?.cloth || '#7a4a2a');
     if (!all[0].stub && !all[0].userFile) text ||= bring();
   }
   return all;
 }
 
+// (JSON made plain objects of them)
+const list = (o) => Float32Array.from(Object.values(o));
 /** Its pages come while it already stands there; what they were made from (to set them anew) last of all. */
 let text = null;
 async function bring() {
   const has = (await store.getMade(ID)) || {};
   let { blob } = has;
   if (!blob || !blob.size) await store.putFile(ID, (blob = await get(BOOK + '.pdf', 'blob')));
-  if (!has.src) (async () => {
+  if (!has.src || !has.map?.places?.length) (async () => {
     const [{ map, src }, epub] = await Promise.all([get(BOOK + '.json', 'json'), get(BOOK + '.epub', 'blob')]);
-    if (src) await store.putFile(ID, blob, { src: epub, srcName: BOOK + '.epub', map });
+    if (src) await store.putFile(ID, blob, { src: epub, srcName: BOOK + '.epub', map: { places: list(map.places), lines: map.lines.map(list) } });
   })().catch(() => {});
 }
 /** Its file, once it is here. */

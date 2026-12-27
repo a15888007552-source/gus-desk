@@ -8,6 +8,7 @@ import { firstInside, pageOf } from './leaves.js';
 import { notesOn } from './textmarks.js';
 import { $, esc, field, typing } from './ui-common.js';
 import { wordsUnder } from './words.js';
+import { goToNote, notesOf, writeNote } from './notes.js';
 
 const AT_ONCE = 120; // rows of finds laid out at a time
 
@@ -23,6 +24,7 @@ export class BookUI {
       const r = this.app.reader;
       if (!b || !r.picked) return;
       if (b.dataset.mark) return r.markPicked(b.dataset.mark);
+      if (b.dataset.act === 'note') return writeNote();
       const text = r.pickedText();
       if (b.dataset.act === 'find') {
         r.dropPicked();
@@ -117,6 +119,7 @@ export class BookUI {
       const p = parseInt(b.dataset.page, 10);
       if (!p) return;
       this.closePanel();
+      if (b.dataset.typed) return goToNote(b.dataset.typed);
       app.reader.goToPage(p);
     });
     const made = {};
@@ -286,6 +289,7 @@ export class BookUI {
     const rows = [];
     for (const s of meta.bookmarks || []) rows.push({ page: pageOf(r.d.from, meta.pages, s), flag: s });
     for (const page of ink.pagesWithMarks()) for (const g of notesOn(ink.marks.get(page), ink.aspect)) rows.push({ page, ...g });
+    for (const x of notesOf(meta.id)) rows.push({ page: x.page, y: x.q ? x.y : 0, typed: x });
     rows.sort((a, b) => (meta.rtl ? b.page - a.page : a.page - b.page) || (a.flag != null ? -1 : a.y ?? 0) - (b.flag != null ? -1 : b.y ?? 0));
     if (!rows.length) {
       box.innerHTML = `<div class="none" role="img" aria-label="No bookmarks or marks yet">${ICON.flag}${ICON.mark}</div>`;
@@ -296,10 +300,13 @@ export class BookUI {
         .map((x, i) =>
           x.flag != null
             ? `<li class="flag"><i></i><input data-flag="${x.flag}" value="${esc((meta.flagNames || {})[x.flag] || '')}" placeholder="${esc(chapter(x.page) || 'Bookmark')}" aria-label="The bookmark's name" autocomplete="off" enterkeyhint="done"><button type="button" class="n" data-page="${x.page}" aria-label="Go to page ${esc(r.pageName(x.page))}">${esc(r.pageName(x.page))}</button></li>`
-            : `<li><button type="button" data-page="${x.page}" data-note="${i}"${x.color ? ` style="--c:rgb(${x.color.join(',')})"` : ''}>${x.color ? '<span class="w lit"></span>' : '<canvas></canvas>'}<span class="n">${esc(r.pageName(x.page))}</span></button></li>`,
+            : x.typed
+              ? `<li><button type="button" class="typed" data-page="${x.page}" data-typed="${esc(x.typed.id)}"><span class="w">${x.typed.q ? `<q>${esc(x.typed.q)}</q>` : ''}${esc(x.typed.n)}</span><span class="n">${esc(r.pageName(x.page))}</span></button></li>`
+              : `<li><button type="button" data-page="${x.page}" data-note="${i}"${x.color ? ` style="--c:rgb(${x.color.join(',')})"` : ''}>${x.color ? '<span class="w lit"></span>' : '<canvas></canvas>'}<span class="n">${esc(r.pageName(x.page))}</span></button></li>`,
         )
         .join('')}</ul>`;
     const tools = box.firstElementChild;
+    tools.hidden = !rows.some((x) => x.typed);
     for (const b of box.querySelectorAll('[data-note]')) {
       const x = rows[+b.dataset.note];
       const el = b.firstElementChild;
@@ -327,8 +334,8 @@ export class BookUI {
       }
     }
     tools.firstElementChild.addEventListener('click', () => {
-      const lines = rows.filter((x) => x.text).map((x) => `${x.text} (${r.pageName(x.page)})`);
-      this.copy(`${[meta.author, meta.title].filter(Boolean).join(', ')}\n\n${lines.join('\n\n')}`);
+      const lines = rows.filter((x) => x.text || x.typed).map((x) => (x.typed ? `${x.typed.q ? `「${x.typed.q}」\n` : ''}${x.typed.n}（${r.pageName(x.page)}）` : `「${x.text}」（${r.pageName(x.page)}）`));
+      this.copy(`${`${meta.author || ''}《${meta.title}》`}\n\n${lines.join('\n\n')}`);
     });
     for (const f of box.querySelectorAll('[data-flag]')) {
       typing(f);

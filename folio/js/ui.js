@@ -11,11 +11,12 @@ import { ShelfUI } from './ui-shelf.js';
 import { InkUI } from './ui-ink.js';
 import { PanelUI } from './ui-panel.js';
 import { BookUI } from './ui-book.js';
+import { initNotes, syncNotes } from './notes.js';
 import { TypeUI } from './ui-type.js';
 import { CatalogueUI } from './ui-catalogue.js';
 
 // what opens from a button, and that button
-const POPS = { 'add-menu': 'add-btn', 'arrange-pop': 'sort-btn', 'light-pop': 'light-btn', goto: 'rb-pages', 'ink-pop': null };
+const POPS = { 'note-pop': 'note-btn', 'add-menu': 'add-btn', 'arrange-pop': 'sort-btn', 'light-pop': 'light-btn', goto: 'rb-pages', 'ink-pop': null };
 
 export class UI {
   constructor(app) {
@@ -32,6 +33,7 @@ export class UI {
     this.initInk();
     this.initPanel();
     this.initBook();
+    initNotes(this.app);
   }
 
   bind() {
@@ -266,6 +268,7 @@ export class UI {
 
   updateReaderBar(s) {
     this.barState = s;
+    syncNotes();
     const { left, right } = s;
     const name = (n) => (n ? this.app.reader.pageName(n) : '');
     $('rb-left').textContent = name(left ?? right);

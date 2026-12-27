@@ -701,12 +701,21 @@ export class InkLayer {
 const FIND = 'rgba(255, 205, 92, 0.62)';
 const FOUND = 'rgba(255, 148, 38, 0.86)'; // the one you are at
 const PICKED = 'rgba(134, 178, 232, 0.55)';
+const NOTED = 'rgba(168, 52, 30, 0.8)';
 const HANDLE = 'rgba(34, 92, 176, 0.96)';
 
 function drawFinds(ctx, finds, W, H) {
   if (!finds) return;
   for (const f of finds) {
     const h = (f.y1 - f.y0) * H;
+    if (f.note) {
+      // (a typed note: a thin line under its words, beside them in a column)
+      ctx.fillStyle = NOTED;
+      const d = Math.max(1.5, 0.07 * (f.down ? (f.x1 - f.x0) * W : h));
+      if (f.down) ctx.fillRect(f.x1 * W + d, f.y0 * H, d, h);
+      else ctx.fillRect(f.x0 * W, f.y1 * H + d, (f.x1 - f.x0) * W, d);
+      continue;
+    }
     ctx.fillStyle = f.on ? FOUND : FIND;
     ctx.beginPath();
     ctx.roundRect(f.x0 * W - 0.12 * h, f.y0 * H - 0.03 * h, (f.x1 - f.x0) * W + 0.24 * h, h * 1.06, 0.2 * h);

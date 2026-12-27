@@ -2,6 +2,7 @@
 // like any other. What it was made from is kept, so it can be set again in another way: your place, the bookmarks and what is
 // highlighted go with the words, and what you wrote by hand with the line it stands beside.
 
+import { carryNotes } from './notes.js';
 import { fromOf, leavesOf, pagesAt, spreadOf, startOf } from './leaves.js';
 import { openPdf, readOutline } from './pdfdoc.js';
 import { NUMS, pdfNames } from './text.js';
@@ -257,6 +258,7 @@ export async function resetBook(meta, choice, { ready = null, step = null } = {}
   } finally {
     if (doc) doc.destroy();
   }
+  if (old.map) carryNotes(meta, new Places(old.map, !!meta.rtl), new Places(made.map, made.rtl), made.pages);
   meta.pages = made.pages;
   if (made.rtl) meta.rtl = true;
   else delete meta.rtl;

@@ -57,6 +57,9 @@
 <link rel="modulepreload" href="js/cover.js">
 <link rel="modulepreload" href="js/pdfcrypt.js">
 <link rel="modulepreload" href="js/textbook.js">
+<link rel="modulepreload" href="js/notes.js">
+<link rel="modulepreload" href="js/ui-common.js">
+<link rel="modulepreload" href="js/icons.js">
 <link rel="modulepreload" href="js/textmarks.js">
 <link rel="modulepreload" href="js/words.js">
 <link rel="modulepreload" href="vendor/pdf-lib/pdf-lib.esm.min.js">
@@ -76,8 +79,6 @@
 <link rel="modulepreload" href="js/lampshow.js">
 <link rel="modulepreload" href="js/titles.js">
 <link rel="modulepreload" href="js/ui.js">
-<link rel="modulepreload" href="js/icons.js">
-<link rel="modulepreload" href="js/ui-common.js">
 <link rel="modulepreload" href="js/ui-room.js">
 <link rel="modulepreload" href="js/ui-pictures.js">
 <link rel="modulepreload" href="js/ui-shelf.js">
@@ -107,6 +108,7 @@
   </div>
   <button type="button" id="bar-name" hidden></button>
   <div class="cap">
+    <button type="button" class="ib r" id="note-btn" data-i="note" data-n="写笔记" aria-haspopup="true" aria-expanded="false"></button>
     <button type="button" class="ib r" id="rb-bookmark" data-i="flag" data-n="Bookmark" aria-pressed="false"></button>
     <button type="button" class="ib" id="type-btn" data-i="type" data-n="Type" aria-pressed="false" hidden></button>
     <button type="button" class="ib" id="details-btn" data-i="info" data-n="About this book"></button>
@@ -182,10 +184,17 @@
 </div>
 
 <div class="pop" id="picked" role="group" aria-label="These words" hidden tabindex="-1">
+  <button type="button" class="ib" data-act="note" data-i="note" data-n="写笔记"></button>
   <button type="button" class="ib" data-act="copy" data-i="copy" data-n="Copy"></button>
   <button type="button" class="ib" data-mark="yellow"><i class="dot"></i></button>
   <button type="button" class="ib" data-mark="pink"><i class="dot"></i></button>
   <button type="button" class="ib" data-act="find" data-i="loupe" data-n="Find in this book"></button>
+</div>
+
+<div class="pop" id="note-pop" role="dialog" aria-label="笔记" hidden tabindex="-1">
+  <p id="note-words" hidden></p>
+  <textarea id="note-text" rows="3" aria-label="笔记" spellcheck="false" autocomplete="off"></textarea>
+  <div class="line"><button type="button" class="ib" id="note-gone" data-i="trash" data-n="删掉"></button><button type="button" class="ib" id="note-done" data-i="check" data-n="好"></button></div>
 </div>
 
 <div class="pop" id="ink-pop" aria-label="Tool" hidden tabindex="-1"></div>

@@ -17,6 +17,7 @@ const W = {
   'Reading on from here': '从这里接着读', 'The PDF file for this book is missing.': '这本书的文件不见了', 'Could not open this PDF.': '打不开', 'Bookshelf': '书', 'Nothing found': '没有找到', 'No notes yet': '还没有笔记',
   'On the left': '从左边来', 'On the right': '从右边来', 'Side': '哪边', 'By the clock': '跟着钟点', 'The style as it came': '还原', 'Style': '样式', 'Go ahead': '好', 'Leave it as it is': '算了',
   'Fine press': '精印', 'Antique': '旧书', 'Oil lamp': '油灯', 'Contents and notes ': '目录',
+  'Copy the highlighted words': '拷贝全部笔记', 'No bookmarks or marks yet': '还没有笔记',
   'yellow': '黄', 'pink': '粉',
 };
 const R = [

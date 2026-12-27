@@ -9,4 +9,6 @@ Modified for Gus的书桌 in December 2026:
 - `js/painter.js`, `js/painter-worker.js`: pdf.js runs in the painter's own worker, with a fallback to the main thread.
 - `js/type/*`: a chapter of 450 characters is long enough for a page of its own in Chinese; Chinese quotation marks, ellipses and dashes are set in the Chinese face; a few more characters were added to `assets/type`.
 - `js/titles.js`, `js/textures.js`, `assets/gus-song.woff2`: titles in Noto Serif SC (SIL Open Font License 1.1).
+- `js/notes.js` is new: notes typed to words picked up or to a page, kept in localStorage, marked by a thin line, listed with the marks. `js/ui.js`, `js/ui-book.js`, `js/words.js`, `js/ink.js`, `js/pages.js`, `js/gestures.js`, `js/reader.js`, `js/textbook.js`, `js/icons.js` call it.
+- `css/desk.css`, `js/ui-room.js`: the panels take the colour of the page and of the book's cloth.
 - `books/` holds the site's own books; Folio's catalogue is left out.

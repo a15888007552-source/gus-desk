@@ -329,7 +329,7 @@ export class Pages {
     this.requestPage(r + 1, priority + 2);
     this.requestPage(l - 1, priority + 3);
     this.requestPage(l - 2, priority + 3);
-    if (this.search) this.markFinds();
+    this.markFinds();
     this.readyWords();
   }
 
