@@ -24,8 +24,8 @@ h1,h2,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 .bk{cursor:pointer;outline:0;transition:opacity .4s}.bk path{fill:none;stroke:transparent;pointer-events:stroke}.dim .bk:not(.on){opacity:.42}.bk:focus-visible text{text-decoration:underline}
 .disc,.see{width:var(--D);height:var(--D);margin:calc(var(--D)/-2);border-radius:50%}
 .disc{overflow:hidden;color:#FBEEDD;transform:translateZ(0)}.pic{transition:transform 1.4s var(--e)}.disc:hover .pic{transform:scale(1.05)}
-.disc b{position:absolute;inset:0;display:grid;place-items:center;font-weight:500;font-size:calc(var(--D)*.19);line-height:1;transition:opacity .3s}.dim .disc b{opacity:0}.disc:focus-visible{outline-offset:8px;outline-color:var(--t)}
-.see{display:grid;place-items:center;opacity:0;pointer-events:none;cursor:pointer;transition:opacity .35s}.see.on{opacity:1;pointer-events:auto}.see .cv{height:77%;width:auto;aspect-ratio:2/3}
+.disc b{position:absolute;inset:0;display:grid;place-items:center;font-weight:500;font-size:calc(var(--D)*.19);line-height:1;transition:opacity .3s}.disc b{transition:opacity .3s}.solo .disc b{opacity:0}.disc:focus-visible{outline-offset:8px;outline-color:var(--t)}
+.see{overflow:hidden;opacity:0;pointer-events:none;cursor:pointer;transition:opacity .35s;transform:translateZ(0)}.see.on{opacity:1;pointer-events:auto}.see .cv{position:absolute}
 /* 浮层 */
 #layer{display:none}#layer.on{display:block;position:fixed;inset:0;z-index:60;background:rgb(0 0 0/.38)}
 .sheet{position:absolute;background:var(--f);color:var(--t);overflow:auto;overscroll-behavior:contain;animation:up .35s var(--e)}

@@ -30,12 +30,12 @@ function wheel(k,id){head();const m=MOOD[k],a=sorted().filter(b=>b.e===k),I0=MOO
  if(fresh||was!==k||!$('.ring')){const H=$('.hold');H.querySelectorAll('.ring').forEach(o=>{o.classList.add('go');anim(o,[{transform:'none',opacity:1},{transform:`rotate(${-34*dir}deg)`,opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}).then(()=>o.remove())});
   if(a.length){H.insertAdjacentHTML('beforeend',ring(a));anim(H.lastChild,[{transform:`rotate(${34*dir}deg)`,opacity:0},{transform:'none',opacity:1}],{duration:1000,delay:was?260:120,easing:'cubic-bezier(.16,.8,.2,1)',fill:'backwards'})}
   const D=$('.disc'),t=D.lastElementChild;D.setAttribute('aria-label',m.z+'，下一种情绪');t.textContent=m.z;anim(t,[{opacity:0},{opacity:1}],{duration:700,delay:was?200:0,fill:'backwards'});
-  paint($('.bg'),`mood/${k}_b.webp?1`,k,900);paint($('.pic'),`mood/${k}.webp?1`,k,900);
-  for(const n of[1,-1]){const x=MOODS[(I0+n+12)%12].k;setTimeout(()=>{pic(`mood/${x}_b.webp?1`);pic(`mood/${x}.webp?1`)},700)}}
+  paint($('.bg'),`mood/${k}_b.webp?2`,k,900);paint($('.pic'),`mood/${k}.webp?2`,k,900);
+  for(const n of[1,-1]){const x=MOODS[(I0+n+12)%12].k;setTimeout(()=>{pic(`mood/${x}_b.webp?2`);pic(`mood/${x}.webp?2`)},700)}}
  pin=null;see(null);if(id){pin=id;see(id)}}
 let shown=null;
-function see(id){if(shown===id&&id)return;shown=id;const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);e.parentNode.classList.toggle('dim',!!b);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
- if(!b){e.classList.remove('on');return}e.innerHTML=cover(b,'',1);plates(e);e.offsetWidth;e.classList.add('on')}
+function see(id){if(shown===id&&id)return;shown=id;const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);const art=b&&hasCover(b.id);e.parentNode.classList.toggle('dim',!!b);e.parentNode.classList.toggle('solo',!!art);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+ if(!art){e.classList.remove('on');return}e.innerHTML=round(b);plates(e);e.offsetWidth;e.classList.add('on')}
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{const r=$('.ring:not(.go)');if(!r||!now)return;r.outerHTML=ring(sorted().filter(b=>b.e===now));const s=shown;shown=null;if(s)see(s)},180)});
 const enter=id=>{const b=Store.book(id);if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
 const turn=n=>{const i=MOODS.findIndex(m=>m.k===now);location.hash='#/m/'+MOODS[(i+n+12)%12].k};
@@ -63,7 +63,7 @@ async function toc(b,cur,pick){const t=await Store.toc(b);let g=null;open('toc',
 window.UI.toc=toc;
 window.UI.orig=b=>{const o=L.get('orig',{}),ps=L.get('pos',{}),k=b.id+'~',t=ps[b.id];if(o[b.id])delete o[b.id];else o[b.id]=1;if(ps[k])ps[b.id]=ps[k];else delete ps[b.id];if(t)ps[k]=t;else delete ps[k];L.set('orig',o);L.set('pos',ps);route()};
 window.UI.off=b=>ask(`把《${b.t}》从这台浏览器移走？`,'移走',async()=>{location.hash='#/m/'+b.e;const o=L.get('own',{});delete o[b.id];L.set('own',o);await I.del('book',b.id);await I.del('blob',b.id);now=null;route()});
-function mood(b){open('pick',`<div class="grid">${MOODS.map(m=>`<button data-k="${m.k}" class="${m.k===b.e?'on':''}" style="background:${m.f}" aria-label="${m.z}"><i style="background-image:url(mood/${m.k}.webp)"></i><b>${m.z}</b></button>`).join('')}</div>`);
+function mood(b){open('pick',`<div class="grid">${MOODS.map(m=>`<button data-k="${m.k}" class="${m.k===b.e?'on':''}" style="background:${m.f}" aria-label="${m.z}"><i style="background-image:url(mood/${m.k}.webp?2)"></i><b>${m.z}</b></button>`).join('')}</div>`);
  $('.grid',LY).onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;const a=L.get('mood',{});a[b.id]=k;L.set('mood',a);close();route()}}
 window.UI.mood=mood;
 function find(){open('find',`<input type="search" placeholder="书名、作者、人物" aria-label="搜索"><div class="res"></div>`);const i=$('input',LY),r=$('.res',LY);

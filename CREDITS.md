@@ -55,7 +55,7 @@
 
 ## 首页的画
 
-均为公有领域或 CC0 的画作局部，按每种情绪的底色重新调过色，不是原画的颜色。
+均为公有领域或 CC0 的画作局部，按每种情绪的底色重新调过色，并处理成复印机质感，不是原画的样子。
 
 - 爱：圆 Joseph Mallord William Turner，The Burning of the Houses of Lords and Commons, 16 October 1834，https://clevelandart.org/art/1942.647；底纹同一幅
 - 谑：圆 Henri-Edmond Cross，The Pink Cloud，https://clevelandart.org/art/2020.106；底纹 Claude Monet，Low Tide at Pourville, near Dieppe, 1882，https://clevelandart.org/art/1947.196
