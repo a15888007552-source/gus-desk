@@ -823,7 +823,9 @@ export class Shelf {
       h.mats.gates.foot.value = -1e4;
     }
     const lamps = app.lamps ? app.lamps.boxes() : [];
+    const props = app.props ? app.props.boxes() : [];
     for (const b of lamps) sum = (sum * 31 + Math.round(b.x * 100) * 7.13 + Math.round(b.z * 100) * 3.77 + Math.round(b.y1 * 100) * 5.39) % 1e9; // (a candle burns down a hair every frame)
+    for (const b of props) sum = (sum * 31 + Math.round(b.x * 100) * 5.17 + Math.round(b.z * 100) * 2.93 + Math.round(b.y1 * 100) * 4.11) % 1e9;
     if (!force && sum === this.boxSum) return;
     this.boxSum = sum;
     all.sort((a, b) => Math.abs(a.x) - Math.abs(b.x));
@@ -834,7 +836,7 @@ export class Shelf {
     const sweep = this.standing;
     const ledge = sweep || planks.length ? 0 : PLANK_T; // (a bookcase without planks: its boards come out of the wall)
     if (ledge) for (const y of rows) board(y, ledge);
-    app.stage.lay(sweep ? [...lamps, ...all] : all);
+    app.stage.lay(sweep ? [...lamps, ...props, ...all] : [...props, ...all]);
     rows.sort((a, b) => Math.abs(a - BASE_Y) - Math.abs(b - BASE_Y));
     app.stage.stand({ rows, sweep, back: sweep ? SHELF_Z : BACK_Z - 0.4, front: FRONT_Z, mirror: sweep ? 0.6 : planks.length ? 1 : 0, ledge });
   }

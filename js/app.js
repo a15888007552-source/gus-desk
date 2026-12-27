@@ -4,10 +4,19 @@ const num=n=>n>=10000?Math.round(n/10000)+' 万字':n+' 字';
 const ready=b=>b.n>0||b.own;
 const sorted=()=>{const o=Object.fromEntries(MOODS.map((m,i)=>[m.k,i]));return Store.books().sort((a,b)=>o[a.e]-o[b.e])};
 window.setMood=k=>{const m=MOOD[k],s=document.documentElement.style;s.setProperty('--f',m.f);s.setProperty('--t',m.t);$('meta[name=theme-color]').content=m.f};
-const head=()=>{if(TOP.firstChild)return;TOP.innerHTML=`<a class="logo" href="#/" aria-label="Gus的书桌">${DeskSwitch.svg(DeskSwitch.BOOK)}</a><div class="acts"><button data-a="add" aria-label="放入书" title="放入书"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></button><button class="to" data-a="thesis" aria-label="去论文工作台" title="论文工作台">${DeskSwitch.svg(DeskSwitch.ROMB)}</button></div>`};
+const head=()=>{if(TOP.firstChild)return;TOP.innerHTML=`<a class="logo" href="#/" aria-label="Gus的书桌">${DeskSwitch.svg(DeskSwitch.BOOK)}</a><nav class="bar" aria-label="十二情绪"><div class="sw">${MOODS.map(m=>`<button data-m="${m.k}" style="background-color:${m.f};background-image:url(mood/${m.k}_b.webp?2)" title="${m.z}" aria-label="${m.z}"></button>`).join('')}</div><div class="bar-sub"><button data-step="-1" class="nav-p"></button><span class="nav-c"></span><button data-step="1" class="nav-n"></button></div></nav><div class="acts"><button data-a="add" aria-label="放入书" title="放入书"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></button><button class="to" data-a="thesis" aria-label="去论文工作台" title="论文工作台">${DeskSwitch.svg(DeskSwitch.ROMB)}</button></div>`};
+const syncBar=(k,hover)=>{const bar=$('.bar',TOP);if(!bar||!MOOD[k])return;const i=MOODS.findIndex(m=>m.k===k),prev=MOODS[(i+11)%12],cur=MOODS[i],next=MOODS[(i+1)%12];
+ bar.querySelectorAll('.sw button').forEach(b=>{const on=b.dataset.m===k;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'true':'false')});
+ const p=$('.nav-p',bar),c=$('.nav-c',bar),n=$('.nav-n',bar);
+ if(hover&&MOOD[hover]){const cnt=sorted().filter(b=>b.e===hover).length;p.textContent='';n.textContent='';c.textContent=`${MOOD[hover].z} · ${cnt} 本`;c.className='nav-c nav-h'}
+ else{p.textContent=`‹ ${prev.z}`;p.title=`上一情绪：${prev.z}`;c.textContent=cur.z;c.className='nav-c';n.textContent=`${next.z} ›`;n.title=`下一情绪：${next.z}`}};
 const THESIS='../masters-thesis-workbench/';
 const TO=()=>$('.to svg');
-TOP.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='add')$('#file').click();if(a==='thesis')DeskSwitch.go(THESIS,e.target.closest('button'),false)});
+TOP.addEventListener('click',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m){if(m!==now)location.hash='#/m/'+m;return}
+ const st=e.target.closest('[data-step]')?.dataset.step;if(st){turn(+st);return}
+ const a=e.target.closest('[data-a]')?.dataset.a;if(a==='add')$('#file').click();if(a==='thesis')DeskSwitch.go(THESIS,e.target.closest('button'),false)});
+TOP.addEventListener('pointerover',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m&&now)syncBar(now,m)});
+TOP.addEventListener('pointerout',e=>{if(e.target.closest('.sw')&&!e.relatedTarget?.closest?.('.sw')&&now)syncBar(now)});
 TOP.addEventListener('mouseover',e=>{const b=e.target.closest('.to');if(b&&!b._h){b._h=1;DeskSwitch.morph(b,DeskSwitch.ROMB,DeskSwitch.BOOK,260);b.addEventListener('mouseleave',()=>{b._h=0;DeskSwitch.morph(b,DeskSwitch.BOOK,DeskSwitch.ROMB,260)},{once:true})}});
 
 /* ---- 圆 ---- */
@@ -24,7 +33,7 @@ function ring(a){const len=a.map(b=>[...b.t].reduce((n,c)=>n+wid(c),0)),sum=len.
 const pics={},pic=u=>pics[u]||(pics[u]=(async()=>{const i=new Image();i.src=u;await i.decode().catch(()=>{});return i})());
 // 新画叠在旧画上淡入，盖满后撤掉旧的
 async function paint(box,u,k,ms){await pic(u);if(now!==k||!box.isConnected||box.lastElementChild?.dataset.k===k)return;const e=document.createElement('i');e.dataset.k=k;e.style.backgroundImage=`url(${u})`;const first=!box.firstChild;box.append(e);if(first&&box.className==='bg')ms=500;await anim(e,[{opacity:0},{opacity:1}],{duration:ms,easing:'ease-in-out'});while(box.firstChild!==e&&e.isConnected)box.firstChild.remove()}
-function wheel(k,id){head();const m=MOOD[k],a=sorted().filter(b=>b.e===k),I0=MOODS.findIndex(x=>x.k===k),fresh=!$('.o'),was=now;setMood(k);L.set('at',k);
+function wheel(k,id){head();const m=MOOD[k],a=sorted().filter(b=>b.e===k),I0=MOODS.findIndex(x=>x.k===k),fresh=!$('.o'),was=now;setMood(k);syncBar(k);L.set('at',k);
  if(fresh)V.innerHTML=`<section class="o"><div class="bg"></div><div class="hold"></div><button class="disc"><span class="pic"></span><b></b></button><div class="see"></div></section>`;
  const dir=was&&was!==k?((I0-MOODS.findIndex(x=>x.k===was)+12)%12<=6?1:-1):1;now=k;
  if(fresh||was!==k||!$('.ring')){const H=$('.hold');H.querySelectorAll('.ring').forEach(o=>{o.classList.add('go');anim(o,[{transform:'none',opacity:1},{transform:`rotate(${-34*dir}deg)`,opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}).then(()=>o.remove())});
@@ -95,5 +104,5 @@ addEventListener('DOMContentLoaded',route);
 (()=>{if(navigator.connection?.saveData)return;const done=new Set,q=[];let on=0;
  const go=()=>{while(on<4&&q.length){on++;fetch('folio/'+q.shift(),{priority:'low'}).then(r=>r.blob()).catch(()=>{}).finally(()=>{on--;go()})}};
  const add=u=>{if(!done.has(u)){done.add(u);q.push(u)}};
- const ring=()=>{document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`books/${i}.json?1`);add(`books/${i}.jpg?1`)}});go()};
+ const ring=()=>{document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`books/${i}.json?2`);add(`books/${i}.jpg?2`)}});go()};
  setTimeout(async()=>{try{(await(await fetch('folio/preload.json')).json()).forEach(add)}catch{}ring();addEventListener('hashchange',()=>setTimeout(ring,900))},1500)})();

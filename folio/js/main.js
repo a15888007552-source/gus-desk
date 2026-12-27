@@ -7,6 +7,7 @@ import { Lighting } from './lighting.js';
 import { Palette, WALLS } from './palette.js';
 import { Stage } from './stage.js';
 import { LampShow } from './lampshow.js';
+import { BookProps } from './props.js';
 import { Titles } from './titles.js';
 import { edgesPicture } from './bookmats.js';
 import { loadBindings, setDefaultBinding } from './binding.js';
@@ -186,6 +187,8 @@ class App {
     scene.add(this.stage.mesh);
     this.lamps = new LampShow(this); // the candle and the lamps
     scene.add(this.lamps.group);
+    this.props = new BookProps(this); // quiet still-life objects beside the standing book
+    scene.add(this.props.group);
     this.titles = new Titles(this); // the titles, in a row behind the books
     scene.add(this.titles.group);
 
@@ -231,6 +234,7 @@ class App {
     if (this.stage) this.stage.stale = true;
     this.magnifier && this.magnifier.setSize(w, h, this.renderer.getPixelRatio(), this.renderer.capabilities.maxTextureSize);
     this.titles.layout();
+    if (this.props) this.props.layout();
     if (this.reader) this.reader.resize();
     if (this.ui) this.ui.placePop();
     this.invalidate();
@@ -464,6 +468,7 @@ class App {
     const L = arrangeLayout(this.metas, { group: this.group, order: this.sort, reverse: this.reverse, shelves: this.shelves, marks: this.marks });
     this.shelf.setLayout(L, selectId, { animate });
     this.titles.set(this.shelf.entries.map((e) => e.meta));
+    if (this.props && this.shelf.entries[0]) this.props.setBook(this.shelf.entries[0].meta.id);
     this.ui.setSortLabel(this.arrangeLabel());
   }
 
@@ -1787,6 +1792,7 @@ class App {
     const cam = this.camera;
     this.lighting.beforeRender(this.renderer);
     this.lamps.update();
+    if (this.props) this.props.update();
     this.reader.beforeRender(this.renderer, cam);
     this.stage.render(this.renderer, cam);
     // The page's background is drawn here too, so that every pixel leaves this canvas finished. (A clear canvas over the

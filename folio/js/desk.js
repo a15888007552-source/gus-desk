@@ -5,7 +5,7 @@ import { importFiles } from './library.js';
 
 const BOOK = (new URLSearchParams(location.search).get('b') || '').replace(/[^a-z0-9]/g, '');
 const ID = 'gus-' + BOOK;
-const EDITION = 1; // higher: the books that came with the site are fetched anew (marks and places stay)
+const EDITION = 2; // higher: the books that came with the site are fetched anew (marks and places stay)
 const at = (f) => new URL('../books/' + f, import.meta.url);
 let mood = 'ai';
 
