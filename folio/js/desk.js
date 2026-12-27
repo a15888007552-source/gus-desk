@@ -26,11 +26,10 @@ export async function library() {
   const old = (await store.listBooks()).find((m) => m.id === ID);
   if (!old || (old.gus !== EDITION && !old.userFile)) {
     try {
-      const { meta, map, src } = await get(BOOK + '.json', 'json');
-      const [cover, pdf, epub] = await Promise.all([get(BOOK + '.jpg', 'blob'), !meta.stub && get(BOOK + '.pdf', 'blob'), src && get(BOOK + '.epub', 'blob')]);
+      const [{ meta }, cover] = await Promise.all([get(BOOK + '.json', 'json'), get(BOOK + '.jpg', 'blob')]);
       const m = { ...meta, id: ID, gus: EDITION, addedAt: Date.now() };
       if (old) for (const k of ['openedAt', 'spread', 'bookmarks']) if (old[k]) m[k] = old[k];
-      await store.addBook(m, pdf || new Blob([]), cover, epub ? { src: epub, srcName: BOOK + '.epub', map } : null);
+      await store.addBook(m, new Blob([]), cover);
     } catch (e) {
       if (!old) throw e;
     }
@@ -39,9 +38,27 @@ export async function library() {
   if (all[0]) {
     mood = all[0].mood || mood;
     document.title = all[0].title;
+    if (!all[0].stub && !all[0].userFile) text ||= bring();
   }
   return all;
 }
+
+/** Its pages come while it already stands there; what they were made from (to set them anew) last of all. */
+let text = null;
+async function bring() {
+  const has = (await store.getMade(ID)) || {};
+  let { blob } = has;
+  if (!blob || !blob.size) await store.putFile(ID, (blob = await get(BOOK + '.pdf', 'blob')));
+  if (!has.src) (async () => {
+    const [{ map, src }, epub] = await Promise.all([get(BOOK + '.json', 'json'), get(BOOK + '.epub', 'blob')]);
+    if (src) await store.putFile(ID, blob, { src: epub, srcName: BOOK + '.epub', map });
+  })().catch(() => {});
+}
+/** Its file, once it is here. */
+export const fileOf = async (id) => {
+  await (text || 0);
+  return store.getFile(id);
+};
 
 /** A book whose text isn't here yet: yours is put between its boards. */
 export function wants(app, meta) {

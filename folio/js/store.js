@@ -104,6 +104,11 @@ export async function addBook(book, fileBlob, coverBlob, made = null) {
   });
 }
 
+/** Its PDF alone, come after the rest. */
+export function putFile(id, blob, made = null) {
+  return tx(['files'], 'readwrite', (t) => t.objectStore('files').put({ id, blob, ...(made || {}) }));
+}
+
 export function getFile(id) {
   return tx(['files'], 'readonly', (t) => reqP(t.objectStore('files').get(id))).then((r) => r && r.blob);
 }

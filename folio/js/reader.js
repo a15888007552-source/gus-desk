@@ -20,7 +20,7 @@ import { openBookPdf, renderQueue, readOutline } from './pdfdoc.js';
 import * as pagestore from './pagestore.js';
 import { canvasTexture, standInPage } from './textures.js';
 import * as store from './store.js';
-import { wants } from './desk.js';
+import { fileOf, wants } from './desk.js';
 import { DEG, _N, _P, _T, _U, _e, _m, _q, _v, _w } from './reader-common.js';
 import { ReaderFit } from './reader-fit.js';
 import { Pages } from './pages.js';
@@ -230,7 +230,7 @@ export class Reader {
       this.heavy = true;
       this.prefetchSpread(this.sTarget, 0); // (those there are, already)
     });
-    Promise.all([store.getFile(this.meta.id), known])
+    Promise.all([fileOf(this.meta.id), known])
       .then(([blob]) => {
         if (!blob) throw new Error('The PDF file for this book is missing.');
         return Promise.all([blob.arrayBuffer().then((buf) => openBookPdf(buf, this.meta)), Painter.hire(blob, this.meta)]);

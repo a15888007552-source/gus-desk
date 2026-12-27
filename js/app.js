@@ -91,3 +91,9 @@ let dg=0;addEventListener('dragenter',e=>{if([...e.dataTransfer?.types||[]].incl
 addEventListener('drop',e=>{e.preventDefault();dg=0;document.body.classList.remove('drop');const f=[...e.dataTransfer.files];if(f.length)Import.files(f)});
 addEventListener('DOMContentLoaded',route);
 })();
+// 停在首页时先备好第二页：程序、纸和布的图，再是这一圈书的封面
+(()=>{if(navigator.connection?.saveData)return;const done=new Set,q=[];let on=0;
+ const go=()=>{while(on<4&&q.length){on++;fetch('folio/'+q.shift(),{priority:'low'}).then(r=>r.blob()).catch(()=>{}).finally(()=>{on--;go()})}};
+ const add=u=>{if(!done.has(u)){done.add(u);q.push(u)}};
+ const ring=()=>{document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`books/${i}.json?1`);add(`books/${i}.jpg?1`)}});go()};
+ setTimeout(async()=>{try{(await(await fetch('folio/preload.json')).json()).forEach(add)}catch{}ring();addEventListener('hashchange',()=>setTimeout(ring,900))},1500)})();
