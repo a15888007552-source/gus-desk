@@ -59,7 +59,7 @@ aerjinong:()=>{const S=[8,13,24,41,44,29,17,11,7],t='献给阿尔吉侬的花束
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let uid=0;const plates=new Map();
 // 自己放进来、没有专属封面的书：用情绪的色块现排一张
-const plain=b=>{const m=MOOD[b.e],n=[...b.t].length;return `<i style="inset:0;background:${m.f}"></i>`+m.shape.map(([c,x,y,w,h])=>`<i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;background:${m[c]}"></i>`).join('')+T(esc(b.t),`left:7cqw;right:7cqw;bottom:16cqw;white-space:normal;font-size:${n<5?21:n<9?15:n<16?10.5:8}cqw;line-height:1.12;color:${m.t}`)+A(esc(b.a||''),`left:7.4cqw;bottom:7cqw;color:${m.t}`)};
+const plain=b=>{const m=MOOD[b.e],n=[...b.t].length;return `<i style="inset:0;background:${m.f}"></i>`+`<img src="mood/${b.e}.webp" alt="" style="position:absolute;left:17cqw;top:19cqw;width:66cqw;height:66cqw;border-radius:50%">`+T(esc(b.t),`left:7cqw;right:7cqw;bottom:16cqw;white-space:normal;font-size:${n<5?21:n<9?15:n<16?10.5:8}cqw;line-height:1.12;color:${m.t}`)+A(esc(b.a||''),`left:7.4cqw;bottom:7cqw;color:${m.t}`)};
 window.cover=(b,cls='',hi)=>{const u='u'+(++uid),h=(C[b.id]?C[b.id]():plain(b)).replace(/id="(\w+)"/g,`id="$1${u}"`).replace(/url\(#(\w+)\)/g,`url(#$1${u})`).replace(/href="#(\w+)"/g,`href="#$1${u}"`);
  return `<div class="cv ${cls}" role="img" aria-label="${esc(b.t)}">${hi?h.replace(/src="[^"]+" data-hi="([^"]+)"/g,'src="$1"'):h}</div>`};
 window.plates=root=>root.querySelectorAll('.pl:empty').forEach(async e=>{const k=e.dataset.pl;if(!plates.has(k))plates.set(k,fetch(`covers/${k}.svg`).then(r=>r.text()));e.innerHTML=await plates.get(k)});

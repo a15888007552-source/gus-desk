@@ -62,9 +62,5 @@ async function files(fs,want){const w=document.createElement('div');w.className=
  if(ok.length){const[id,k]=ok[ok.length-1];if(location.hash==='#/b/'+id)route();else location.hash='#/b/'+id;if(ok.length===1&&!k)setTimeout(()=>UI.mood(Store.book(id)),500)}return{ok,no}}
 const clean=n=>n.replace(/\.\w+$/,'').replace(/\s*[（(〔\[【].*$/,'').trim()||n;
 const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
-/* 只存不压的 zip，给 Word 用 */
-const CT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const x of b)c=CT[(c^x)&255]^c>>>8;return~c>>>0};
-function zip(o,name,type){const E=new TextEncoder(),P=[],C=[];let off=0;for(const k in o){const n=E.encode(k),d=E.encode(o[k]),c=crc(d),h=(s,x)=>{const b=new Uint8Array(s),v=new DataView(b.buffer);x(v);return b},l=h(30,v=>{v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,33,true);v.setUint32(14,c,true);v.setUint32(18,d.length,true);v.setUint32(22,d.length,true);v.setUint16(26,n.length,true)});P.push(l,n,d);C.push(h(46,v=>{v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);v.setUint16(6,20,true);v.setUint16(8,0x800,true);v.setUint16(14,33,true);v.setUint32(16,c,true);v.setUint32(20,d.length,true);v.setUint32(24,d.length,true);v.setUint16(28,n.length,true);v.setUint32(42,off,true)}),n);off+=30+n.length+d.length}
- const cs=C.reduce((a,b)=>a+b.length,0),e=new Uint8Array(22),v=new DataView(e.buffer),n=C.length/2;v.setUint32(0,0x06054b50,true);v.setUint16(8,n,true);v.setUint16(10,n,true);v.setUint32(12,cs,true);v.setUint32(16,off,true);const b=new Blob([...P,...C,e],{type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);return b}
-window.Import={files,doc,zip,known,_pdf:fromPdf};
+window.Import={files,doc,known,_pdf:fromPdf};
 })();
