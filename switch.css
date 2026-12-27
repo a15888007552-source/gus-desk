@@ -10,3 +10,4 @@
 #to-desk{flex:none;width:40px;min-width:40px;height:34px;padding:0;margin:0 0 0 4px;border:0;background:none;box-shadow:none;cursor:pointer;display:inline-grid;place-items:center}
 #to-desk svg{width:36px;height:36px;overflow:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #to-desk:hover svg{transform:scale(1.15)}#to-desk:active svg{transform:scale(.92)}
+@media (max-width:610px){#to-desk{position:absolute!important;width:38px;min-width:38px;margin:0 0 0 -43px!important}#to-desk svg{width:30px;height:30px}}
