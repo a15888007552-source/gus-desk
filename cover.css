@@ -1,0 +1,9 @@
+.cv{aspect-ratio:2/3;position:relative;overflow:hidden;container-type:inline-size;font-family:'Song Black','Noto Serif SC',serif;font-weight:900;background:#ccc;user-select:none}
+.cv *{margin:0;font-style:normal}
+.cv>*,.cv i>*{position:absolute}
+.cv b,.cv span{white-space:nowrap;line-height:1.05}
+.cv span{font-family:'Noto Serif SC',serif;font-weight:600;font-size:4.2cqw;letter-spacing:.06em}
+.cv .v{writing-mode:vertical-rl}
+.cv img,.cv svg,.cv .pl{inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cv .pl{position:absolute}.cv .pl svg{position:absolute}
+.cv .pl .K{fill:var(--k)}.cv .pl .R{fill:var(--r)}
