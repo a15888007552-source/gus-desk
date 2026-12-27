@@ -105,9 +105,30 @@ let dg=0;addEventListener('dragenter',e=>{if([...e.dataTransfer?.types||[]].incl
 addEventListener('drop',e=>{e.preventDefault();dg=0;document.body.classList.remove('drop');const f=[...e.dataTransfer.files];if(f.length)Import.files(f)});
 addEventListener('DOMContentLoaded',route);
 })();
-// 停在首页空闲时轻量预热这一圈书的元数据和封面，不抢占首屏带宽
-(()=>{if(navigator.connection?.saveData)return;const done=new Set,q=[];let on=0;
- const go=()=>{while(on<2&&q.length){on++;fetch('folio/'+q.shift(),{priority:'low'}).then(r=>r.blob()).catch(()=>{}).finally(()=>{on--;go()})}};
- const add=u=>{if(!done.has(u)){done.add(u);q.push(u)}};
- const ring=()=>{document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`books/${i}.json?3`);add(`books/${i}.jpg?3`)}});go()};
- setTimeout(async()=>{ring();try{(await(await fetch('folio/preload.json?3')).json()).forEach(add)}catch{}go();addEventListener('hashchange',()=>setTimeout(ring,1200))},3200)})();
+// 持久化 12 种情绪颜色表，供下次首帧零闪色恢复；空闲时分波预缓存全站颜色/图标/情绪画/圆封面/版画/书台贴图
+(()=>{
+ try{Store.L.set('palette',Object.fromEntries(MOODS.map(m=>[m.k,[m.f,m.t]])))}catch{}
+ if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./sw.js?v=17').catch(()=>{});
+ if(navigator.connection?.saveData)return;
+ const done=new Set,q=[];let on=0;
+ const go=()=>{while(on<3&&q.length){const u=q.shift();on++;fetch(u,{priority:'low'}).then(r=>{if(r.ok&&typeof caches!=='undefined'&&!/^folio\/books\//.test(u))caches.open('gusdesk-ui-v1').then(c=>c.put(u,r.clone())).catch(()=>{});return r.blob()}).catch(()=>{}).finally(()=>{on--;go()})}};
+ const add=u=>{if(u&&!done.has(u)){done.add(u);q.push(u)}};
+ const ring=()=>{document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`folio/books/${i}.json?3`);add(`folio/books/${i}.jpg?3`)}});go()};
+ const warm=()=>{
+  // 第一波：图标、版画 SVG、12 情绪底图（合计约 650 KB）
+  ['icon.svg','icon-180.png','manifest.webmanifest'].forEach(add);
+  ['baofali','bianxing','chahua','honghei','huoluan'].forEach(k=>add(`covers/${k}.svg`));
+  MOODS.forEach(m=>add(`mood/${m.k}_b.webp?2`));
+  // 第二波：Folio 界面图标/贴图/字体、12 情绪主圆画、13 张名画圆封面
+  ['bindings','boards','faces','lights','papers','skins','tray'].forEach(k=>add(`folio/assets/ui/${k}.webp`));
+  ['folio/assets/bindings/cloth.webp','folio/assets/book/edges.webp','folio/fonts/folio-serif.woff2','folio/assets/gus-song.woff2','folio/css/app.css','folio/css/desk.css'].forEach(add);
+  MOODS.forEach(m=>add(`mood/${m.k}.webp?2`));
+  BOOKS.forEach(b=>{const img=roundImg(b.id);if(img)add(`covers/${img}-r.webp`)});
+  ring();
+  fetch('folio/preload.json?3',{priority:'low'}).then(r=>r.json()).then(a=>{a.forEach(x=>add('folio/'+x));go()}).catch(()=>{});
+  go();
+ };
+ const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:2200}):setTimeout(fn,900);
+ addEventListener('load',()=>setTimeout(()=>idle(warm),700),{once:true});
+ addEventListener('hashchange',()=>setTimeout(ring,1000));
+})();
