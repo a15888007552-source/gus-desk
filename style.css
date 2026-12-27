@@ -1,6 +1,14 @@
 *{box-sizing:border-box}
 :root{--f:#E8BDB0;--t:#6E1A2A;--e:cubic-bezier(.2,.8,.2,1);--pad:clamp(18px,3.2vw,64px)}
 html{background:var(--f);transition:background-color .55s var(--e);-webkit-text-size-adjust:100%}
+html[data-theme="dark"]{background:color-mix(in oklab,var(--f) 15%,#14110f);--ink:color-mix(in oklab,var(--f) 32%,#efe4d2)}
+html[data-theme="dark"] body{color:var(--ink)}
+html[data-theme="dark"] .ring text{fill:var(--ink)}
+html[data-theme="dark"] .bar-sub{color:var(--ink)}
+html[data-theme="dark"] .sw button.on::after{background:var(--ink)}
+html[data-theme="dark"] .bg{filter:brightness(.26) saturate(.72) contrast(1.08)}
+html[data-theme="dark"] .disc .pic{filter:brightness(.86) contrast(1.05)}
+html[data-theme="dark"] .sheet{background:color-mix(in oklab,var(--f) 16%,#1a1613);color:var(--ink)}
 body{margin:0;color:var(--t);font-family:'Noto Serif SC','Songti SC',SimSun,serif;font-weight:500;min-height:100dvh;overflow-x:hidden;transition:color .4s}
 button,input,textarea{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}
 button{cursor:pointer}a{color:inherit;text-decoration:none}

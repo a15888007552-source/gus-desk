@@ -3,8 +3,10 @@ const {L,I}=Store,$=(s,r=document)=>r.querySelector(s),V=$('#view'),TOP=$('#top'
 const num=n=>n>=10000?Math.round(n/10000)+' 万字':n+' 字';
 const ready=b=>b.n>0||b.own;
 const sorted=()=>{const o=Object.fromEntries(MOODS.map((m,i)=>[m.k,i]));return Store.books().sort((a,b)=>o[a.e]-o[b.e])};
-window.setMood=k=>{const m=MOOD[k],s=document.documentElement.style;s.setProperty('--f',m.f);s.setProperty('--t',m.t);$('meta[name=theme-color]').content=m.f};
-const head=()=>{if(TOP.firstChild)return;TOP.innerHTML=`<a class="logo" href="#/" aria-label="Gus的书桌">${DeskSwitch.svg(DeskSwitch.BOOK)}</a><nav class="bar" aria-label="十二情绪"><div class="sw">${MOODS.map(m=>`<button data-m="${m.k}" style="background-color:${m.f};background-image:url(mood/${m.k}_b.webp?2)" title="${m.z}" aria-label="${m.z}"></button>`).join('')}</div><div class="bar-sub"><button data-step="-1" class="nav-p"></button><span class="nav-c"></span><button data-step="1" class="nav-n"></button></div></nav><div class="acts"><button data-a="add" aria-label="放入书" title="放入书"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></button><button class="to" data-a="thesis" aria-label="去论文工作台" title="论文工作台">${DeskSwitch.svg(DeskSwitch.ROMB)}</button></div>`};
+const darkNow=()=>document.documentElement.dataset.theme==='dark';
+const applyTheme=dark=>{document.documentElement.dataset.theme=dark?'dark':'light';L.set('theme',dark?'dark':'light');const b=$('[data-a="theme"]',TOP);if(b){b.setAttribute('aria-pressed',String(dark));b.title=dark?'切回浅色':'切到深色';b.innerHTML=dark?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z"/></svg>'}};
+window.setMood=k=>{const m=MOOD[k],s=document.documentElement.style;s.setProperty('--f',m.f);s.setProperty('--t',m.t);$('meta[name=theme-color]').content=darkNow()?'#16130f':m.f};
+const head=()=>{if(TOP.firstChild)return;TOP.innerHTML=`<a class="logo" href="#/" aria-label="Gus的书桌">${DeskSwitch.svg(DeskSwitch.BOOK)}</a><nav class="bar" aria-label="十二情绪"><div class="sw">${MOODS.map(m=>`<button data-m="${m.k}" style="background-color:${m.f};background-image:url(mood/${m.k}_b.webp?2)" title="${m.z}" aria-label="${m.z}"></button>`).join('')}</div><div class="bar-sub"><button data-step="-1" class="nav-p"></button><span class="nav-c"></span><button data-step="1" class="nav-n"></button></div></nav><div class="acts"><button data-a="theme" aria-label="切换明暗" title="切到深色"></button><button data-a="add" aria-label="放入书" title="放入书"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></button><button class="to" data-a="thesis" aria-label="去论文工作台" title="论文工作台">${DeskSwitch.svg(DeskSwitch.ROMB)}</button></div>`;applyTheme(L.get('theme')==='dark')};
 const syncBar=(k,hover)=>{const bar=$('.bar',TOP);if(!bar||!MOOD[k])return;const i=MOODS.findIndex(m=>m.k===k),prev=MOODS[(i+11)%12],cur=MOODS[i],next=MOODS[(i+1)%12];
  bar.querySelectorAll('.sw button').forEach(b=>{const on=b.dataset.m===k;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'true':'false')});
  const p=$('.nav-p',bar),c=$('.nav-c',bar),n=$('.nav-n',bar);
@@ -14,8 +16,10 @@ const THESIS='../masters-thesis-workbench/';
 const TO=()=>$('.to svg');
 TOP.addEventListener('click',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m){if(m!==now)location.hash='#/m/'+m;return}
  const st=e.target.closest('[data-step]')?.dataset.step;if(st){turn(+st);return}
- const a=e.target.closest('[data-a]')?.dataset.a;if(a==='add')$('#file').click();if(a==='thesis')DeskSwitch.go(THESIS,e.target.closest('button'),false)});
-TOP.addEventListener('pointerover',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m&&now)syncBar(now,m)});
+ const btn=e.target.closest('[data-a]'),a=btn?.dataset.a;
+ if(a==='theme'){const next=!darkNow(),mm=MOOD[now]||MOODS[0],cols=next?['#16130f',mm.t,'#b38936','#e9e2d4']:[mm.t,mm.f,'#c9a54e','#fbf8f1'],go=()=>{applyTheme(next);if(now)setMood(now)};if(window.ThemeSweep)ThemeSweep.run({el:btn,toDark:next,colors:cols,change:go});else go();return}
+ if(a==='add')$('#file').click();if(a==='thesis')DeskSwitch.go(THESIS,btn,false)});
+TOP.addEventListener('pointerover',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m&&now)syncBar(now,m);const tb=e.target.closest('[data-a="theme"]');if(tb&&!tb._w&&window.ThemeSweep){tb._w=1;ThemeSweep.warm(tb)}});
 TOP.addEventListener('pointerout',e=>{if(e.target.closest('.sw')&&!e.relatedTarget?.closest?.('.sw')&&now)syncBar(now)});
 TOP.addEventListener('mouseover',e=>{const b=e.target.closest('.to');if(b&&!b._h){b._h=1;DeskSwitch.morph(b,DeskSwitch.ROMB,DeskSwitch.BOOK,260);b.addEventListener('mouseleave',()=>{b._h=0;DeskSwitch.morph(b,DeskSwitch.BOOK,DeskSwitch.ROMB,260)},{once:true})}});
 

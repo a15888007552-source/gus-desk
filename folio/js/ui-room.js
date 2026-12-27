@@ -6,6 +6,7 @@ import { WALLS } from './palette.js';
 import { themePalette } from './textures.js';
 import { $, choose, fill, slider } from './ui-common.js';
 import { BOARD_TILES, LIGHT_TILES, tile } from './ui-pictures.js';
+import { runSweep, warm as warmSweepEl } from '../../js/theme-sweep.js';
 
 const CANDLE_KEY = 'folio.candle.min';
 const MINUTES = [10, 15, 25, 45];
@@ -67,15 +68,40 @@ export class RoomUI {
       L().daylight = parseFloat(e.target.value);
       fill(e.target);
     });
+    $('lp-dark').addEventListener('pointerenter', () => warmSweepEl($('lp-dark')), { once: true, passive: true });
     $('lp-dark').addEventListener('click', () => {
-      L().dark = !L().dark;
-      this.syncLight(L());
+      const nextDark = !L().dark;
+      runSweep({
+        el: $('lp-dark'),
+        toDark: nextDark,
+        change: () => {
+          L().dark = nextDark;
+          this.syncLight(L());
+          this.app.invalidate();
+          this.app.draw();
+        },
+      });
     });
 
     $('lp-wall').innerHTML = WALLS.map((w) => `<button type="button" class="dot" role="radio" data-wall="${w.key}" aria-label="${w.label}" title="${w.label}"></button>`).join('');
+    $('lp-wall').addEventListener('pointerenter', (e) => {
+      const b = e.target.closest('[data-wall]');
+      if (b && !b._w) { b._w = 1; warmSweepEl(b); }
+    }, { passive: true });
     $('lp-wall').addEventListener('click', (e) => {
       const b = e.target.closest('[data-wall]');
-      if (b) this.app.setWall(b.dataset.wall);
+      if (!b || b.dataset.wall === this.app.theme) return;
+      const nextWall = b.dataset.wall;
+      const toDark = nextWall === 'dark';
+      const applyWall = () => {
+        this.app.setWall(nextWall);
+        const cur = this.app.shelf.entries[this.app.shelf.selected];
+        this.app.palette.set(this.app.theme, this.app.reader.isOpen ? this.app.reader.entry.look : cur && cur.look, true);
+        this.app.stage.stale = true;
+        this.app.invalidate();
+        this.app.draw();
+      };
+      runSweep({ el: b, toDark, change: applyWall });
     });
     $('lp-board').innerHTML = BOARD_TILES.map((k, i) => {
       const { label } = PLANK_STYLES.find((p) => p.key === k);
