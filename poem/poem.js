@@ -17,7 +17,7 @@ async function site(){const get=async(u,k)=>{const r=await fetch(u);if(!r.ok)thr
  const secs=(S,o)=>S.map(s=>({...(s.h?{h:s.h}:{}),l:s.l.flatMap(([a,n])=>Array.from({length:n},(_,j)=>{const i=a+j,k=s.k?.[i],f=s.x?.[i];let t=P[i];if(f)for(const[p,d,c]of[...f].reverse())t=t.slice(0,p)+(c?`\ue000${c}\ue001`:'')+t.slice(p+d);else{let c=0;t=t.replace(MK,()=>{const v=k?.[c++];return v?`\ue000${v}\ue001`:''})}return o?en(t):t}))}));
  return cut.g.map(G=>({...G,p:G.p.map(e=>({...e,s:secs(e.s),...(e.o?{o:secs(e.o,1)}:{}),...(e.n?{n:Object.fromEntries(Object.entries(e.n).map(([k,[a,n]])=>[k,P.slice(a,a+n).join('\n').replace(MK,'').trim()]))}:{})}))}))}
 let G=rec?.v?.g,B0=own;
-if(!own||!G){if(!POEMS[ID])return desk();try{G=await site()}catch(e){console.warn(e);return location.replace('../folio/?b='+ID)}B0=POEMS[ID]}
+if(!own||!G){if(!POEMS[ID])return location.replace('../#/'+(own?'b/'+ID:''));try{G=await site()}catch(e){console.warn(e);return location.replace('../folio/?b='+ID)}B0=POEMS[ID]}
 const book={t:B0.t,a:B0.a||'',g:G};document.title=book.t;
 const still=/still/.test(location.search)||matchMedia('(prefers-reduced-motion:reduce)').matches,raf=f=>still?setTimeout(()=>f(performance.now()),4):requestAnimationFrame(f),T=ms=>still?1:ms;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mod=(a,n)=>((a%n)+n)%n,sleep=ms=>new Promise(r=>setTimeout(r,ms));
