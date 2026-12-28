@@ -4,7 +4,7 @@
  */
 const CACHE = 'gusdesk-ui-v2';
 
-const IMMUTABLE_RE = /\/(?:icon[^/]*\.(?:svg|png)|manifest\.webmanifest|mood\/[^/]+\.webp|covers\/(?:[^/]+-r\.webp|[^/]+\.svg)|fonts\/[^/]+\.(?:woff2|css)|folio\/(?:fonts|assets\/ui|assets\/bindings|assets\/book|assets\/gus-song\.woff2|icons)\/.*)$/i;
+const IMMUTABLE_RE = /\/(?:icon[^/]*\.(?:svg|png)|poem\/(?:[^/]+\.(?:webp|png)|fang\/.+\.woff2)|fonts\/song\/[^/]+\.woff2|manifest\.webmanifest|mood\/[^/]+\.webp|covers\/(?:[^/]+-r\.webp|[^/]+\.svg)|fonts\/[^/]+\.(?:woff2|css)|folio\/(?:fonts|assets\/ui|assets\/bindings|assets\/book|assets\/gus-song\.woff2|icons)\/.*)$/i;
 const SKIP_RE = /\.(?:pdf|epub|map\.json)(?:\?|$)/i;
 const CODE_RE = /(?:\.(?:html|js|mjs|css)|preload\.json)(?:\?|$)|\/$/i;
 
@@ -32,6 +32,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
         const hit = await cache.match(req);
+        // 字体和诗集贴图不会原地改内容，命中就不再重取，省流量
+        if (hit && /\.woff2$|\/poem\//.test(url.pathname)) return hit;
         if (hit) {
           event.waitUntil(
             fetch(req).then((res) => {

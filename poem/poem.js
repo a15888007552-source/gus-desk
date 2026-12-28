@@ -8,7 +8,8 @@ const rec=await new Promise(ok=>{const q=indexedDB.open('gusdesk',1);q.onupgrade
 // 站里公开的诗集：cut/ 只记哪几行是哪首、哪里空节，字从书的 epub 里现取
 const unzip=buf=>{const v=new DataView(buf),o={};let e=buf.byteLength-22;while(v.getUint32(e,true)!==0x06054b50)e--;let p=v.getUint32(e+16,true);for(let i=v.getUint16(e+10,true);i--;){const m=v.getUint16(p+10,true),z=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),h=v.getUint32(p+42,true),nx=p+46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
  o[new TextDecoder().decode(new Uint8Array(buf,p+46,nl))]=()=>{const d=new Uint8Array(buf,h+30+v.getUint16(h+26,true)+v.getUint16(h+28,true),z);return new Response(m?new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw')):d).text()};p=nx}return o};
-async function site(){const get=async(u,k)=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return r[k]()},[cut,buf]=await Promise.all([get(`cut/${ID}.json?v=1`,'json'),get(`../folio/books/${ID}.epub`,'arrayBuffer')]),z=unzip(buf),op=Object.keys(z).find(k=>/\.opf$/.test(k)),dir=op.replace(/[^/]*$/,''),x=new DOMParser().parseFromString(await z[op](),'application/xml'),q=t=>[...x.getElementsByTagNameNS('*',t)],it=Object.fromEntries(q('item').map(e=>[e.getAttribute('id'),e.getAttribute('href')]));
+const get=async(u,k)=>{for(let i=0;;i++)try{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return await r[k]()}catch(e){if(i>1)throw e;await new Promise(r=>setTimeout(r,600))}};
+async function site(cut,buf){const z=unzip(buf),op=Object.keys(z).find(k=>/\.opf$/.test(k)),dir=op.replace(/[^/]*$/,''),x=new DOMParser().parseFromString(await z[op](),'application/xml'),q=t=>[...x.getElementsByTagNameNS('*',t)],it=Object.fromEntries(q('item').map(e=>[e.getAttribute('id'),e.getAttribute('href')]));
  const ta=document.createElement('textarea'),un=s=>{if(!s.includes('&'))return s;ta.innerHTML=s.replace(/</g,'&lt;');return ta.value},P=[];
  for(const h of await Promise.all(q('itemref').map(e=>z[dir+it[e.getAttribute('idref')]]())))for(const m of h.slice(h.indexOf('<body')).matchAll(/<(h[1-6]|p)\b[^>]*>([\s\S]*?)<\/\1>/g))P.push(un(m[2].replace(/<[^>]+>/g,'')).replace(/\s+/g,' ').trim());
  // 书换过版，行号就不作数了：退回翻页书
@@ -16,8 +17,12 @@ async function site(){const get=async(u,k)=>{const r=await fetch(u);if(!r.ok)thr
  const MK=/\[(\*+|\d{1,3})\]|[①-⑳]/g,en=l=>l.replace(/\s*([，；：！？])\s*/g,(m,c)=>',;:!?'['，；：！？'.indexOf(c)]+' ').replace(/([a-z])'([A-Z]?[a-z])/g,'$1’$2').trim();
  const secs=(S,o)=>S.map(s=>({...(s.h?{h:s.h}:{}),l:s.l.flatMap(([a,n])=>Array.from({length:n},(_,j)=>{const i=a+j,k=s.k?.[i],f=s.x?.[i];let t=P[i];if(f)for(const[p,d,c]of[...f].reverse())t=t.slice(0,p)+(c?`\ue000${c}\ue001`:'')+t.slice(p+d);else{let c=0;t=t.replace(MK,()=>{const v=k?.[c++];return v?`\ue000${v}\ue001`:''})}return o?en(t):t}))}));
  return cut.g.map(G=>({...G,p:G.p.map(e=>({...e,s:secs(e.s),...(e.o?{o:secs(e.o,1)}:{}),...(e.n?{n:Object.fromEntries(Object.entries(e.n).map(([k,[a,n]])=>[k,P.slice(a,a+n).join('\n').replace(MK,'').trim()]))}:{})}))}))}
-let G=rec?.v?.g,B0=own;
-if(!own||!G){if(!POEMS[ID])return location.replace('../#/'+(own?'b/'+ID:''));try{G=await site()}catch(e){console.warn(e);return location.replace('../folio/?b='+ID)}B0=POEMS[ID]}
+// 还没开出来的时候也能退回去
+let opened=false;const quit=e=>{if(!opened&&(e.type==='click'||e.key==='Escape'))location.href='../#/'+(own||POEMS[ID]?'b/'+ID:'')};home.addEventListener('click',quit);addEventListener('keydown',quit);
+let G=rec?.v?.g,B0=own,full=true,text=null;
+if(!own||!G){if(!POEMS[ID])return location.replace('../#/'+(own?'b/'+ID:''));const back=e=>{console.warn(e);location.replace('../folio/?b='+ID)},ep=get(`../folio/books/${ID}.epub`,'arrayBuffer');ep.catch(()=>{});let c;try{c=await get(`cut/${ID}.json?v=1`,'json')}catch(e){return back(e)}
+ // 诗名先用分行表里的，正文随后到
+ G=c.g;full=false;text=ep.then(b=>site(c,b)).then(x=>{book.g=x;full=true;if(mode==='ring')[...rays.children].forEach((e,i)=>e.classList.toggle('bud',!!bud(list()[i])))},e=>{back(e);return new Promise(()=>{})});B0=POEMS[ID]}
 const book={t:B0.t,a:B0.a||'',g:G};document.title=book.t;
 const still=/still/.test(location.search)||matchMedia('(prefers-reduced-motion:reduce)').matches,raf=f=>still?setTimeout(()=>f(performance.now()),4):requestAnimationFrame(f),T=ms=>still?1:ms;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mod=(a,n)=>((a%n)+n)%n,sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -25,13 +30,16 @@ const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const plain=s=>s.replace(/\ue000.*?\ue001/g,'');
 
 /* ---- 墨粉：图由 toner.py 做好 ---- */
-const N=12,masks=[...Array(N)].map((_,k)=>`url(m${k}.png)`);
-const load=u=>{const i=new Image();i.src=u;return i.decode().catch(()=>{})};
-async function toner(){await Promise.all(['moon.png',...masks.map((_,k)=>`m${k}.png`)].map(load));moon.style.maskImage=moon.style.webkitMaskImage='url(moon.png)';
- for(const u of masks){const h=document.createElement('i');h.style.cssText=`position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;background:var(--bg);mask-image:${u};-webkit-mask-image:${u};pointer-events:none`;B.append(h)}}
+const N=12,masks=[...Array(N)].map((_,k)=>`url(m${k}.webp)`);
+const load=u=>{const i=new Image();i.crossOrigin='anonymous';i.src=u;return i.decode().catch(()=>{})};
+let inked=false;moon.style.visibility='hidden';
+async function crater(){await load('moon.webp');moon.style.maskImage=moon.style.webkitMaskImage='url(moon.webp)';moon.style.visibility=''}
+async function toner(){await Promise.all(masks.map((_,k)=>load(`m${k}.webp`)));
+ for(const u of masks){const h=document.createElement('i');h.style.cssText=`position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;background:var(--bg);mask-image:${u};-webkit-mask-image:${u};pointer-events:none`;B.append(h)}
+ inked=true}
 const inkRun=new WeakMap();
 function ink(el,on,ms){const id={};inkRun.set(el,id);const t0=performance.now();ms=T(ms);const set=m=>{el.style.maskImage=el.style.webkitMaskImage=m};
- return new Promise(r=>{const f=t=>{if(inkRun.get(el)!==id)return r(false);const q=clamp((t-t0)/ms,0,1),k=Math.floor((on?q:1-q)*(N+1));if(k<=0){el.style.opacity=0}else{el.style.opacity=1;set(k>N?'none':masks[k-1])}if(q<1)raf(f);else r(true)};f(t0)})}
+ return new Promise(r=>{const f=t=>{if(inkRun.get(el)!==id)return r(false);const q=clamp((t-t0)/ms,0,1);if(!inked){set('none');el.style.opacity=on?q:1-q;if(q<1)raf(f);else r(true);return}const k=Math.floor((on?q:1-q)*(N+1));if(k<=0){el.style.opacity=0}else{el.style.opacity=1;set(k>N?'none':masks[k-1])}if(q<1)raf(f);else r(true)};f(t0)})}
 
 /* ---- 圆与花瓣 ---- */
 let g=0,p=0,want=0,items=[],W=0,H=0,C={},wide=true,mode='load',busy=false,point=false,sc=0;
@@ -40,7 +48,10 @@ const color=()=>{R0.setProperty('--bg',PAIR[g%2]);R0.setProperty('--ink',PAIR[1-
 const place=()=>{W=innerWidth;H=innerHeight;wide=W>760&&W>H*.9;C=wide?{x:W/2,y:H/2,r:Math.min(H*.235,W*.17)}:{x:0,y:H*.5,r:Math.min(W*.4,H*.3)}};
 const clip=(r,x=C.x,y=C.y)=>{page.style.setProperty('--r',r+'px');page.style.setProperty('--x',x+'px');page.style.setProperty('--y',y+'px')};
 const moonAt=(x,y,r,rot=0)=>`translate(${x}px,${y}px) rotate(${rot}deg) scale(${r/500})`;
-function fill(){rays.innerHTML=list().map((q,i)=>`<span data-i="${i}" role="option"${bud(q)?' class="bud"':''}>${esc(q.f||q.t)}</span>`).join('');items=[...rays.children].map(e=>({e,w:e.offsetWidth}))}
+// 诗名用字单独打成的小字体，一辑一个
+const faces={},ringFont=async k=>{if(!POEMS[ID]||own)return;const n='Gus R'+k;await(faces[k]||(faces[k]=(()=>{const f=new FontFace(n,`url(fang/r/${ID}-${k}.woff2)`);document.fonts.add(f);return f.load().catch(()=>{})})()))};
+const refit=k=>{if(k!==g||mode==='load')return;for(const o of items)o.w=o.e.offsetWidth;if(mode==='ring'&&!busy){shown='';draw();label()}};
+function fill(){if(POEMS[ID]&&!own){R0.setProperty('--ring',`'Gus R${g}',KaiTi,'Songti SC',serif`);const k=g;ringFont(k).then(()=>refit(k));ringFont(mod(g+1,book.g.length))}rays.innerHTML=list().map((q,i)=>`<span data-i="${i}" role="option"${bud(q)?' class="bud"':''}>${esc(q.f||q.t)}</span>`).join('');items=[...rays.children].map(e=>({e,w:e.offsetWidth}))}
 function draw(){const n=items.length,at=p;
  if(wide){const A=1.75*clamp((n-14)/40,0,1),s=Math.max(2.2,n*.036),w=items.map((_,i)=>{let d=Math.abs(i-at);d=Math.min(d,n-d);return 1+A*Math.exp(-d*d/(s*s))});
   let sum=0;const c=w.map(v=>{const m=sum+v/2;sum+=v;return m}),f=Math.floor(mod(at,n)),fr=mod(at,n)-f,a=c[f],b=f+1<n?c[f+1]:c[0]+sum,cp=a+(b-a)*fr,th=TAU*mod(at,n)/n-Math.PI/2,Q=C.r+Math.max(12,C.r*.09);
@@ -79,7 +90,8 @@ async function part(d){if(busy)return;busy=true;point=false;nameE.style.opacity=
 
 /* ---- 一首诗分成几屏 ---- */
 const FAM="'Gus Fang','Noto Serif SC',serif",cx=document.createElement('canvas').getContext('2d');let orig=false;
-const warmed=new WeakSet(),warm=q=>{if(warmed.has(q))return Promise.resolve();warmed.add(q);return document.fonts.load(`40px ${FAM}`,q.t+book.a+q.s.flatMap(s=>s.l).join('')).catch(()=>{})};
+let sheets=false;const css=(async()=>{for(let i=0;i<400;i++){if([...document.fonts].some(f=>/Gus Fang/.test(f.family)))break;await sleep(50)}sheets=true})();
+const warmed=new WeakSet(),warm=q=>{if(!full||!sheets||warmed.has(q))return Promise.resolve();warmed.add(q);return document.fonts.load(`40px 'Gus Fang'`,q.t+book.a+q.s.flatMap(s=>s.l).join('')).catch(()=>{})};
 const wid=s=>{const b=plain(s);return cx.measureText(b).width/100+b.length*(orig?.01:.05)+(s.match(/\ue000/g)||[]).length*.52+.15};
 // 行带上它在整首里的位置，笔记靠它认地方
 const flat=ss=>{let o=0;return ss.map(s=>({h:s.h,l:s.l.map(x=>{const v={x,o};o+=plain(x).length+1;return v})}))};
@@ -121,7 +133,7 @@ const noNote=()=>{dot.hidden=true;if(note.hidden)return;if(ed)done();note.hidden
 const save=()=>{const a=L.get('pos',{});a[ID]={g,p,s:sc,at:Date.now()};L.set('pos',a)};
 
 /* ---- 自己写的想法：划一句，点小圆，直接打字 ---- */
-const NK='poem.'+ID,all=()=>L.get(NK,[]),qk=q=>q._k||(q._k=hash(q.t+plain(q.s[0].l[0]))),notesOf=q=>all().filter(n=>n.k===qk(q)&&!!n.o===orig).sort((a,b)=>a.s-b.s),bud=q=>{const k=qk(q);return all().some(n=>n.k===k)};
+const NK='poem.'+ID,all=()=>L.get(NK,[]),qk=q=>q._k||(q._k=hash(q.t+plain(q.s[0].l[0]))),notesOf=q=>all().filter(n=>n.k===qk(q)&&!!n.o===orig).sort((a,b)=>a.s-b.s),bud=q=>{if(!full)return false;const k=qk(q);return all().some(n=>n.k===k)};
 let ed=null;
 const spot=()=>{const s=getSelection();if(!s.rangeCount||s.isCollapsed)return null;const r=s.getRangeAt(0);if(!poem.contains(r.startContainer)&&!poem.contains(r.endContainer))return null;
  const ps=[...poem.querySelectorAll('p')].filter(e=>r.intersectsNode(e));if(!ps.length)return null;const off=(e,n,o)=>{const x=document.createRange();x.setStart(e,0);x.setEnd(n,o);return x.toString().length},A=ps[0],Z=ps[ps.length-1];
@@ -138,7 +150,7 @@ function edit(id){noNote();const n=all().find(z=>z.id===id),u=poem.querySelector
 // 空的不留
 function done(){const{id,t}=ed;ed=null;B.classList.remove('edit');const v=t.value.trim();L.set(NK,all().filter(z=>z.id!==id||v).map(z=>z.id===id?{...z,n:v}:z));if(!v&&mode==='read')compose()}
 
-async function enter(i,at=0){if(busy)return;busy=true;p=want=mod(i,items.length);mode='read';orig=false;await Promise.race([warm(list()[p]),sleep(1800)]);const o=L.get('pos',{})[ID];sc=at||(o&&o.g===g&&o.p===p&&o.s)||0;cut=split(list()[p]);sc=Math.min(sc,cut.sc.length-1);inkRun.set(poem,0);poem.style.opacity=0;nameE.style.opacity=0;fold(items[p]);B.classList.add('read');const to=compose();slide(to,1250);await Promise.all([circle(C.r,far(),1000),sleep(T(620)).then(()=>ink(poem,true,720))]);clip(9999);busy=false;save();awake()}
+async function enter(i,at=0){if(busy)return;busy=true;if(!full)await text;if(!sheets)await Promise.race([css,sleep(1500)]);p=want=mod(i,items.length);mode='read';orig=false;await Promise.race([warm(list()[p]),sleep(1800)]);const o=L.get('pos',{})[ID];sc=at||(o&&o.g===g&&o.p===p&&o.s)||0;cut=split(list()[p]);sc=Math.min(sc,cut.sc.length-1);inkRun.set(poem,0);poem.style.opacity=0;nameE.style.opacity=0;fold(items[p]);B.classList.add('read');const to=compose();slide(to,1250);await Promise.all([circle(C.r,far(),1000),sleep(T(620)).then(()=>ink(poem,true,720))]);clip(9999);busy=false;save();awake()}
 async function leave(){if(busy||mode!=='read')return;busy=true;noNote();B.classList.remove('awake');await ink(poem,false,260);fill();rest();moon.style.transform=moonAt(C.x,C.y,C.r*1.012,wide?p/items.length*360-128:-128);const m=moon.style.transform;moon.style.transform=lastMoon;slide(m,900);nameE.style.opacity=0;rays.style.opacity=0;await sleep(20);const c=circle(far(),C.r,900);await sleep(T(420));B.classList.remove('read');rays.style.opacity='';bloom();await c;mode='ring';point=false;draw();label();nameE.style.opacity=1;ink(nameB,true,400);busy=false;go()}
 let lastMoon='';
 async function twin(){if(busy)return;noNote();busy=true;await ink(poem,false,300);orig=!orig;const f=sc/cut.sc.length;cut=split(list()[p]);sc=Math.min(Math.round(f*cut.sc.length),cut.sc.length-1);const to=compose();lastMoon=to;slide(to,1200);await ink(poem,true,520);busy=false}
@@ -176,7 +188,9 @@ addEventListener('hashchange',()=>{const[,a,b]=location.hash.split('/');if(mode=
 
 /* ---- 开始 ---- */
 const[,a,b]=location.hash.split('/');g=clamp(+a||0,0,book.g.length-1);const ps=L.get('pos',{})[ID];if(!location.hash){if(ps&&book.g[ps.g])g=ps.g;else g=Math.max(0,book.g.findIndex(x=>x.p.length>2))}
-await Promise.all([toner(),Promise.race([document.fonts.load(`40px ${FAM}`,list().map(q=>q.f||q.t).join('')+book.g.map(x=>x.t).join('')+book.t+book.a).catch(()=>{}),sleep(3500)])]);
+// 不等图和字：诗名先开出来，月亮的颗粒和字体到了再补上
+const face=POEMS[ID]&&!own?ringFont(g):css.then(()=>document.fonts.load(`40px 'Gus Fang'`,list().map(q=>q.f||q.t).join('')+book.g.map(x=>x.t).join('')+book.t+book.a)).catch(()=>{}),grain=crater();let dressed=false;await Promise.race([Promise.all([face,grain]).then(()=>dressed=true),sleep(1500)]);opened=true;Promise.all([face,grain]).then(toner);
+if(!dressed){grain.then(()=>{if(mode==='ring'&&!busy)wax(900)});face.then(()=>refit(g))}
 const RT=document.documentElement,via=RT.classList.contains('via')&&!still;RT.classList.remove('via');
 mode='ring';place();if(!via)color();fill();if(b==null&&ps&&ps.g===g)p=want=clamp(ps.p||0,0,items.length-1);if(b!=null){p=want=clamp(+b,0,items.length-1);rest();await enter(p);lastMoon=moon.style.transform}else{
  // 从主页那轮月亮接过来；这一辑要是反色，就让它先涨满

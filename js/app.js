@@ -56,7 +56,8 @@ function wheel(k,id){head();const m=MOOD[k],a=sorted().filter(b=>b.e===k),I0=MOO
   for(const n of[1,-1]){const x=MOODS[(I0+n+12)%12].k;setTimeout(()=>{pic(`mood/${x}_b.webp?2`);pic(`mood/${x}.webp?2`)},700)}}
  pin=null;see(null);if(id){pin=id;see(id);}}
 let shown=null;
-function see(id){if(shown===id&&id)return;shown=id;const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);const art=b&&(hasCover(b.id)||b.v);e.parentNode.classList.toggle('dim',!!b);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+const preGot=new Set(),preGet=id=>{const b=id&&Store.book(id);if(!b?.v||b.own||preGot.has(id))return;preGot.add(id);PREGET('prefetch',PRE(id,null,''))};
+function see(id){if(shown===id&&id)return;shown=id;preGet(id);const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);const art=b&&(hasCover(b.id)||b.v);e.parentNode.classList.toggle('dim',!!b);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
  const off=()=>{e.classList.remove('on');e.parentNode.classList.remove('solo')},show=async()=>{if(shown!==id||!e.isConnected)return;e.innerHTML=b.v&&b.own?moon(b):round(b);if(plateKey(id))await Promise.all([...e.querySelectorAll('.pl:empty')].map(async p=>{p.innerHTML=await preloadPlate(id)}));if(shown!==id||!e.isConnected)return;e.offsetWidth;e.classList.add('on');e.parentNode.classList.add('solo')};
  if(!art){off();return}const u=rimg(id);if(u&&!got.has(u)){off();pic(u).then(()=>{got.add(u);show()})}else if(plateKey(id)&&!gotP.has(id)){off();preloadPlate(id).then(()=>{gotP.add(id);show()})}else show()}
 // 诗集没有封面画：两种颜色一轮褪了墨的月亮
@@ -129,7 +130,7 @@ addEventListener('DOMContentLoaded',route);
 // 持久化 12 种情绪颜色表，供下次首帧零闪色恢复；空闲时分波预缓存全站颜色/图标/情绪画/圆封面/版画/书台贴图
 (()=>{
  try{Store.L.set('palette',Object.fromEntries(MOODS.map(m=>[m.k,[m.f,m.t]])))}catch{}
- if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./sw.js?v=18').catch(()=>{});
+ if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./sw.js?v=19').catch(()=>{});
  if(navigator.connection?.saveData)return;
  const done=new Set,q=[];let on=0;
  const go=()=>{while(on<3&&q.length){const u=q.shift();on++;fetch(u,{priority:'low'}).then(r=>{if(r.ok&&typeof caches!=='undefined'&&!/^folio\/books\//.test(u))caches.open('gusdesk-ui-v2').then(c=>c.put(u,r.clone())).catch(()=>{});return r.blob()}).catch(()=>{}).finally(()=>{on--;go()})}};
