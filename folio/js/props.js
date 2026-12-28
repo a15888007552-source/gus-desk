@@ -1566,6 +1566,121 @@ const BUILDERS = {
     add(g, new THREE.BoxGeometry(0.88, 0.14, 0.66), CERAMIC(0x32282c), [0.54, 0.23, 0.32], [0, -0.1, 0]);
     return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.18, h: 1.86, c: 0xcfa452 }];
   },
+
+  // 月亮与六便士：素白陶瓷满月圆盘配一枚小小旧银币
+  yueliang() {
+    const g = new THREE.Group();
+    const stand = WOOD(0x2e231c);
+    // minimalist wooden easel cradle holding the ceramic moon plate
+    add(g, new THREE.BoxGeometry(0.92, 0.1, 0.62), stand, [-0.14, 0.05, -0.12], [0, 0.18, 0]);
+    add(g, new THREE.BoxGeometry(0.1, 0.76, 0.08), stand, [-0.36, 0.38, -0.28], [0.28, 0.18, 0]);
+    add(g, new THREE.BoxGeometry(0.1, 0.76, 0.08), stand, [0.06, 0.38, -0.36], [0.28, 0.18, 0]);
+    // matte-white ceramic full-moon disc
+    const plate = new THREE.Group();
+    const dishPts = [[0, 0], [0.64, 0.02], [0.92, 0.1], [0.98, 0.17], [0.93, 0.2], [0.84, 0.14], [0.56, 0.07], [0, 0.06]];
+    add(plate, lathe(dishPts, 36), CERAMIC(0xf3eee2), [0, 0, 0], [Math.PI / 2, 0, 0]);
+    add(plate, new THREE.TorusGeometry(0.95, 0.022, 10, 36), GLAZE(0xe6decd), [0, 0, 0.16]);
+    plate.position.set(-0.12, 1.02, -0.1);
+    plate.rotation.set(-0.24, 0.18, 0);
+    g.add(plate);
+    // small tarnished silver sixpence coin resting in foreground
+    const silver = M(0xc8cfd6, { rough: 0.38, gloss: 0.88, metal: 0.94 });
+    add(g, new THREE.CylinderGeometry(0.24, 0.24, 0.045, 24), silver, [0.64, 0.024, 0.56]);
+    add(g, new THREE.TorusGeometry(0.225, 0.016, 8, 24), M(0xe6ecf2, { rough: 0.28, gloss: 0.94, metal: 0.96 }), [0.64, 0.048, 0.56], [Math.PI / 2, 0, 0]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.15, h: 2.02, c: 0xf3eee2 }];
+  },
+
+  // 玫瑰的名字：极简八角石座配一朵暗红陶玫瑰
+  meigui() {
+    const g = new THREE.Group();
+    // stepped octagonal abbey stone pedestal
+    add(g, new THREE.CylinderGeometry(0.92, 0.98, 0.24, 8), STONE(0x6e6961), [0, 0.12, 0], [0, Math.PI / 8, 0]);
+    add(g, new THREE.CylinderGeometry(0.76, 0.82, 0.68, 8), STONE(0x888278), [0, 0.58, 0], [0, Math.PI / 8, 0]);
+    add(g, new THREE.CylinderGeometry(0.8, 0.78, 0.08, 8), BRASS(0xb89454), [0, 0.94, 0], [0, Math.PI / 8, 0]);
+    // dark crimson terracotta rose resting atop the octagonal stone
+    const rose = new THREE.Group();
+    rose.position.set(0, 1.0, 0);
+    const outerMat = CERAMIC(0x8a1c24);
+    const innerMat = CERAMIC(0x69121a);
+    const petalGeo = new THREE.SphereGeometry(0.26, 14, 10);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      add(rose, petalGeo, outerMat, [Math.cos(a) * 0.32, 0.14, Math.sin(a) * 0.32], [0, -a, 0.52], [1.15, 0.55, 0.9]);
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.32;
+      add(rose, petalGeo, innerMat, [Math.cos(a) * 0.16, 0.24, Math.sin(a) * 0.16], [0, -a, 0.86], [0.78, 0.56, 0.68]);
+    }
+    add(rose, new THREE.SphereGeometry(0.13, 12, 10), CERAMIC(0x4e0c12), [0, 0.27, 0], [0, 0, 0], [1, 1.1, 1]);
+    // two quiet dark leaves at base of rose
+    add(rose, new THREE.SphereGeometry(0.22, 10, 8), CERAMIC(0x3a4636), [0.46, 0.04, 0.24], [0, -0.5, 0.12], [1.4, 0.18, 0.62]);
+    add(rose, new THREE.SphereGeometry(0.18, 10, 8), CERAMIC(0x3a4636), [-0.42, 0.04, -0.22], [0, 2.5, 0.12], [1.3, 0.18, 0.58]);
+    g.add(rose);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.05, h: 1.45, c: 0x8a1c24 }];
+  },
+
+  // 傅科摆：黄铜弧形支架悬垂细铜球与刻度圆底
+  fukebai() {
+    const g = new THREE.Group();
+    const brass = BRASS(0xcfa352);
+    const darkBase = IRON(0x232126);
+    // graduated circular base disc
+    add(g, new THREE.CylinderGeometry(0.92, 0.98, 0.14, 32), darkBase, [0, 0.07, 0]);
+    add(g, new THREE.TorusGeometry(0.84, 0.026, 8, 36), brass, [0, 0.145, 0], [Math.PI / 2, 0, 0]);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      add(g, new THREE.BoxGeometry(i % 3 === 0 ? 0.14 : 0.08, 0.015, 0.025), brass, [Math.cos(a) * 0.68, 0.148, Math.sin(a) * 0.68], [0, -a, 0]);
+    }
+    // graceful brass semicircular arch frame rising from rear rim to top apex
+    add(g, new THREE.TorusGeometry(1.06, 0.042, 10, 36, Math.PI * 1.06), brass, [0, 1.18, 0], [0, 0, -Math.PI * 0.52]);
+    add(g, new THREE.CylinderGeometry(0.08, 0.12, 0.14, 16), brass, [-0.84, 0.2, 0]);
+    add(g, new THREE.SphereGeometry(0.075, 14, 12), brass, [0.06, 2.24, 0]);
+    // fine brass wire + hanging brass bob & plummet tip
+    const bob = new THREE.Group();
+    bob.position.set(0.06, 2.22, 0);
+    bob.rotation.set(0, 0, 0.12);
+    add(bob, new THREE.CylinderGeometry(0.014, 0.014, 1.48, 8), brass, [0, -0.74, 0]);
+    add(bob, new THREE.SphereGeometry(0.24, 22, 18), BRASS(0xdeb360), [0, -1.52, 0]);
+    add(bob, new THREE.ConeGeometry(0.055, 0.18, 14), brass, [0, -1.8, 0], [Math.PI, 0, 0]);
+    g.add(bob);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.08, h: 2.34, c: 0xcfa352 }];
+  },
+
+  // 死于威尼斯：深木贡多拉船形小托盘配一枝白水仙花
+  weinisi() {
+    const g = new THREE.Group();
+    const darkWood = WOOD(0x2d1f19);
+    const hull = new THREE.Group();
+    hull.rotation.y = 0.24;
+    // sleek dark-wood gondola tray hull
+    add(hull, new THREE.SphereGeometry(1, 24, 16, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), darkWood, [0, 0.34, 0], [0, 0, 0], [1.42, 0.34, 0.44]);
+    add(hull, new THREE.TorusGeometry(0.76, 0.045, 8, 28), WOOD(0x3f2c23), [0, 0.34, 0], [Math.PI / 2, 0, 0], [1.85, 0.58, 1]);
+    // upturned prow & stern tips + tiny silver Venetian ferro ornament
+    add(hull, new THREE.CylinderGeometry(0.035, 0.09, 0.52, 10), darkWood, [-1.34, 0.48, 0], [0, 0, 0.62]);
+    add(hull, new THREE.CylinderGeometry(0.035, 0.08, 0.42, 10), darkWood, [1.32, 0.42, 0], [0, 0, -0.58]);
+    add(hull, new THREE.BoxGeometry(0.06, 0.24, 0.04), M(0xc8cfd6, { rough: 0.32, gloss: 0.92, metal: 0.95 }), [-1.48, 0.72, 0], [0, 0, 0.24]);
+    add(hull, new THREE.BoxGeometry(0.14, 0.08, 0.04), M(0xc8cfd6, { rough: 0.32, gloss: 0.92, metal: 0.95 }), [-1.42, 0.84, 0], [0, 0, -0.18]);
+    // white narcissus stem + slender leaf + 6-petal white blossom with gold cup resting inside tray
+    add(hull, new THREE.CylinderGeometry(0.022, 0.028, 1.56, 8), CERAMIC(0x3c523c), [0.12, 0.36, 0.02], [0.14, 0, 1.38]);
+    add(hull, new THREE.BoxGeometry(0.92, 0.02, 0.09), CERAMIC(0x4a6349), [0.32, 0.26, -0.06], [0.18, 0.14, 0.16]);
+    const bloom = flower(hull, 0xf7f4ec, 0xe2b648, [-0.52, 0.52, 0.06], 0.86, 6);
+    bloom.rotation.set(0.35, 0.2, 0.3);
+    add(bloom, new THREE.TorusGeometry(0.11, 0.032, 8, 16), GLAZE(0xe2b648), [0, 0.15, 0], [Math.PI / 2, 0, 0]);
+    g.add(hull);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.45, h: 0.92, c: 0x3f2c23 }];
+  },
+
+  // 哲学研究：三块错落叠放的素木几何积木块
+  zhexue() {
+    const g = new THREE.Group();
+    // 1. wide pale birch slab at base
+    add(g, new THREE.BoxGeometry(1.52, 0.38, 0.92), WOOD(0xcbb390), [0, 0.19, 0], [0, 0.18, 0]);
+    // 2. warm natural oak cube offset to the left
+    add(g, new THREE.BoxGeometry(0.74, 0.68, 0.74), WOOD(0xa68762), [-0.24, 0.72, 0.05], [0, -0.24, 0]);
+    // 3. darker walnut slender beam / prism resting asymmetrically atop
+    add(g, new THREE.BoxGeometry(0.92, 0.34, 0.44), WOOD(0x765a40), [0.06, 1.23, -0.02], [0, 0.42, 0]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.02, h: 1.44, c: 0xcbb390 }];
+  },
 };
 
 export class BookProps {
