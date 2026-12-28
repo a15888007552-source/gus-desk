@@ -50,7 +50,10 @@ function from(docs,name){
   const lines=raw.split('\n').map(x=>x.trim()).filter(Boolean),empty=!cur.s.some(x=>x.l.length||x.h);
   if(lines.length===1&&NUM.test(bare(raw))&&!/^h/i.test(b.c)){cur.s.push({h:bare(raw).trim(),l:[]});continue}
   if(/center|right|block(?!2)|juzhong|yinyong/i.test(b.c)&&empty&&!cur.s[0].h&&raw.length<400){cur.d=((cur.d||'')+'\n'+lines.map(bare).join('\n')).trim();continue}
-  S.l.push(...lines)}}
+  // 一段就是一节（段里用换行分行），或段里空一行分节：节间留白
+  const ck=raw.split(/\n\s*\n/).map(x=>x.split('\n').map(y=>y.trim()).filter(Boolean)).filter(x=>x.length),st=ck.length>1&&ck.some(x=>x.length>1)?ck:[lines];
+  if(lines.length>2||lines.length===2&&lines.every(zhn)){if(S.l.length)cur.s.push({l:[]});for(const x of st)cur.s[cur.s.length-1].l.push(...x),cur.s.push({l:[]})}
+  else S.l.push(...lines)}}
  let L=0,N=0;const out=[];
  for(const G of g){if(skip(G.t))continue;const ps=[];
   for(const q of G.p){q.s=q.s.filter((x,i)=>x.l.length);const li=q.s.flatMap(x=>x.l);if(!li.length||skip(q.t))continue;
