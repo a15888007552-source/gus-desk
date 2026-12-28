@@ -390,6 +390,8 @@ function isCover(d, meta, docs) {
   const i = docs.indexOf(d);
   if (i > 5) return false;
   const text = textOf(d.body).replace(/\s+/g, ' ').trim();
+  // (a motto, a word before the book: sentences, not a title page)
+  if (all(d.body, 'p').some((p) => ((t) => t.length > 8 && /[。！？]/.test(t))(textOf(p).trim()))) return false;
   if (/cover/i.test((d.body.a['epub:type'] || '') + d.href.replace(/^.*\//, '')) && text.length < 80) return true;
   if (text.length < 40 && (one(d.body, 'img') || one(d.body, 'image')) && i < 2) return true;
   // a leaf with nothing on it but what Folio's title page says: its name, whose it is, who printed it
@@ -594,7 +596,7 @@ class Cutter {
     let left = 14;
     for (const r of b.runs) {
       // its number, and the arrow back
-      const m = r.t && left > 0 && r.t.match(/^[\s[({←↑]*(?:\d{1,4}|[*†‡§¶]{1,3}|[a-z](?=[\])}.]))?[\s\])}.:,|^↑↩←¶-]*/i);
+      const m = r.t && left > 0 && r.t.match(/^[\s[({←↑]*(?:\d{1,4}(?![\d\u4e00-\u9fff、—]|\.\d)|[*†‡§¶]{1,3}|[a-zA-Z](?=[\])}])|[a-z](?=\.))?[\s\])}.:,|^↑↩←¶-]*/);
       if (m) r.t = r.t.slice(m[0].length);
       if (r.t && r.t.trim()) break;
       left -= 3;
