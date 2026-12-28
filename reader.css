@@ -1,4 +1,4 @@
-.rd{position:fixed;inset:0;background:var(--f);display:grid;grid-template-rows:56px 1fr 40px;--pp:#FBFAF6;--pk:#201D1B;--ps:#6d6660}
+.rd{position:fixed;inset:0;background:var(--f);color:var(--t);display:grid;grid-template-rows:56px 1fr 40px;--pp:#FBFAF6;--pk:#201D1B;--ps:#6d6660}
 .rd.night{background:#121114;--pp:#1C1B1E;--pk:#CFC8BD;--ps:#8d867d;color:#CFC8BD}
 .rd header{display:flex;align-items:center;padding:0 var(--pad);gap:8px;font-size:16px;font-weight:600}.rd header button{height:44px;padding:0 12px}.rd header .tt{flex:1;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .rd header svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;display:block}

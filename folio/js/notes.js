@@ -35,13 +35,20 @@ export function wordsAt(t, note) {
   }
   return null;
 }
+const whole = (t, x) => bare(t.str).includes(bare(x.q));
 /** Their boxes on page n, for the line under them (words.js: markFinds). */
 export function linesOn(reader, n, then) {
-  const mine = notesOf(reader.meta.id).filter((x) => x.page === n && x.q);
+  const all = notesOf(reader.meta.id);
+  const mine = all.filter((x) => x.q && (x.page === n || (x.near && Math.abs(n - x.page) <= 2)));
   if (!mine.length) return [];
   const t = reader.text.words(n, then);
   if (!t) return [];
-  return mine.flatMap((x) => {
+  const found = mine.filter((x) => x.near && whole(t, x));
+  if (found.length) {
+    for (const x of found) (x.page = n), delete x.near;
+    keep(reader.meta.id, all);
+  }
+  return mine.filter((x) => x.page === n).flatMap((x) => {
     const r = wordsAt(t, x);
     return r ? boxes(t, r[0], r[1]).map((b) => ({ x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, down: !!b.line.down, note: x.id })) : [];
   });
@@ -51,6 +58,17 @@ export function noteUnder(reader, hit) {
   if (!hit || !reader.text) return null;
   const b = linesOn(reader, hit.page).find((x) => hit.u >= x.x0 && hit.u <= x.x1 && hit.v >= x.y0 - 0.004 && hit.v <= x.y1 + 0.006);
   return b ? b.note : null;
+}
+
+/** The site has set the book anew (desk.js): to(page) is where a page begins now; its words may be on the next one (linesOn). */
+export function movedNotes(book, to) {
+  const list = notesOf(book);
+  for (const x of list) {
+    x.page = to(x.page);
+    delete x.w;
+    if (x.q) x.near = 1;
+  }
+  keep(book, list);
 }
 
 /** The book is set anew (textbook.js): each goes to the page its words are on now. */

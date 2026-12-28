@@ -28,6 +28,6 @@ window.Store={L,I,json,simp,
  setPos(id,p){const a=L.get('pos',{});a[id]={...p,at:Date.now()};L.set('pos',a)},
  notes:()=>L.get('notes',[]),setNotes:n=>L.set('notes',n)};
 // 页面在后台时动画会停住；到点一律收尾，别卡在半路
-window.anim=(el,k,o)=>{const a=el.animate(k,o);const e=()=>{try{a.finish()}catch{}};setTimeout(e,(o.duration||0)+(o.delay||0)+160);return a.finished.catch(()=>{})};
+window.anim=(el,k,o)=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)o={...o,duration:1,delay:0};const a=el.animate(k,o);const e=()=>{try{a.finish()}catch{}};setTimeout(e,(o.duration||0)+(o.delay||0)+160);return a.finished.catch(()=>{})};
 window.toast=(s)=>{let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=s;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),2600)};
 })();

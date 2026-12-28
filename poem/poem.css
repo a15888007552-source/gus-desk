@@ -40,6 +40,7 @@ body.read #poem{visibility:visible;user-select:text;-webkit-user-select:text;cur
 #home{position:fixed;right:max(18px,2.2vw);bottom:max(16px,2.2vw);width:48px;height:48px;padding:10px;color:var(--ink);opacity:.8;transition:opacity .5s}
 #home svg{width:100%;height:100%;display:block;overflow:visible}#home circle{fill:none;stroke:currentColor;stroke-width:2.4}#home path{fill:currentColor;opacity:0;transition:opacity .3s}
 body.read #home{color:var(--bg);opacity:0;pointer-events:none}body.read #home circle{fill:var(--ink)}body.read #home path{opacity:1}
+#rays span::after{content:'';position:absolute;inset:-.45em 0}
 body.read.awake #home,body.read #home:focus-visible{opacity:1;pointer-events:auto}
 body.read:not(.awake):not(.edit){cursor:none}
 :focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:50%}

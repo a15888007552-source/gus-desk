@@ -2,10 +2,12 @@
 // The address says which book (?b=nahan): it stands alone on the shelf; a tap opens it. Part of a modified Folio, GPL-3.0.
 import * as store from './store.js';
 import { importFiles } from './library.js';
+import { movedNotes } from './notes.js';
+import '../../js/rev.js';
 
 const BOOK = (new URLSearchParams(location.search).get('b') || '').replace(/[^a-z0-9]/g, '');
 const ID = 'gus-' + BOOK;
-const EDITION = 5; // higher: the books that came with the site are fetched anew (marks and places stay)
+const EDITION = 5 + (globalThis.BOOKREV?.[BOOK] || 0) / 100; // higher: the books that came with the site are fetched anew (marks and places stay)
 const at = (f) => new URL('../books/' + f, import.meta.url);
 let mood = 'ai';
 
@@ -20,16 +22,31 @@ const get = async (f, as) => {
   return r[as]();
 };
 
+/** Its text was set anew on the site: place, ribbons and typed notes go to the pages their words are on now. */
+async function moveOn(old, m) {
+  if (!old.pages || old.pages === m.pages) return;
+  const T = await get(BOOK + '.was.json', 'json').catch(() => []);
+  const to = (p) => Math.min(m.pages, Math.max(1, (T.length === old.pages && T[p - 1]) || Math.round((p / old.pages) * m.pages)));
+  const leaf = (s) => Math.floor(to(Math.max(1, 2 * s)) / 2);
+  if (m.spread) m.spread = leaf(m.spread);
+  if (m.bookmarks) m.bookmarks = [...new Set(m.bookmarks.map(leaf))].sort((a, b) => a - b);
+  if (m.flagNames) m.flagNames = Object.fromEntries(Object.entries(m.flagNames).map(([s, n]) => [leaf(+s), n]));
+  movedNotes(ID, to);
+}
+/** What was drawn by hand lies on the page as it was: that book is left as it is. */
+const drawnIn = async () => [...(await store.getMarks(ID)).values()].some((l) => l.length);
+
 /** The one book that was asked for; the first time it is brought from the site. */
 export async function library() {
   if (!BOOK) return location.replace(new URL('../../', import.meta.url)), [];
   const old = (await store.listBooks()).find((m) => m.id === ID);
-  if (!old || ((old.gus !== EDITION || old.stub) && !old.userFile)) {
+  if (!old || ((old.gus !== EDITION || old.stub) && !old.userFile && !(Math.floor(old.gus) === Math.floor(EDITION) && (await drawnIn())))) {
     try {
       const [{ meta }, cover] = await Promise.all([get(BOOK + '.json', 'json'), get(BOOK + '.jpg', 'blob')]);
       const m = { ...meta, id: ID, gus: EDITION, addedAt: Date.now() };
       delete m.stub;
       if (old) for (const k of ['openedAt', 'spread', 'side', 'bookmarks', 'flagNames']) if (old[k]) m[k] = old[k];
+      if (old) await moveOn(old, m);
       await store.addBook(m, new Blob([]), cover);
     } catch (e) {
       if (!old) throw e;
