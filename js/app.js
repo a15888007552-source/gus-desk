@@ -57,17 +57,19 @@ function wheel(k,id){head();const m=MOOD[k],a=sorted().filter(b=>b.e===k),I0=MOO
  pin=null;see(null);if(id){pin=id;see(id);}}
 let shown=null;
 function see(id){if(shown===id&&id)return;shown=id;const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);const art=b&&(hasCover(b.id)||b.v);e.parentNode.classList.toggle('dim',!!b);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
- const off=()=>{e.classList.remove('on');e.parentNode.classList.remove('solo')},show=async()=>{if(shown!==id||!e.isConnected)return;e.innerHTML=b.v?moon(b):round(b);if(plateKey(id))await Promise.all([...e.querySelectorAll('.pl:empty')].map(async p=>{p.innerHTML=await preloadPlate(id)}));if(shown!==id||!e.isConnected)return;e.offsetWidth;e.classList.add('on');e.parentNode.classList.add('solo')};
+ const off=()=>{e.classList.remove('on');e.parentNode.classList.remove('solo')},show=async()=>{if(shown!==id||!e.isConnected)return;e.innerHTML=b.v&&b.own?moon(b):round(b);if(plateKey(id))await Promise.all([...e.querySelectorAll('.pl:empty')].map(async p=>{p.innerHTML=await preloadPlate(id)}));if(shown!==id||!e.isConnected)return;e.offsetWidth;e.classList.add('on');e.parentNode.classList.add('solo')};
  if(!art){off();return}const u=rimg(id);if(u&&!got.has(u)){off();pic(u).then(()=>{got.add(u);show()})}else if(plateKey(id)&&!gotP.has(id)){off();preloadPlate(id).then(()=>{gotP.add(id);show()})}else show()}
 // 诗集没有封面画：两种颜色一轮褪了墨的月亮
 const moon=b=>`<div class="vs" style="--a:${MOOD[b.e].t};--b:${MOOD[b.e].f}"><i></i><b>${esc(b.t)}</b></div>`;
-const got=new Set(),gotP=new Set(),rimg=id=>{if(Store.book(id)?.v)return'poem/moon.png';const k=roundImg(id);return k&&`covers/${k}-r.webp`};
+const got=new Set(),gotP=new Set(),rimg=id=>{const b=Store.book(id);if(b?.v&&b.own)return'poem/moon.png';const k=roundImg(id);return k&&`covers/${k}-r.webp`};
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{const r=$('.ring:not(.go)');if(!r||!now)return;r.outerHTML=ring(sorted().filter(b=>b.e===now));const s=shown;shown=null;if(s)see(s)},180)});
 // 站里的书去第二页（folio/）；自己放进来的书还在这里读
 const leave=(u,c)=>{const o=$('.o');if(o){if(c){document.body.style.setProperty('--v',c);o.classList.add('v')}o.classList.add('leave')}setTimeout(()=>location.href=u,300)};
-addEventListener('pageshow',e=>{if(e.persisted){const o=$('.o');o?.classList.remove('leave','v','dive');o?.querySelectorAll('.see,.ring').forEach(x=>x.getAnimations().forEach(a=>a.cancel()))}});
+addEventListener('pageshow',e=>{if(e.persisted){const o=$('.o');o?.classList.remove('leave','v','dive');o?.querySelectorAll('.see>.vs:not(:first-child)').forEach(x=>x.remove());o?.querySelectorAll('.see,.ring').forEach(x=>x.getAnimations().forEach(a=>a.cancel()))}});
 // 进诗集：书名散开，月亮留在原地长成诗集里的圆，下一页从同一个圆接着开
-const dive=async(id,c)=>{const o=$('.o'),e=$('.see'),u='poem/?b='+id;for(let i=0;i<12&&!e?.classList.contains('on');i++)await new Promise(r=>setTimeout(r,40));if(!o||!e.classList.contains('on')||!e.querySelector('.vs')){leave(u,c);return}if(o.classList.contains('dive'))return;
+const dive=async(id,c)=>{const o=$('.o'),e=$('.see'),u='poem/?b='+id;for(let i=0;i<12&&!e?.classList.contains('on');i++)await new Promise(r=>setTimeout(r,40));if(!o||!e.classList.contains('on')){leave(u,c);return}if(o.classList.contains('dive'))return;
+ // 有封面的：封面化进月亮
+ if(!e.querySelector('.vs')){e.insertAdjacentHTML('beforeend',moon(Store.book(id)));const m=e.lastElementChild;m.lastElementChild.remove();anim(m,[{opacity:0},{opacity:1}],{duration:340,easing:'ease-in'})}
  const W=innerWidth,H=innerHeight,w=W>760&&W>H*.9,r=w?Math.min(H*.235,W*.17):Math.min(W*.4,H*.3),q=e.getBoundingClientRect(),g=$('.ring:not(.go)');document.body.style.setProperty('--v',c);o.classList.add('v','dive');try{sessionStorage.setItem('gusdesk:via',id)}catch{}
  g&&anim(g,[{transform:'none',opacity:1},{transform:'scale(1.14) rotate(7deg)',opacity:0}],{duration:520,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
  anim(e,[{transform:'none'},{transform:`translate(${(w?W/2:0)-q.left-q.width/2}px,${H/2-q.top-q.height/2}px) scale(${2*r/q.width})`}],{duration:640,easing:'cubic-bezier(.5,0,.15,1)',fill:'forwards'});setTimeout(()=>location.href=u,650)};

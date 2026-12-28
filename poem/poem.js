@@ -3,10 +3,22 @@
 const $=s=>document.querySelector(s),B=document.body,R0=document.documentElement.style,TAU=Math.PI*2;
 const rays=$('#rays'),page=$('#page'),moon=$('#moon'),nameB=$('#name b'),nameE=$('#name'),poem=$('#poem'),note=$('#note'),home=$('#home'),dot=$('#dot');
 const ID=new URLSearchParams(location.search).get('b')||'',L={get(k,d){try{const v=localStorage.getItem('gusdesk:'+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('gusdesk:'+k,JSON.stringify(v))}catch{}}};
-const desk=()=>fade(()=>location.href='../#/'+(own?'b/'+ID:'')),own=L.get('own',{})[ID];
+const desk=()=>fade(()=>location.href='../#/'+(own||POEMS[ID]?'b/'+ID:'')),own=L.get('own',{})[ID];
 const rec=await new Promise(ok=>{const q=indexedDB.open('gusdesk',1);q.onupgradeneeded=()=>{q.result.createObjectStore('book');q.result.createObjectStore('blob')};q.onerror=()=>ok();q.onsuccess=()=>{const t=q.result.transaction('book').objectStore('book').get(ID);t.onsuccess=()=>ok(t.result);t.onerror=()=>ok()}});
-if(!own||!rec?.v)return desk();
-const book={t:own.t,a:own.a||'',g:rec.v.g};document.title=book.t;
+// 站里公开的诗集：cut/ 只记哪几行是哪首、哪里空节，字从书的 epub 里现取
+const unzip=buf=>{const v=new DataView(buf),o={};let e=buf.byteLength-22;while(v.getUint32(e,true)!==0x06054b50)e--;let p=v.getUint32(e+16,true);for(let i=v.getUint16(e+10,true);i--;){const m=v.getUint16(p+10,true),z=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),h=v.getUint32(p+42,true),nx=p+46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+ o[new TextDecoder().decode(new Uint8Array(buf,p+46,nl))]=()=>{const d=new Uint8Array(buf,h+30+v.getUint16(h+26,true)+v.getUint16(h+28,true),z);return new Response(m?new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw')):d).text()};p=nx}return o};
+async function site(){const get=async(u,k)=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return r[k]()},[cut,buf]=await Promise.all([get(`cut/${ID}.json?v=1`,'json'),get(`../folio/books/${ID}.epub`,'arrayBuffer')]),z=unzip(buf),op=Object.keys(z).find(k=>/\.opf$/.test(k)),dir=op.replace(/[^/]*$/,''),x=new DOMParser().parseFromString(await z[op](),'application/xml'),q=t=>[...x.getElementsByTagNameNS('*',t)],it=Object.fromEntries(q('item').map(e=>[e.getAttribute('id'),e.getAttribute('href')]));
+ const ta=document.createElement('textarea'),un=s=>{if(!s.includes('&'))return s;ta.innerHTML=s.replace(/</g,'&lt;');return ta.value},P=[];
+ for(const h of await Promise.all(q('itemref').map(e=>z[dir+it[e.getAttribute('idref')]]())))for(const m of h.slice(h.indexOf('<body')).matchAll(/<(h[1-6]|p)\b[^>]*>([\s\S]*?)<\/\1>/g))P.push(un(m[2].replace(/<[^>]+>/g,'')).replace(/\s+/g,' ').trim());
+ // 书换过版，行号就不作数了：退回翻页书
+ if(P.length!==cut.n||P.reduce((a,s)=>a+s.length,0)!==cut.c)throw Error('cut '+P.length);
+ const MK=/\[(\*+|\d{1,3})\]|[①-⑳]/g,en=l=>l.replace(/\s*([，；：！？])\s*/g,(m,c)=>',;:!?'['，；：！？'.indexOf(c)]+' ').replace(/([a-z])'([A-Z]?[a-z])/g,'$1’$2').trim();
+ const secs=(S,o)=>S.map(s=>({...(s.h?{h:s.h}:{}),l:s.l.flatMap(([a,n])=>Array.from({length:n},(_,j)=>{const i=a+j,k=s.k?.[i],f=s.x?.[i];let t=P[i];if(f)for(const[p,d,c]of[...f].reverse())t=t.slice(0,p)+(c?`\ue000${c}\ue001`:'')+t.slice(p+d);else{let c=0;t=t.replace(MK,()=>{const v=k?.[c++];return v?`\ue000${v}\ue001`:''})}return o?en(t):t}))}));
+ return cut.g.map(G=>({...G,p:G.p.map(e=>({...e,s:secs(e.s),...(e.o?{o:secs(e.o,1)}:{}),...(e.n?{n:Object.fromEntries(Object.entries(e.n).map(([k,[a,n]])=>[k,P.slice(a,a+n).join('\n').replace(MK,'').trim()]))}:{})}))}))}
+let G=rec?.v?.g,B0=own;
+if(!own||!G){if(!POEMS[ID])return desk();try{G=await site()}catch(e){console.warn(e);return location.replace('../folio/?b='+ID)}B0=POEMS[ID]}
+const book={t:B0.t,a:B0.a||'',g:G};document.title=book.t;
 const still=/still/.test(location.search)||matchMedia('(prefers-reduced-motion:reduce)').matches,raf=f=>still?setTimeout(()=>f(performance.now()),4):requestAnimationFrame(f),T=ms=>still?1:ms;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mod=(a,n)=>((a%n)+n)%n,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));

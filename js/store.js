@@ -18,9 +18,11 @@ window.Store={L,I,json,simp,
  t2s:()=>window.T2S?Promise.resolve():(Store._t||(Store._t=new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/t2s.js?2';s.onload=ok;s.onerror=no;document.head.append(s)}))),
  // 书目 = 站内的书 + 自己放进来的书；自己的译本优先
  books(){const own=L.get('own',{}),orig=L.get('orig',{}),mood=L.get('mood',{});const a=BOOKS.map(b=>own[b.id]?(b.n&&orig[b.id]?{...b,two:1}:{...b,...own[b.id],id:b.id,own:1,two:b.n>0}):b);
-  for(const k in own)if(!BOOKS.some(b=>b.id===k))a.push({...own[k],id:k,own:1});
-  return a.map(b=>({...b,e:mood[b.id]||b.e}))},
- book(id){return this.books().find(b=>b.id===id)},
+  // 诗集点进去是诗；解开过加密诗集的，同一本只留自己那本，坐在原来的位置上
+  const bare=s=>s.replace(/[\s，,、·.]/g,''),tw={};let ch=0;for(const k in own){const o=own[k];if(!o.v||BOOKS.some(b=>b.id===k))continue;const p=Object.keys(POEMS).find(i=>!own[i]&&bare(POEMS[i].t).includes(bare(o.t||'?')));if(p){tw[p]=k;if(!o.pe){o.e=POEMS[p].e;o.pe=1;ch=1}}}if(ch)L.set('own',own);
+  const z=a.filter(b=>!tw[b.id]).map(b=>POEMS[b.id]&&!b.own?{...b,v:1}:b);for(const k in own)if(!BOOKS.some(b=>b.id===k))z.push({...own[k],id:k,own:1,was:Object.keys(tw).find(i=>tw[i]===k)});
+  return z.map(b=>({...b,e:mood[b.id]||mood[b.was]||b.e}))},
+ book(id){const a=this.books();return a.find(b=>b.id===id)||a.find(b=>b.was&&b.was===id)},
  async toc(b){if(b.lang==='zh'&&!b.own)await Store.t2s();return b.own?(await I.get('book',b.id)).toc:json(`books/${b.id}/toc.json`)},
  async chapter(b,toc,i){const t=toc[i];if(b.own){const x=await I.get('book',b.id);return x.ch[i]}return (await json(`books/${b.id}/${t[1]}.json`))[t[2]]},
  show(b,t){return b.lang==='zh'&&!b.own&&!L.get('read',{}).trad&&window.T2S?simp(t):t},
