@@ -5,7 +5,7 @@ import { importFiles } from './library.js';
 
 const BOOK = (new URLSearchParams(location.search).get('b') || '').replace(/[^a-z0-9]/g, '');
 const ID = 'gus-' + BOOK;
-const EDITION = 4; // higher: the books that came with the site are fetched anew (marks and places stay)
+const EDITION = 5; // higher: the books that came with the site are fetched anew (marks and places stay)
 const at = (f) => new URL('../books/' + f, import.meta.url);
 let mood = 'ai';
 
@@ -24,10 +24,11 @@ const get = async (f, as) => {
 export async function library() {
   if (!BOOK) return location.replace(new URL('../../', import.meta.url)), [];
   const old = (await store.listBooks()).find((m) => m.id === ID);
-  if (!old || (old.gus !== EDITION && !old.userFile)) {
+  if (!old || ((old.gus !== EDITION || old.stub) && !old.userFile)) {
     try {
       const [{ meta }, cover] = await Promise.all([get(BOOK + '.json', 'json'), get(BOOK + '.jpg', 'blob')]);
       const m = { ...meta, id: ID, gus: EDITION, addedAt: Date.now() };
+      delete m.stub;
       if (old) for (const k of ['openedAt', 'spread', 'side', 'bookmarks', 'flagNames']) if (old[k]) m[k] = old[k];
       await store.addBook(m, new Blob([]), cover);
     } catch (e) {
