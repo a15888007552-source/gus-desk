@@ -1593,9 +1593,15 @@ export class Book {
     pages.forEach((p, n) => {
       for (const r of p.rows || []) if (r.head && r.k === 0 && !blocks[r.i].top && !blocks[r.i].speaker && !blocks[r.i].join) inner.push({ i: r.i, lvl: blocks[r.i].lvl, title: plainOf(blocks[r.i].runs), page: n, hide: blocks[r.i].extra || blocks[r.i].quiet });
     });
+    // (short pieces, one after another: over a page stands the one its first line belongs to)
+    const ran = inner.filter((h) => blocks[h.i].ran);
+    const over = (n, c) => {
+      const h = ran.findLast((x) => x.page < n || (x.page === n && pages[n].rows[0] && pages[n].rows[0].i === x.i));
+      return h && h.i > chapters[c].from ? h.title : '';
+    };
     const contents = [];
     chapters.forEach((ch, c) => {
-      if (ch.title && !ch.heads.every((h) => h.extra)) contents.push({ title: ch.title, heads: ch.heads.map((h) => plainOf(h.runs)), depth: ch.heads[0].depth || 0, page: ch.page, i: ch.from });
+      if (ch.title && !ch.heads.every((h) => h.extra)) contents.push({ title: ch.title, heads: ch.heads.map((h) => plainOf(h.runs)), depth: ch.heads[0].depth || 0, page: ch.page, i: ch.from, own: ch.heads.some((h) => h.own) });
       for (const h of inner) if (h.i > ch.from && !h.hide && h.i < (starts[c + 1] ?? blocks.length)) contents.push({ title: h.title, depth: (ch.heads[0] ? (ch.heads[0].depth || 0) + 1 : 0), page: h.page, i: h.i, inner: 1 });
     });
     const front = only || look.front === 'none' ? 0 : this.front(pdf, contents, look);
@@ -1625,7 +1631,7 @@ export class Book {
         const ch = chapters[p.chapter];
         const G = this.inGreek;
         const right = G && greekHead(G.title, ch.short === story.title ? '' : ch.short, (n) => greekNumber(n).replace(/ʹ$/, ''));
-        this.runningHead(pdf, at, folio, (G && (G.author || right)) || (look.headLeft === 'author' ? story.author || story.title : story.short || story.title), right || ch.short || story.title);
+        this.runningHead(pdf, at, folio, (G && (G.author || right)) || (look.headLeft === 'author' ? story.author || story.title : story.short || story.title), right || over(n, p.chapter) || ch.short || story.title);
       }
       const s = p.side ? p.side.flatMap((c, q) => this.printRows(pdf, c, x + q * (this.M + this.gutter), top)) : this.printRows(pdf, p, x, top);
       if (look.catchword) {
@@ -1810,7 +1816,7 @@ export class Book {
     pdf.textEnd();
     // contents
     // (what stands before the text has no place in them, nor they in themselves)
-    const list = contents.filter((c) => c.title && !/^\W*(?:(?:table of )?contents|inhalt(?:sverzeichnis|sübersicht)?|sommaire|table des matières|indice|índice|(?:half[- ]?)?title(?:[- ]?page)?|(?:haupt|schmutz)?titel(?:seite|blatt)?|copyright(?: page| notice)?|impressum|cover|umschlag|colophon|landmarks|扉页|版权页?|插页|封面|目录|目錄)\W*$/iu.test(c.title) && c.title.trim().toLowerCase() !== story.title.split(/[:—]/)[0].trim().toLowerCase());
+    const list = contents.filter((c) => c.title && !/^\W*(?:(?:table of )?contents|inhalt(?:sverzeichnis|sübersicht)?|sommaire|table des matières|indice|índice|(?:half[- ]?)?title(?:[- ]?page)?|(?:haupt|schmutz)?titel(?:seite|blatt)?|copyright(?: page| notice)?|impressum|cover|umschlag|colophon|landmarks|扉页|版权页?|插页|封面|目录|目錄)\W*$/iu.test(c.title) && (c.own || c.title.trim().toLowerCase() !== story.title.split(/[:—]/)[0].trim().toLowerCase()));
     const chapters = list.filter((c) => !c.inner);
     const shown = list.length <= 160 ? list : chapters;
     // (“The Religious Life. 108”: the number of its first section is only said if the next one is listed too)

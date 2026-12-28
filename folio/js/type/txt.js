@@ -1190,6 +1190,7 @@ export function open(story) {
     for (const h of heads) {
       if (blocks[h].depth < deep) continue;
       blocks[h].open = false;
+      if (blocks[h].toc) blocks[h].ran = 1; // (its name still goes over its pages)
       blocks[h].lvl = 1;
       for (let k = h + 1; blocks[k] && blocks[k].join; k++) blocks[k].lvl = 1;
     }

@@ -550,7 +550,7 @@ export function noTitleTwice(story) {
     if (who.length < 60 && !story.others.some((o) => flat(o) === flat(who))) story.others.push(who);
     blocks.splice(by, 1);
   }
-  while (i < blocks.length && i < 6 && blocks[i].k === 'h' && known(flat(said(blocks[i]))) && blocks.filter((b) => b.k === 'h').length > 1) blocks.splice(i, 1);
+  while (i < blocks.length && i < 6 && blocks[i].k === 'h' && !blocks[i].own && known(flat(said(blocks[i]))) && blocks.filter((b) => b.k === 'h').length > 1) blocks.splice(i, 1);
   if (blocks[0]?.k === 'h' && blocks[0].join) Object.assign(blocks[0], { join: false, open: true });
 }
 

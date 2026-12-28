@@ -909,6 +909,7 @@ class Cutter {
     if (!words) return;
     const t = this.pending;
     this.asHead(runs, t || null, lvl);
+    if (/\bown\b/.test(n.a.class || '')) this.last().own = 1; // (a story of the same name as the book it is in)
   }
 
   asHead(runs, t, lvl = 0) {
@@ -988,7 +989,7 @@ function tidyUp(story) {
   // the book's own title over its first chapter
   const t = flat(story.title);
   const first = blocks.findIndex((b) => b.k === 'h');
-  if (first >= 0 && first < 3 && t && flat(blocks[first].runs.map((r) => r.t || '').join('')) === t && blocks.filter((b) => b.k === 'h').length > 1) {
+  if (first >= 0 && first < 3 && t && !blocks[first].own && flat(blocks[first].runs.map((r) => r.t || '').join('')) === t && blocks.filter((b) => b.k === 'h').length > 1) {
     const nx = blocks[first + 1];
     if (nx && nx.join) {
       nx.join = false;
