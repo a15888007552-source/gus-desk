@@ -739,7 +739,7 @@ class Cutter {
     const go = (n, s, l) => {
       for (const k of n.kids) {
         if (k.t !== undefined) {
-          add(k.t.replace(/[\s\u00a0]+/g, ' '), s, l);
+          add(k.t.replace(/[\s\u00a0]+/g, (x) => (x.includes('\u3000') ? '\u3000' : ' ')), s, l);
           continue;
         }
         if (SKIP.has(k.tag)) continue;

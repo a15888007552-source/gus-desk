@@ -21,6 +21,10 @@ const HAN = /[\u2e80-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef]|[\ud840-\ud8
 // what may not begin a line of Chinese, and what may not end one
 const NOT_FIRST = /[，。、；：？！）」』】》〉〕”’…—～·%,.;:?!)\]}々ー]/;
 const NOT_LAST = /[（「『【《〈〔“‘(\[{]/;
+// (Chinese marks whose right half is empty, and those whose left half is)
+const SHUTS = /[，。、；：！？）」』】》〉〕”’]$/;
+const OPENS = /^[（「『【《〈〔“‘]/;
+const CHAPTER = /^(?:.{1,6}·)?第[〇零一二三四五六七八九十百千\d]{1,6}[章回部卷幕节篇场集辑]$/;
 const isGreek = (s) => /[\u0370-\u03ff\u1f00-\u1fff]/.test(s);
 const END = /[.?!…][)\]’”"'»«“]*$/;
 const SHORT = /^(?:[(\[„“‘"»«]*)(?:\p{L}|[IVXLCDM]+|Mr|Mrs|Dr|St|Prof|Rev|Hon|Capt|Col|Gen|Messrs|No|Nos|vol|vols|p|pp|ch|chap|cf|Cf|e\.g|i\.e|viz|ed|sc|sq|seq|al|fr|frag|Fr|Bd|Nr|Hr|Hrn|bzw|usw|vgl|Vgl|z\.B|d\.h|u\.a|S|Abs|Kap|Anm|M|Mme|Mlle|MM)\.$/u;
@@ -256,7 +260,11 @@ export class Book {
           at += part.length;
           continue;
         }
-        if (spaceNext && type.han && HAN.test(part[0]) && HAN.test(word.slice(-1))) spaceNext = false; // (a line of Chinese cut by a typist)
+        if (spaceNext && type.han && HAN.test(part[0]) && HAN.test(word.slice(-1))) {
+          spaceNext = false; // (a line of Chinese cut by a typist)
+          // (but a chapter's number stands apart from its name)
+          if (CHAPTER.test(word) && out.length && !out[out.length - 1].s) out.push({ s: 1, w: 0.6, y: 0.04, z: 0.1, at });
+        }
         if (spaceNext) {
           sentence = END.test(word) && !SHORT.test(word) && /^[„“‘"'»«(\[—–]*[\p{Lu}\p{Lt}\d]/u.test(part);
           if (isGreek(word)) sentence = /[.;]$/.test(word);
@@ -336,21 +344,31 @@ export class Book {
   /** Chinese: a line may end after any sign, but for some. */
   signs(out, text, style, lang, at, hyph) {
     const { type } = this;
-    for (const m of text.matchAll(/[\u2e80-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef]|[\ud840-\ud888][\udc00-\udfff]|[“”‘’…—·]+|[^\u2e80-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef\ud840-\ud888“”‘’…—·]+/gu)) {
+    for (const m of text.matchAll(/[\u2e80-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef]|[\ud840-\ud888][\udc00-\udfff]|[“”‘’]|[…—·]+|[^\u2e80-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef\ud840-\ud888“”‘’…—·]+/gu)) {
       const t = m[0];
       const last = out[out.length - 1];
+      if (t === '\u3000') {
+        // (a wide space was put there on purpose: after a speaker's name)
+        if (last && !last.s && last.p === undefined) out.push({ s: 1, w: 1, y: 0.04, z: 0.1, at: at + m.index });
+        continue;
+      }
       const own = isHan(t.codePointAt(0)) || /[“”‘’…—·]/.test(t);
+      const w = own ? type.width(t, style) : 0;
+      const mark = own && w >= 0.9 && (OPENS.test(t) ? 1 : SHUTS.test(t) ? 2 : 0);
       if (last && !last.s && last.p === undefined) {
-        if (NOT_FIRST.test(t[0]) || last.shut) out.push({ p: NEVER });
-        else out.push(own && last.sign ? { s: 1, w: 0, y: 0.05, z: 0, at: at + m.index } : { s: 1, w: 0.2, y: 0.1, z: 0.06, at: at + m.index });
+        // (two marks side by side: one empty half between them is enough)
+        const tight = mark && last.mark && !(last.mark === 1 && mark === 2) ? -0.5 : 0;
+        if (NOT_FIRST.test(t[0]) || last.shut) {
+          out.push({ p: NEVER });
+          if (tight) out.push({ s: 1, w: tight, y: 0, z: 0, at: at + m.index });
+        } else out.push((own && last.sign) || mark || last.mark || (last.sign && /[—·]$/.test(last.t)) ? { s: 1, w: tight, y: 0.05, z: !tight && (last.mark === 2 || mark === 1) ? 0.25 : 0, at: at + m.index } : { s: 1, w: 0.2, y: 0.1, z: 0.06, at: at + m.index });
       }
       if (!own) {
         this.word(out, t, style, lang, at + m.index, hyph);
         continue;
       }
-      const w = type.width(t, style);
       const half = w >= 0.9 ? 0.5 : 0;
-      out.push({ w, t, from: 0, to: t.length, style, at: at + m.index, sign: 1, shut: NOT_LAST.test(t[0]), hl: /[（「『【《〈〔“‘]/.test(t[0]) ? half : 0, hr: /[，。、；：）」』】》〉〕”’]$/.test(t) ? half : 0 });
+      out.push({ w, t, from: 0, to: t.length, style, at: at + m.index, sign: 1, mark, ch: /\p{L}/u.test(t) ? 1 : 0, shut: NOT_LAST.test(t[0]), hl: /[（「『【《〈〔“‘]/.test(t[0]) ? half : 0, hr: /[，。、；：）」』】》〉〕”’]$/.test(t) ? half : 0 });
     }
   }
 

@@ -10,6 +10,7 @@
 
 const FORCED = -10000;
 const NEVER = 10000;
+const LONE = 40000;
 
 /**
  * @returns [{ a, b, r }] lines: items a … b (b: the break it ends with), r: how far the spaces are stretched (> 0) or shrunk,
@@ -22,6 +23,7 @@ function solve(items, widthOf, { most, give, hyphen, loose = 0, last = 0 }) {
   const Z = new Float64Array(n + 1);
   const T = new Float64Array(n + 1); // (type alone, which gives a little)
   const F = new Float64Array(n + 1);
+  const C = new Float64Array(n + 1); // (Chinese letters, and anything else that is no mere mark)
   for (let i = 0; i < n; i++) {
     const it = items[i];
     const br = it.p !== undefined;
@@ -30,6 +32,7 @@ function solve(items, widthOf, { most, give, hyphen, loose = 0, last = 0 }) {
     F[i + 1] = F[i] + (it.s && it.f ? 1 : 0);
     Z[i + 1] = Z[i] + (it.s ? it.z : 0);
     T[i + 1] = T[i] + (it.s || br ? 0 : it.w);
+    C[i + 1] = C[i] + (it.s || br ? 0 : it.sign ? it.ch : 2);
   }
   // where a line that starts after break i begins
   const from = (i) => {
@@ -75,6 +78,7 @@ function solve(items, widthOf, { most, give, hyphen, loose = 0, last = 0 }) {
       if (forced && last && i === n - 1 && a.line) {
         // (a last line shorter than the indent of the next looks like a hole)
         if (w < last) d += 6000 * (1 - w / last) + 800;
+        if (C[i] - C[a.start] === 1) d += LONE; // (one Chinese letter all by itself)
       }
       const node = { at: i, start: from(i), line: a.line + 1, fit, dem: a.dem + d, h: it.h ? a.h + 1 : 0, r, prev: a };
       const key = loose || forced ? node.line * 8 + fit : fit + 8 * (node.line % 64) * (widthOf.steady ? 0 : 1);
@@ -131,7 +135,7 @@ export function fill(items, widthOf) {
         if (b === i && w > len) break; // (longer than the line, whatever is done: at least only that)
         continue;
       }
-      if (it.s && i > a && (w <= len || b < 0)) b = i;
+      if (it.s && i > a && items[i - 1].p === undefined && (w <= len || b < 0)) b = i;
       if (b === i && w > len) break;
       w += it.w;
       if (w > len && b >= 0) break;

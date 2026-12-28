@@ -25,7 +25,8 @@ const get = async (f, as) => {
 /** Its text was set anew on the site: place, ribbons and typed notes go to the pages their words are on now. */
 async function moveOn(old, m) {
   if (!old.pages || old.pages === m.pages) return;
-  const T = await get(BOOK + '.was.json', 'json').catch(() => []);
+  const W = await get(BOOK + '.was.json', 'json').catch(() => []);
+  const T = (Array.isArray(W) ? W : W[old.pages]) || []; // (one table, or one for each earlier edition by its number of pages)
   const to = (p) => Math.min(m.pages, Math.max(1, (T.length === old.pages && T[p - 1]) || Math.round((p / old.pages) * m.pages)));
   const leaf = (s) => Math.floor(to(Math.max(1, 2 * s)) / 2);
   if (m.spread) m.spread = leaf(m.spread);
