@@ -333,7 +333,7 @@ async function contents(zip, opf, opfAt, items, docs, ids) {
   const add = (base, href, title, depth) => {
     const [file, id] = join(base, href || '');
     const node = ids.get(file + '#' + id) || ids.get(file + '#');
-    const t = title.replace(/\s+/g, ' ').trim();
+    const t = title.replace(/\s+/g, (x) => (x.includes('\u3000') ? '\u3000' : ' ')).trim();
     if (node && t && !out.some((o) => o.node === node)) out.push({ title: t, depth, node });
   };
   const nav = [...items.values()].find((x) => /\bnav\b/.test(x.props));

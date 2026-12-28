@@ -29,7 +29,7 @@ const isGreek = (s) => /[\u0370-\u03ff\u1f00-\u1fff]/.test(s);
 const END = /[.?!…][)\]’”"'»«“]*$/;
 const SHORT = /^(?:[(\[„“‘"»«]*)(?:\p{L}|[IVXLCDM]+|Mr|Mrs|Dr|St|Prof|Rev|Hon|Capt|Col|Gen|Messrs|No|Nos|vol|vols|p|pp|ch|chap|cf|Cf|e\.g|i\.e|viz|ed|sc|sq|seq|al|fr|frag|Fr|Bd|Nr|Hr|Hrn|bzw|usw|vgl|Vgl|z\.B|d\.h|u\.a|S|Abs|Kap|Anm|M|Mme|Mlle|MM)\.$/u;
 
-const plainOf = (runs) => runs.map((r) => (r.n ? '' : r.t)).join('').replace(/\s+/g, ' ').trim();
+const plainOf = (runs) => runs.map((r) => (r.n ? '' : r.t)).join('').replace(/\s+/g, (x) => (x.includes('\u3000') ? '\u3000' : ' ')).trim();
 export { plainOf };
 
 /** Numbers as a book counts its front matter. */
