@@ -65,3 +65,7 @@ h1,h2,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 .o{transition:opacity .3s ease}.o.leave{opacity:0}
 body:has(.o.leave){background:#93806a!important}
+/* 诗集 */
+body:has(.o.leave.v){background:var(--v)!important}
+.vs{position:absolute;inset:0;border-radius:50%;background:var(--a);color:var(--b);display:grid;place-items:center;font-family:'Gus Fang','Noto Serif SC',serif}.vs i{position:absolute;inset:-1%;background:var(--b);mask:url(poem/moon.png) center/100% 100%;-webkit-mask:url(poem/moon.png) center/100% 100%}.vs b{position:relative;font-weight:400;font-size:calc(var(--D)*.088);line-height:1.4;letter-spacing:.08em;max-width:74%;text-align:center;text-wrap:balance}
+.pick .off{display:block;width:100%;padding:14px;font:400 15px/1 'Noto Serif SC',serif;letter-spacing:.2em}

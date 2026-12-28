@@ -49,21 +49,25 @@ function wheel(k,id){head();const m=MOOD[k],a=sorted().filter(b=>b.e===k),I0=MOO
   for(const n of[1,-1]){const x=MOODS[(I0+n+12)%12].k;setTimeout(()=>{pic(`mood/${x}_b.webp?2`);pic(`mood/${x}.webp?2`)},700)}}
  pin=null;see(null);if(id){pin=id;see(id)}}
 let shown=null;
-function see(id){if(shown===id&&id)return;shown=id;const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);const art=b&&hasCover(b.id);e.parentNode.classList.toggle('dim',!!b);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
- const off=()=>{e.classList.remove('on');e.parentNode.classList.remove('solo')},show=async()=>{if(shown!==id||!e.isConnected)return;e.innerHTML=round(b);if(plateKey(id))await Promise.all([...e.querySelectorAll('.pl:empty')].map(async p=>{p.innerHTML=await preloadPlate(id)}));if(shown!==id||!e.isConnected)return;e.offsetWidth;e.classList.add('on');e.parentNode.classList.add('solo')};
+function see(id){if(shown===id&&id)return;shown=id;const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);const art=b&&(hasCover(b.id)||b.v);e.parentNode.classList.toggle('dim',!!b);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+ const off=()=>{e.classList.remove('on');e.parentNode.classList.remove('solo')},show=async()=>{if(shown!==id||!e.isConnected)return;e.innerHTML=b.v?moon(b):round(b);if(plateKey(id))await Promise.all([...e.querySelectorAll('.pl:empty')].map(async p=>{p.innerHTML=await preloadPlate(id)}));if(shown!==id||!e.isConnected)return;e.offsetWidth;e.classList.add('on');e.parentNode.classList.add('solo')};
  if(!art){off();return}const u=rimg(id);if(u&&!got.has(u)){off();pic(u).then(()=>{got.add(u);show()})}else if(plateKey(id)&&!gotP.has(id)){off();preloadPlate(id).then(()=>{gotP.add(id);show()})}else show()}
-const got=new Set(),gotP=new Set(),rimg=id=>{const k=roundImg(id);return k&&`covers/${k}-r.webp`};
+// 诗集没有封面画：两种颜色一轮褪了墨的月亮
+const moon=b=>`<div class="vs" style="--a:${MOOD[b.e].t};--b:${MOOD[b.e].f}"><i></i><b>${esc(b.t)}</b></div>`;
+const got=new Set(),gotP=new Set(),rimg=id=>{if(Store.book(id)?.v)return'poem/moon.png';const k=roundImg(id);return k&&`covers/${k}-r.webp`};
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{const r=$('.ring:not(.go)');if(!r||!now)return;r.outerHTML=ring(sorted().filter(b=>b.e===now));const s=shown;shown=null;if(s)see(s)},180)});
 // 站里的书去第二页（folio/）；自己放进来的书还在这里读
-const leave=u=>{const o=$('.o');if(o)o.classList.add('leave');setTimeout(()=>location.href=u,300)};
-addEventListener('pageshow',e=>{if(e.persisted)$('.o')?.classList.remove('leave')});
-const enter=id=>{const b=Store.book(id);if(BOOKS.some(x=>x.id===id)&&!b.own){leave('folio/?b='+id);return}if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
+const leave=(u,c)=>{const o=$('.o');if(o){if(c){document.body.style.setProperty('--v',c);o.classList.add('v')}o.classList.add('leave')}setTimeout(()=>location.href=u,300)};
+addEventListener('pageshow',e=>{if(e.persisted)$('.o')?.classList.remove('leave','v')});
+const enter=id=>{const b=Store.book(id);if(b.v){leave('poem/?b='+id,MOOD[b.e].f);return}if(BOOKS.some(x=>x.id===id)&&!b.own){leave('folio/?b='+id);return}if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
 const turn=n=>{const i=MOODS.findIndex(m=>m.k===now);location.hash='#/m/'+MOODS[(i+n+12)%12].k};
 V.addEventListener('click',e=>{if(!$('.o'))return;const g=e.target.closest('.bk')?.dataset.id;
  if(e.target.closest('.disc')&&!pin){turn(1);return}
  if(g||e.target.closest('.see')){const id=g||pin||shown;pin=id;see(id);enter(id);return}
  pin=null;see(null)});
 V.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!$('.o'))return;const g=e.target.closest('.bk');if(g)see(g.dataset.id);else if(!e.target.closest('.see'))see(pin)});
+// 自己放进来的书：右键（手机长按）换情绪或移走
+V.addEventListener('contextmenu',e=>{const b=Store.book(e.target.closest('.bk')?.dataset.id||(e.target.closest('.see')&&shown)||'');if(b?.own){e.preventDefault();mood(b)}});
 V.addEventListener('focusin',e=>{const g=e.target.closest?.('.bk');if(g&&g.matches(':focus-visible'))see(g.dataset.id)});
 let wt=0;V.addEventListener('wheel',e=>{if(!$('.o')||Date.now()-wt<650||Math.abs(e.deltaY)+Math.abs(e.deltaX)<8)return;wt=Date.now();turn((e.deltaY||e.deltaX)>0?1:-1)},{passive:true});
 let sw=null;V.addEventListener('touchstart',e=>{sw=$('.o')&&e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
@@ -83,7 +87,7 @@ async function toc(b,cur,pick){const t=await Store.toc(b);let g=null;open('toc',
 window.UI.toc=toc;
 window.UI.orig=b=>{const o=L.get('orig',{}),ps=L.get('pos',{}),k=b.id+'~',t=ps[b.id];if(o[b.id])delete o[b.id];else o[b.id]=1;if(ps[k])ps[b.id]=ps[k];else delete ps[b.id];if(t)ps[k]=t;else delete ps[k];L.set('orig',o);L.set('pos',ps);route()};
 window.UI.off=b=>ask(`把《${b.t}》从这台浏览器移走？`,'移走',async()=>{location.hash='#/m/'+b.e;const o=L.get('own',{});delete o[b.id];L.set('own',o);await I.del('book',b.id);await I.del('blob',b.id);now=null;route()});
-function mood(b){open('pick',`<div class="grid">${MOODS.map(m=>`<button data-k="${m.k}" class="${m.k===b.e?'on':''}" style="background:${m.f}" aria-label="${m.z}"><i style="background-image:url(mood/${m.k}.webp?2)"></i><b>${m.z}</b></button>`).join('')}</div>`);
+function mood(b){open('pick',`<div class="grid">${MOODS.map(m=>`<button data-k="${m.k}" class="${m.k===b.e?'on':''}" style="background:${m.f}" aria-label="${m.z}"><i style="background-image:url(mood/${m.k}.webp?2)"></i><b>${m.z}</b></button>`).join('')}</div>${b.own?'<button class="off">移走</button>':''}`);if(b.own)$('.off',LY).onclick=()=>UI.off(b);
  $('.grid',LY).onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;const a=L.get('mood',{});a[b.id]=k;L.set('mood',a);close();route()}}
 window.UI.mood=mood;
 function find(){open('find',`<input type="search" placeholder="书名、作者、人物" aria-label="搜索"><div class="res"></div>`);const i=$('input',LY),r=$('.res',LY);
@@ -92,7 +96,7 @@ function find(){open('find',`<input type="search" placeholder="书名、作者�
 
 /* ---- 路由 ---- */
 async function route(){const[,k,id,c,o]=location.hash.split('/');close();
- if(k==='read'){const b=Store.book(id);if(!b||!ready(b))return location.replace('#/b/'+(id||''));TOP.innerHTML='';V.innerHTML='';now=null;setMood(b.e);await Reader.open(b,c==null?null:+c,+o||0);return}
+ if(k==='read'){const b=Store.book(id);if(!b||!ready(b))return location.replace('#/b/'+(id||''));if(b.v)return location.replace('poem/?b='+id);TOP.innerHTML='';V.innerHTML='';now=null;setMood(b.e);await Reader.open(b,c==null?null:+c,+o||0);return}
  if(Reader.on){Reader.quit();V.innerHTML='';now=null}
  const b=k==='b'?Store.book(id):null,l=!k&&last();
  wheel(b?b.e:MOOD[id]?id:MOOD[L.get('at')]?L.get('at'):l?Store.book(l).e:'ai',b&&b.id)}

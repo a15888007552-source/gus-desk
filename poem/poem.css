@@ -1,0 +1,47 @@
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#214439;--ink:#F3C9AE;--zh:'Gus Fang','Noto Serif SC','Songti SC',SimSun,serif}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font-family:var(--zh);font-weight:400;font-synthesis:none;user-select:none;-webkit-user-select:none;touch-action:none;cursor:default;-webkit-tap-highlight-color:transparent}
+button,textarea{font:inherit;color:inherit;background:none;border:0}button{cursor:pointer}
+#rays{position:fixed;inset:0;overflow:hidden;transition:opacity .45s}
+#rays span{position:absolute;left:0;top:0;font-size:40px;line-height:1;white-space:nowrap;transform-origin:0 50%;margin-top:-20px;letter-spacing:.06em;-webkit-text-stroke:.02em currentColor;cursor:pointer}
+#rays .bud::before{content:'';position:absolute;top:50%;left:-.42em;width:.22em;height:.22em;margin-top:-.11em;border-radius:50%;background:currentColor}
+#rays .bud.lf::before{left:auto;right:-.36em}
+body.read #rays{opacity:0;pointer-events:none}
+/* 圆：平时是中间的圆，读诗时涨成整面 */
+#page{position:fixed;inset:0;background:var(--ink);color:var(--bg);clip-path:circle(var(--r,0px) at var(--x,50%) var(--y,50%))}
+#moon{position:absolute;left:0;top:0;width:1000px;height:1000px;margin:-500px;background:var(--bg);transform-origin:50% 50%;mask-size:100% 100%;-webkit-mask-size:100% 100%;pointer-events:none}
+#name{position:absolute;left:0;top:0;display:grid;place-items:center;text-align:center;cursor:pointer}
+#name b{font-weight:400;line-height:1.4;letter-spacing:.08em;margin-right:-.08em;text-wrap:balance;max-width:74%;-webkit-text-stroke:.012em currentColor}
+#name small{display:block;font-size:.46em;letter-spacing:.12em;margin-top:.5em}
+body.read #name{pointer-events:none}
+#poem{position:absolute;visibility:hidden;width:max-content;line-height:1.9;letter-spacing:.05em;-webkit-text-stroke:.006em currentColor}
+body.read #poem{visibility:visible;user-select:text;-webkit-user-select:text;cursor:text}
+#poem ::selection,#note ::selection{background:color-mix(in srgb,var(--bg) 26%,transparent)}
+#poem h1{font-weight:400;font-size:max(14px,.56em);line-height:1.5;letter-spacing:.2em;margin-bottom:1.9em;user-select:none;-webkit-user-select:none}
+#poem h1 small{font-size:1em;opacity:.7;margin-left:1.4em;letter-spacing:.12em}
+#poem h1 em{display:block;font-style:normal;opacity:.75;letter-spacing:.08em;margin-top:.3em}
+#poem h2{font-weight:400;font-size:max(13px,.62em);letter-spacing:.12em;margin-bottom:.7em}
+#poem p{padding-left:2em;text-indent:-2em}
+#poem p.fit{padding:0;text-indent:0;white-space:nowrap}
+#poem p.pr{padding:0;text-indent:2em;text-align:justify}#poem p.pr.go{text-indent:0}
+#poem div+div{margin-top:1.15em}#poem p.pr+p.pr{margin-top:.35em}
+#poem.two{display:flex;gap:2.8em;align-items:flex-start}
+#poem.or{font-family:'EB Garamond',var(--zh);letter-spacing:.01em;line-height:1.6}#poem.or h1{font-family:var(--zh)}
+#poem u{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(100% - .06em)/100% max(1px,.035em) no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding-bottom:.12em;cursor:pointer}
+.nt,.tw{display:inline-block;position:relative;width:.34em;height:.34em;min-width:7px;min-height:7px;margin:0 .06em 0 .12em;vertical-align:.68em;border:max(1px,.045em) solid currentColor;border-radius:50%;text-indent:0;transition:background .2s}
+.nt::after,.tw::after{content:'';position:absolute;inset:-14px}
+.nt.on,.nt:hover{background:currentColor}
+.tw{width:.86em;height:.86em;vertical-align:-.06em;margin:0 0 0 1.1em;background:linear-gradient(90deg,currentColor 50%,transparent 50%);transition:transform .5s}.or .tw{transform:rotate(180deg)}
+#note{position:absolute;max-width:min(430px,82vw);font-size:16px;line-height:1.9;letter-spacing:.03em;white-space:pre-line;-webkit-text-stroke:.01em currentColor;user-select:text;-webkit-user-select:text}
+#note[hidden],#dot[hidden]{display:none}
+#note textarea{display:block;padding:2px 6px 2px 8px;margin:-2px 0 0 -8px;width:min(340px,82vw);resize:none;outline:0;overflow:auto;font-size:18px;line-height:1.9;letter-spacing:.03em;caret-color:currentColor;scrollbar-width:none;touch-action:auto}
+#dot{position:absolute;width:44px;height:44px;margin:-22px;background:radial-gradient(circle,currentColor 0 6.5px,transparent 7.2px);animation:pop .35s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scale(0)}}
+#home{position:fixed;right:max(18px,2.2vw);bottom:max(16px,2.2vw);width:48px;height:48px;padding:10px;color:var(--ink);opacity:.8;transition:opacity .5s}
+#home svg{width:100%;height:100%;display:block;overflow:visible}#home circle{fill:none;stroke:currentColor;stroke-width:2.4}#home path{fill:currentColor;opacity:0;transition:opacity .3s}
+body.read #home{color:var(--bg);opacity:0;pointer-events:none}body.read #home circle{fill:var(--ink)}body.read #home path{opacity:1}
+body.read.awake #home,body.read #home:focus-visible{opacity:1;pointer-events:auto}
+body.read:not(.awake):not(.edit){cursor:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:50%}
+@media (max-width:760px){#poem{line-height:1.84}#note{font-size:15px}}
+@media (prefers-reduced-motion:reduce){#dot{animation:none}}
