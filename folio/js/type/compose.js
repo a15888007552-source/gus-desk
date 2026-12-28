@@ -655,10 +655,14 @@ export class Book {
       const long = (n) => ((l) => l.w * l.size)(this.whoLine(n)) > this.scene().left - 0.3 * this.S;
       const enter = !over && this.scene().beside && b.who && b.who !== '—' && ((b.first && b.sig) || long(b.sig || b.who));
       if (enter) r.push({ i, name: b.first || !b.sig ? b.who : b.sig, enter: 1, keep: 1 });
+      // (a short centred line by itself over a paragraph is that part's number or name: not left at the foot of a page)
+      const mid = (x) => x && x.k === 'p' && x.align === 'center';
+      const next = this.story.blocks[mid(this.story.blocks[i + 1]) ? i + 2 : i + 1];
+      const names = mid(b) && prev && (b.gap || mid(prev)) && set.ls.length === 1 && next && next.k === 'p' && !mid(next) && plainOf(b.runs).length < 25;
       set.ls.forEach((ln, k) => {
         const notes = [];
         for (let q = ln.a; q <= ln.b; q++) if (set.items[q].note && !this.fixed.has(set.items[q].note)) notes.push(set.items[q].note);
-        r.push({ i, k, n: set.ls.length, set, notes: notes.length ? notes : null, ...(!k && b.who && !enter && this.scene().beside && { who: b.sig || b.who }), ...(led && { ...led, keep: 1 }), ...(b.cls === 'strophe' && { keep: 1 }) });
+        r.push({ i, k, n: set.ls.length, set, notes: notes.length ? notes : null, ...(!k && b.who && !enter && this.scene().beside && { who: b.sig || b.who }), ...(led && { ...led, keep: 1 }), ...((b.cls === 'strophe' || names) && { keep: 1 }) });
       });
     } else if (b.k === 'h') {
       const hs = this.heading(b, i);
@@ -1481,6 +1485,12 @@ export class Book {
     k = 1;
     const cut = t.match(/^(.{8,}?)\s*(?:[.:;,(]|\s[–—-]\s|—)/);
     if (cut && w(cut[1]) <= most) return as(cut[1]);
+    if (/[\u4e00-\u9fff]{4}/.test(t)) { // (Chinese has no spaces: cut at the last mark that fits, else where the line is full)
+      let e = t.length;
+      while (e > 1 && w(t.slice(0, e)) > most) e--;
+      const at = Math.max(...[...'，。：；、？！—'].map((c) => t.slice(0, e + 1).lastIndexOf(c)));
+      return as(at >= 6 ? t.slice(0, at) : `${t.slice(0, e - 1)}…`);
+    }
     const words = t.split(' ');
     while (words.length > 1 && (w(words.join(' ')) > most || /^(?:a|an|the|and|or|of|to|in|on|at|by|for|with|from|as|mit|auf|aus|bei|nach|über|unter|für|als|wie|sich|an|am|der|die|das|des|dem|den|und|oder|von|vom|zu|zur|zum|im|in|ein|eine|einer|et|de|du|des|la|le|les|à|au|e|di|del|della|il|y|el|los|las|\p{P}+)$/iu.test(words[words.length - 1]))) words.pop();
     return as(words.join(' ').replace(/[\s,;:.–—’'"“”„»«-]+$/, ''));
