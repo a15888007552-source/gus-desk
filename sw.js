@@ -2,7 +2,7 @@
  * HTML / JS / CSS 走网络优先，确保每次更新即时生效；
  * 静态图标/字体/情绪图/圆封面走缓存优先并后台静默更新，切界面零延迟。
  */
-const CACHE = 'gusdesk-ui-v1';
+const CACHE = 'gusdesk-ui-v2';
 
 const IMMUTABLE_RE = /\/(?:icon[^/]*\.(?:svg|png)|manifest\.webmanifest|mood\/[^/]+\.webp|covers\/(?:[^/]+-r\.webp|[^/]+\.svg)|fonts\/[^/]+\.(?:woff2|css)|folio\/(?:fonts|assets\/ui|assets\/bindings|assets\/book|assets\/gus-song\.woff2|icons)\/.*)$/i;
 const SKIP_RE = /\.(?:pdf|epub|map\.json)(?:\?|$)/i;

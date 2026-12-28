@@ -5,7 +5,7 @@ import { importFiles } from './library.js';
 
 const BOOK = (new URLSearchParams(location.search).get('b') || '').replace(/[^a-z0-9]/g, '');
 const ID = 'gus-' + BOOK;
-const EDITION = 3; // higher: the books that came with the site are fetched anew (marks and places stay)
+const EDITION = 4; // higher: the books that came with the site are fetched anew (marks and places stay)
 const at = (f) => new URL('../books/' + f, import.meta.url);
 let mood = 'ai';
 
@@ -38,6 +38,9 @@ export async function library() {
   if (all[0]) {
     mood = all[0].mood || mood;
     document.title = all[0].title;
+    const dl = document.getElementById('dl-title');
+    if (dl && !dl.textContent) dl.textContent = all[0].title;
+    try { sessionStorage.setItem('gusdesk.title.' + BOOK, all[0].title); } catch {}
     document.body.style.setProperty('--cloth', all[0].look?.cloth || '#7a4a2a');
     if (!all[0].stub && !all[0].userFile) text ||= bring();
   }
@@ -51,7 +54,32 @@ let text = null;
 async function bring() {
   const has = (await store.getMade(ID)) || {};
   let { blob } = has;
-  if (!blob || !blob.size) await store.putFile(ID, (blob = await get(BOOK + '.pdf', 'blob')));
+  if (!blob || !blob.size) {
+    const tip = document.getElementById('toast');
+    const showWait = (msg) => { if (tip) { tip.querySelector('span').textContent = msg; tip.classList.add('show'); } };
+    const t0 = setTimeout(() => showWait('正在取书页…'), 350);
+    try {
+      const r = await fetch(at(BOOK + '.pdf') + '?' + EDITION);
+      if (!r.ok) throw new Error(BOOK + '.pdf ' + r.status);
+      const tot = +r.headers.get('Content-Length') || 0;
+      if (r.body && tot > 1800000) {
+        const rd = r.body.getReader(), chunks = []; let got = 0;
+        for (;;) {
+          const { done, value } = await rd.read();
+          if (done) break;
+          chunks.push(value); got += value.length;
+          showWait(`正在取书页 ${Math.min(99, Math.round((got / tot) * 100))}%`);
+        }
+        blob = new Blob(chunks, { type: 'application/pdf' });
+      } else {
+        blob = await r.blob();
+      }
+    } finally {
+      clearTimeout(t0);
+      if (tip) tip.classList.remove('show');
+    }
+    await store.putFile(ID, blob);
+  }
   if (!has.src || !has.map?.places?.length) (async () => {
     const [map, epub] = await Promise.all([get(BOOK + '.map.json', 'json'), get(BOOK + '.epub', 'blob')]);
     if (map?.places) await store.putFile(ID, blob, { src: epub, srcName: BOOK + '.epub', map: { places: list(map.places), lines: map.lines.map(list) } });

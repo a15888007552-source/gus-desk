@@ -3,6 +3,115 @@ html, body { background: #93806a; }
 body { --bg: #93806a; --fg: #f3e8d3; }
 #stage { transition: opacity .55s ease; }
 body:not(.lit) :is(#stage, #bar, #tray) { opacity: 0 !important; }
+
+/* minimalist borderless loading animation while the standing book & light come up */
+#desk-load {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  pointer-events: none;
+  color: var(--fg, #f3e8d3);
+  transition: opacity .52s cubic-bezier(.22, 1, .36, 1), transform .52s cubic-bezier(.22, 1, .36, 1), visibility .52s;
+}
+body.lit #desk-load {
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+}
+.dl-book {
+  position: relative;
+  width: 68px;
+  height: 48px;
+  perspective: 260px;
+  filter: drop-shadow(0 6px 18px rgba(38, 24, 12, .22));
+  animation: dl-breathe 2.6s ease-in-out infinite;
+}
+.dl-book svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dl-cover, .dl-spine {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .72;
+}
+.dl-spine { opacity: .48; }
+.dl-leaf {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 23px;
+  height: 27px;
+  transform-origin: left center;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, rgba(243, 232, 211, .06), rgba(243, 232, 211, .32) 70%, rgba(255, 248, 234, .48));
+  border-top: 1px solid rgba(243, 232, 211, .45);
+  border-right: 1px solid rgba(243, 232, 211, .32);
+  border-bottom: 1px solid rgba(243, 232, 211, .38);
+  opacity: 0;
+  animation: dl-turn 2.4s cubic-bezier(.45, .05, .35, 1) infinite;
+  backface-visibility: visible;
+}
+.dl-l2 { animation-delay: .8s; }
+.dl-l3 { animation-delay: 1.6s; }
+.dl-title {
+  min-height: 1.4em;
+  font: 400 18px/1.4 'Gus Song', 'Noto Serif SC', 'Songti SC', SimSun, serif;
+  letter-spacing: .24em;
+  padding-left: .24em;
+  opacity: .84;
+  text-shadow: 0 1px 12px rgba(32, 20, 10, .18);
+  animation: dl-text 2.6s ease-in-out infinite;
+}
+.dl-title:empty { display: none; }
+.dl-line {
+  position: relative;
+  width: 96px;
+  height: 1.5px;
+  overflow: hidden;
+  background: rgba(243, 232, 211, .16);
+  border-radius: 1px;
+}
+.dl-line i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 44%;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, rgba(243, 232, 211, .86), transparent);
+  animation: dl-sweep 1.8s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+@keyframes dl-turn {
+  0%   { transform: rotateY(0deg); opacity: 0; }
+  12%  { opacity: .88; }
+  52%  { transform: rotateY(-165deg); opacity: .72; }
+  72%  { transform: rotateY(-180deg); opacity: 0; }
+  100% { transform: rotateY(-180deg); opacity: 0; }
+}
+@keyframes dl-breathe {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2.5px); }
+}
+@keyframes dl-text {
+  0%, 100% { opacity: .66; }
+  50%      { opacity: .94; }
+}
+@keyframes dl-sweep {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-book, .dl-leaf, .dl-title, .dl-line i { animation: none; }
+  .dl-l1 { opacity: .45; transform: rotateY(-38deg); }
+  .dl-line i { width: 100%; opacity: .5; }
+}
 #sort-btn, #add-btn, #settings-btn, #details-btn, #empty, #lp-board { display: none !important; }
 body[data-mode='shelf'] #now-btn, body[data-mode='shelf'] #find-btn { display: none !important; }
 [data-tab='then'], [data-pane='then'], .line:has(> #ty-new) { display: none !important; }

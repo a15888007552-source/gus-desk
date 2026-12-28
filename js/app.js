@@ -108,12 +108,12 @@ addEventListener('DOMContentLoaded',route);
 // 持久化 12 种情绪颜色表，供下次首帧零闪色恢复；空闲时分波预缓存全站颜色/图标/情绪画/圆封面/版画/书台贴图
 (()=>{
  try{Store.L.set('palette',Object.fromEntries(MOODS.map(m=>[m.k,[m.f,m.t]])))}catch{}
- if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./sw.js?v=17').catch(()=>{});
+ if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./sw.js?v=18').catch(()=>{});
  if(navigator.connection?.saveData)return;
  const done=new Set,q=[];let on=0;
- const go=()=>{while(on<3&&q.length){const u=q.shift();on++;fetch(u,{priority:'low'}).then(r=>{if(r.ok&&typeof caches!=='undefined'&&!/^folio\/books\//.test(u))caches.open('gusdesk-ui-v1').then(c=>c.put(u,r.clone())).catch(()=>{});return r.blob()}).catch(()=>{}).finally(()=>{on--;go()})}};
+ const go=()=>{while(on<3&&q.length){const u=q.shift();on++;fetch(u,{priority:'low'}).then(r=>{if(r.ok&&typeof caches!=='undefined'&&!/^folio\/books\//.test(u))caches.open('gusdesk-ui-v2').then(c=>c.put(u,r.clone())).catch(()=>{});return r.blob()}).catch(()=>{}).finally(()=>{on--;go()})}};
  const add=u=>{if(u&&!done.has(u)){done.add(u);q.push(u)}};
- const ring=()=>{document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`folio/books/${i}.json?3`);add(`folio/books/${i}.jpg?3`)}});go()};
+ const ring=()=>{document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`folio/books/${i}.json?4`);add(`folio/books/${i}.jpg?4`)}});go()};
  const warm=()=>{
   // 第一波：图标、版画 SVG、12 情绪底图（合计约 650 KB）
   ['icon.svg','icon-180.png','manifest.webmanifest'].forEach(add);

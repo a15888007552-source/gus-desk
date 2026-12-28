@@ -11,7 +11,7 @@ import { firstInside, realPage } from './leaves.js';
 import { NUMS, pdfNames, plain, printedNumbers, BookText, Numbers, boxes, letterAt, wordAt } from './text.js';
 import * as store from './store.js';
 
-const HOLD = 420; // ms: held this long on a word, a finger picks it up
+const HOLD = 280; // ms: held this long on a word, a finger picks it up
 const STILL = 9; // px it may wander meanwhile
 const GRIP = 34; // px round an end of what is picked up, where it can be taken hold of
 const NIB = 0.951; // how high a chisel tip stands, held as it is (ink.js: NIB_ANGLE)
@@ -283,16 +283,28 @@ export class Words {
   armHold(hit, p) {
     clearTimeout(this.holdT);
     if (!hit || this.tool || this.fan || !this.text) return;
-    this.text.words(hit.page); // (have its words ready by then)
-    this.holdT = setTimeout(() => {
-      if (!this.active || this.phase !== 'reading' || this.pointers.size !== 1 || !this.pointers.has(p.id) || Math.hypot(p.x - p.x0, p.y - p.y0) > STILL) return;
-      const t = this.text.words(hit.page);
-      const at = letterAt(t, hit.u, hit.v, 0.5);
+    const still = () =>
+      this.active &&
+      this.phase === 'reading' &&
+      this.pointers.size === 1 &&
+      this.pointers.has(p.id) &&
+      Math.hypot(p.x - p.x0, p.y - p.y0) <= STILL;
+    const pickFrom = (t) => {
+      if (!t || !still()) return;
+      const at = letterAt(t, hit.u, hit.v, 0.55);
       const w = at && wordAt(t, at.i);
       if (!w) return;
       if (this.gesture && this.gesture.mode === 'turn') this.releaseDrag(true); // (the edge it had lifted lies down)
       this.gesture = { mode: 'pick', word: w };
       this.pick(hit.page, t, w[0], w[1]);
+    };
+    this.text.words(hit.page); // (have its words ready by then)
+    this.holdT = setTimeout(() => {
+      if (!still()) return;
+      const t = this.text.words(hit.page);
+      if (t) return pickFrom(t);
+      // (wait for PDF.js text layer on a freshly turned page instead of failing silently)
+      this.text.words(hit.page, pickFrom);
     }, HOLD);
   }
 

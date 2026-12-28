@@ -29,6 +29,31 @@
 </head>
 <!-- .s: only on the shelf; .r: only while a book is open. Icons and names: ui.js -->
 <body data-theme="light" data-mode="shelf">
+<div id="desk-load" aria-live="polite" aria-label="正在打开书籍">
+  <div class="dl-book" aria-hidden="true">
+    <svg viewBox="0 0 64 46" fill="none">
+      <path class="dl-cover" d="M8 10 Q20 7 32 11 Q44 7 56 10 L56 38 Q44 35 32 39 Q20 35 8 38 Z"/>
+      <path class="dl-spine" d="M32 11 L32 39"/>
+    </svg>
+    <span class="dl-leaf dl-l1"></span>
+    <span class="dl-leaf dl-l2"></span>
+    <span class="dl-leaf dl-l3"></span>
+  </div>
+  <div class="dl-title" id="dl-title"></div>
+  <div class="dl-line" aria-hidden="true"><i></i></div>
+</div>
+<script>
+(() => {
+  const b = (new URLSearchParams(location.search).get('b') || '').replace(/[^a-z0-9]/g, '');
+  if (!b) return;
+  try {
+    const t = sessionStorage.getItem('gusdesk.title.' + b) || '';
+    if (t) document.getElementById('dl-title').textContent = t;
+    const c = sessionStorage.getItem('gusdesk.bg.' + b) || '';
+    if (c) document.documentElement.style.background = document.body.style.background = c;
+  } catch {}
+})();
+</script>
 <canvas id="stage" aria-label="Bookshelf"></canvas>
 
 <header id="bar">
