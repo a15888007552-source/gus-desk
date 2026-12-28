@@ -916,6 +916,367 @@ const BUILDERS = {
     add(g, new THREE.TorusGeometry(0.71, 0.05, 8, 28), CERAMIC(0x4b5866), [0, 0.15, 0], [Math.PI / 2, 0, 0]);
     return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.12, h: 0.92, c: 0x2a2c32 }];
   },
+
+  // 71. 我们：玻璃方块镇纸 + 内嵌倾斜黄铜细芯
+  women() {
+    const g = new THREE.Group();
+    add(g, new THREE.BoxGeometry(1.55, 1.55, 1.55), GLASS(0xd0e2df, 0.42), [0, 0.775, 0]);
+    add(g, new THREE.CylinderGeometry(0.18, 0.18, 1.15, 16), BRASS(0xc8432e), [0.1, 0.78, 0], [0.18, 0, -0.3]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.05, h: 1.6, c: 0x7b9894 }];
+  },
+
+  // 72. 美丽新世界：透明培养小玻璃瓶 + 双色索麻陶胶囊
+  meili() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(0.54, 0.56, 1.65, 22), GLASS(0xdbece8, 0.42), [-0.35, 0.825, 0]);
+    add(g, new THREE.CylinderGeometry(0.32, 0.34, 0.22, 18), CERAMIC(0xece6dc), [-0.35, 1.72, 0]);
+    const cap = new THREE.Group();
+    add(cap, new THREE.CylinderGeometry(0.24, 0.24, 0.48, 16), GLAZE(0x5c9b96), [0, 0, -0.24], [Math.PI / 2, 0, 0]);
+    add(cap, new THREE.CylinderGeometry(0.24, 0.24, 0.48, 16), GLAZE(0xe59a8b), [0, 0, 0.24], [Math.PI / 2, 0, 0]);
+    cap.position.set(0.85, 0.24, 0.42);
+    cap.rotation.y = 0.58;
+    g.add(cap);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.15, h: 1.85, c: 0x9ab8b3 }];
+  },
+
+  // 73. 一九八四：冷灰铁壳独眼圆镜
+  yijiubasi() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(0.66, 0.72, 0.16, 24), IRON(0x3a3d40), [0, 0.08, 0]);
+    add(g, new THREE.CylinderGeometry(0.18, 0.22, 0.75, 16), IRON(0x3a3d40), [0, 0.5, 0]);
+    const eye = new THREE.Group();
+    add(eye, new THREE.CylinderGeometry(0.88, 0.88, 0.36, 28), IRON(0x5c6064), [0, 0, 0], [Math.PI / 2, 0, 0]);
+    add(eye, new THREE.TorusGeometry(0.84, 0.09, 12, 28), IRON(0x232528), [0, 0, 0.18]);
+    add(eye, new THREE.CylinderGeometry(0.72, 0.72, 0.08, 24), GLASS(0xcfd6d8, 0.55), [0, 0, 0.19], [Math.PI / 2, 0, 0]);
+    add(eye, new THREE.SphereGeometry(0.22, 16, 12), GLOW(0xb52626, 0.95), [0, 0, 0.22]);
+    eye.position.set(0, 1.55, 0);
+    eye.rotation.set(-0.08, 0.18, 0);
+    g.add(eye);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.0, h: 2.48, c: 0x5c5f64 }];
+  },
+
+  // 74. 万尼亚舅舅·三姊妹·樱桃园：灰白粗陶小瓶插一枝樱花
+  yingtaoyuan() {
+    const g = new THREE.Group();
+    vase(g, 0xd8dfe0, 2.05, 0.52);
+    add(g, new THREE.CylinderGeometry(0.032, 0.046, 2.1, 8), WOOD(0x463532), [0.16, 2.2, 0], [0, 0, -0.32]);
+    flower(g, 0xf7f1ee, 0xb34b54, [0.46, 2.96, 0.08], 0.62, 5);
+    flower(g, 0xf4e8e6, 0xb34b54, [0.06, 2.66, -0.1], 0.52, 5);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 0.85, h: 3.1, c: 0xc8ccce }];
+  },
+
+  // 75. 推销员之死：暗褐胡桃木袖珍手提样品箱
+  tuixiaoyuan() {
+    const g = new THREE.Group();
+    add(g, new THREE.BoxGeometry(2.1, 1.25, 0.68), WOOD(0x4a342a), [0, 0.625, 0], [0, 0.22, 0]);
+    add(g, new THREE.TorusGeometry(0.28, 0.055, 8, 20, Math.PI), IRON(0x282220), [0, 1.26, 0], [0, 0.22, 0]);
+    add(g, new THREE.BoxGeometry(0.16, 0.14, 0.08), BRASS(), [-0.52, 1.05, 0.45], [0, 0.22, 0]);
+    add(g, new THREE.BoxGeometry(0.16, 0.14, 0.08), BRASS(), [0.58, 1.05, 0.2], [0, 0.22, 0]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.25, h: 1.6, c: 0x5c4234 }];
+  },
+
+  // 76. 等待戈多：极简枯枝小木桩与一顶圆礼帽
+  geduo() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(0.14, 0.26, 1.85, 12), WOOD(0x4e463d), [-0.55, 0.925, -0.15], [0.06, 0, -0.08]);
+    add(g, new THREE.CylinderGeometry(0.032, 0.06, 1.2, 8), WOOD(0x4e463d), [-0.25, 1.92, -0.12], [0, 0, -0.56]);
+    add(g, new THREE.CylinderGeometry(0.025, 0.045, 0.85, 8), WOOD(0x4e463d), [-0.82, 1.68, -0.08], [0, 0, 0.62]);
+    // bowler hat beside stump
+    add(g, new THREE.CylinderGeometry(0.76, 0.8, 0.06, 26), IRON(0x282624), [0.68, 0.03, 0.35]);
+    add(g, new THREE.SphereGeometry(0.48, 22, 16, 0, Math.PI * 2, 0, Math.PI / 2), IRON(0x282624), [0.68, 0.06, 0.35], [0, 0, 0], [1, 1.08, 1]);
+    return [{ g, side: -1, x: -9.3, z: 0.7, r: 1.28, h: 2.38, c: 0x544b42 }];
+  },
+
+  // 77. 无名的裘德：灰石尖拱小石雕
+  wuming() {
+    const g = new THREE.Group();
+    add(g, new THREE.BoxGeometry(1.55, 0.32, 1.15), STONE(0x7c848a), [0, 0.16, 0]);
+    add(g, new THREE.BoxGeometry(0.42, 1.5, 0.56), STONE(0x4a5864), [-0.46, 1.02, 0]);
+    add(g, new THREE.BoxGeometry(0.42, 1.5, 0.56), STONE(0x4a5864), [0.46, 1.02, 0]);
+    add(g, new THREE.ConeGeometry(0.28, 0.72, 4), STONE(0x4a5864), [-0.46, 2.13, 0], [0, Math.PI / 4, 0]);
+    add(g, new THREE.ConeGeometry(0.28, 0.72, 4), STONE(0x4a5864), [0.46, 2.13, 0], [0, Math.PI / 4, 0]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.0, h: 2.52, c: 0x5c6872 }];
+  },
+
+  // 78. 幻灭：暗铁方铅字块 + 折断的黄铜月桂弧环
+  huanmie() {
+    const g = new THREE.Group();
+    add(g, new THREE.BoxGeometry(0.76, 0.85, 0.76), IRON(0x363138), [-0.48, 0.425, 0.1], [0, 0.24, 0]);
+    add(g, new THREE.TorusGeometry(0.82, 0.075, 10, 26, Math.PI * 0.82), BRASS(0xd4a955), [0.42, 0.09, 0.18], [Math.PI / 2, 0, 0.6]);
+    add(g, new THREE.TorusGeometry(0.82, 0.075, 10, 26, Math.PI * 0.6), BRASS(0x9b7a38), [0.32, 0.09, -0.35], [Math.PI / 2, 0, 3.8]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.25, h: 0.9, c: 0x8f744c }];
+  },
+
+  // 79. 长日将尽：银灰釉圆托盘配素白小茶杯
+  changri() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(1.28, 1.12, 0.1, 32), GLAZE(0xb4bac0), [0, 0.05, 0]);
+    add(g, new THREE.TorusGeometry(1.26, 0.05, 8, 32), BRASS(0xc0c6cc), [0, 0.12, 0], [Math.PI / 2, 0, 0]);
+    const c = cup(g, 0xede5d4, 0.96, 0.56);
+    c.position.set(-0.22, 0.1, -0.1);
+    return [{ g, side: -1, x: -9.3, z: 0.7, r: 1.32, h: 1.12, c: 0xb0b4b6 }];
+  },
+
+  // 80. 面纱：素青瓷小杯与斜倚磨砂薄玻璃屏片
+  miansha() {
+    const g = new THREE.Group();
+    cup(g, 0xdfe6e4, 1.05, 0.64);
+    const veil = add(g, new THREE.BoxGeometry(1.65, 1.9, 0.07), GLASS(0xf0ece2, 0.42), [0.22, 0.96, 0.62], [-0.14, 0.34, 0]);
+    veil.rotation.order = 'YXZ';
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.15, h: 1.96, c: 0x8ea6a8 }];
+  },
+
+  // 81. 纯真年代：雾金小菱框立座与素白铃兰花苞
+  chunzhen() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(0.68, 0.76, 0.14, 24), STONE(0xe2dad0), [0, 0.07, 0]);
+    add(g, new THREE.TorusGeometry(0.76, 0.045, 10, 4), BRASS(0xc6a35e), [0, 1.12, 0]);
+    add(g, new THREE.SphereGeometry(0.22, 14, 12), CERAMIC(0xfaf6ee), [0, 0.92, 0.05], [0, 0, 0], [0.85, 1.25, 0.85]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 0.86, h: 1.94, c: 0xcab998 }];
+  },
+
+  // 82. 危险关系：两封交叉火漆小信笺 + 黄铜封缄印章
+  weixian() {
+    const g = new THREE.Group();
+    const e1 = envelope(g, 0xefe4d0, 0xb22432, 2.2, 1.4);
+    e1.rotation.y = -0.32;
+    const e2 = envelope(g, 0xf6eedf, 0xb22432, 2.2, 1.4);
+    e2.position.y = 0.09;
+    e2.rotation.y = 0.28;
+    add(g, new THREE.CylinderGeometry(0.26, 0.34, 0.72, 18), BRASS(0xc69d52), [1.12, 0.36, 0.48]);
+    add(g, new THREE.SphereGeometry(0.28, 16, 12), WOOD(0x46222c), [1.12, 0.82, 0.48]);
+    return [{ g, side: -1, x: -9.3, z: 0.7, r: 1.45, h: 1.1, c: 0x9b5a52 }];
+  },
+
+  // 83. 米德尔马契：黄铜星纬圆盘镇纸 + 暖陶金小圆珠
+  mide() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(1.12, 1.16, 0.14, 32), CERAMIC(0x283e36), [0, 0.07, 0]);
+    add(g, new THREE.TorusGeometry(0.92, 0.032, 8, 32), BRASS(0xd4b678), [0, 0.16, 0], [Math.PI / 2, 0, 0]);
+    add(g, new THREE.TorusGeometry(0.48, 0.028, 8, 28), BRASS(0xd4b678), [0, 0.16, 0], [Math.PI / 2, 0, 0]);
+    add(g, new THREE.SphereGeometry(0.24, 16, 12), GLAZE(0xc98e4b), [0.42, 0.34, -0.18]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.18, h: 0.58, c: 0x5c7262 }];
+  },
+
+  // 84. 铁皮鼓：红白迷你小铁鼓 + 两根交叉细鼓槌
+  tiepigu() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(1.06, 1.06, 0.92, 28), GLAZE(0xf2efe6), [0, 0.46, 0]);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      add(g, new THREE.BoxGeometry(0.56, 0.88, 0.08), GLAZE(0xc42a2a), [Math.cos(a) * 1.04, 0.46, Math.sin(a) * 1.04], [0, -a + Math.PI / 2, 0.25]);
+    }
+    add(g, new THREE.TorusGeometry(1.07, 0.06, 8, 28), IRON(0x26282c), [0, 0.92, 0], [Math.PI / 2, 0, 0]);
+    add(g, new THREE.TorusGeometry(1.07, 0.06, 8, 28), IRON(0x26282c), [0, 0.05, 0], [Math.PI / 2, 0, 0]);
+    add(g, new THREE.CylinderGeometry(0.032, 0.032, 1.9, 8), WOOD(0x7c583a), [0, 0.98, 0], [Math.PI / 2, 0, 0.65]);
+    add(g, new THREE.CylinderGeometry(0.032, 0.032, 1.9, 8), WOOD(0x7c583a), [0, 1.02, 0], [Math.PI / 2, 0, -0.65]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.15, h: 1.12, c: 0xc24844 }];
+  },
+
+  // 85. 白痴：深蓝灰浅碟托一颗素白瓷圆球
+  baichi() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(1.12, 0.9, 0.16, 28), STONE(0x3a4658), [0, 0.08, 0]);
+    add(g, new THREE.SphereGeometry(0.76, 24, 20), GLAZE(0xf2eee6), [0, 0.88, 0]);
+    add(g, new THREE.TorusGeometry(0.78, 0.028, 8, 28), BRASS(0xcfa862), [0, 0.88, 0]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.12, h: 1.68, c: 0xbac0c8 }];
+  },
+
+  // 86. 香水：晶莹透明玻璃小香精瓶
+  xiangshui() {
+    const g = new THREE.Group();
+    const pts = [[0, 0], [0.56, 0], [0.84, 0.36], [0.82, 1.05], [0.34, 1.48], [0.22, 1.85], [0.28, 2.02], [0.22, 2.02]];
+    add(g, lathe(pts, 28), GLASS(0xe4eeef, 0.38));
+    add(g, new THREE.CylinderGeometry(0.68, 0.56, 0.62, 22), M(0xd89c4e, { rough: 0.22, gloss: 0.85, opacity: 0.72 }), [0, 0.42, 0]);
+    add(g, new THREE.SphereGeometry(0.24, 16, 12), BRASS(0xd8ad62), [0, 2.24, 0]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 0.9, h: 2.48, c: 0xc89a56 }];
+  },
+
+  // 87. 血色子午线：赤褐火山石底座与暗铜立弧子午仪
+  xuese() {
+    const g = new THREE.Group();
+    pebble(g, 0x4c2420, 1.02, 0.34, 0.82, [0, 0.28, 0], [0, 0.35, 0]);
+    add(g, new THREE.TorusGeometry(0.95, 0.055, 10, 32), BRASS(0xb8683c), [0, 1.48, 0], [0, 0.32, 0]);
+    add(g, new THREE.CylinderGeometry(0.032, 0.032, 1.9, 8), IRON(0x3a1512), [0, 1.48, 0]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.08, h: 2.48, c: 0x8e3a28 }];
+  },
+
+  // 88. 黑暗的心：深炭木块托墨绿河石与独木小舟
+  heian() {
+    const g = new THREE.Group();
+    add(g, new THREE.BoxGeometry(2.2, 0.22, 1.4), WOOD(0x22201e), [0, 0.11, 0], [0, 0.2, 0]);
+    pebble(g, 0x2a3428, 0.56, 0.38, 0.44, [-0.52, 0.5, -0.15]);
+    add(g, new THREE.SphereGeometry(0.32, 14, 10), WOOD(0x6e543a), [0.38, 0.36, 0.18], [0, 0.55, 0], [2.4, 0.36, 0.65]);
+    return [{ g, side: -1, x: -9.3, z: 0.7, r: 1.32, h: 0.88, c: 0x3b352c }];
+  },
+
+  // 89. 鼠疫：冷灰方石城墙块与斜贴暗赭封条
+  shuyi() {
+    const g = new THREE.Group();
+    add(g, new THREE.BoxGeometry(1.75, 1.55, 0.72), STONE(0x6e6c66), [0, 0.775, 0], [0, 0.18, 0]);
+    add(g, new THREE.BoxGeometry(0.76, 1.18, 0.16), IRON(0x282622), [0, 0.59, 0.32], [0, 0.18, 0]);
+    add(g, new THREE.BoxGeometry(1.25, 0.12, 0.06), CERAMIC(0x9e442a), [0, 0.68, 0.42], [0, 0.18, 0.48]);
+    add(g, new THREE.BoxGeometry(1.25, 0.12, 0.06), CERAMIC(0x9e442a), [0, 0.68, 0.42], [0, 0.18, -0.48]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.1, h: 1.6, c: 0x726a62 }];
+  },
+
+  // 90. 草叶集：素白粗陶浅碟与三片青绿舒展草叶
+  caoyeji() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(1.02, 0.76, 0.24, 26), CERAMIC(0xebe5d8), [0, 0.12, 0]);
+    add(g, new THREE.SphereGeometry(0.18, 12, 8), CERAMIC(0x26533a), [0, 1.25, 0], [0, 0, -0.18], [0.45, 5.2, 0.18]);
+    add(g, new THREE.SphereGeometry(0.16, 12, 8), CERAMIC(0x7d9b4a), [-0.36, 1.05, 0.12], [0.08, 0.2, 0.36], [0.42, 4.4, 0.18]);
+    add(g, new THREE.SphereGeometry(0.16, 12, 8), CERAMIC(0x3a6e4c), [0.38, 1.12, -0.1], [-0.06, -0.2, -0.4], [0.42, 4.6, 0.18]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.05, h: 2.25, c: 0x5c7c52 }];
+  },
+
+  // 91. 恶之花·巴黎的忧郁：墨黑釉细茎小瓶插暗紫红花朵
+  ezhihua() {
+    const g = new THREE.Group();
+    vase(g, 0x261e2b, 2.05, 0.48);
+    add(g, new THREE.CylinderGeometry(0.025, 0.032, 1.25, 8), IRON(0x3e3246), [0.04, 2.35, 0], [0, 0, -0.12]);
+    flower(g, 0x8a2444, 0xc89d56, [0.12, 2.98, 0.02], 0.78, 6);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 0.72, h: 3.16, c: 0x622a44 }];
+  },
+
+  // 92. 失乐园：暗石底座托朱红哑光禁果与斜倚金羽
+  shileyuan() {
+    const g = new THREE.Group();
+    add(g, new THREE.BoxGeometry(1.75, 0.2, 1.4), STONE(0x282428), [0, 0.1, 0]);
+    const apPts = [[0, 0.08], [0.34, 0], [0.64, 0.28], [0.68, 0.68], [0.42, 1.02], [0.12, 0.94], [0, 0.9]];
+    const ap = add(g, lathe(apPts, 24), CERAMIC(0xa82824), [-0.24, 0.2, 0]);
+    ap.rotation.z = 0.08;
+    add(g, new THREE.CylinderGeometry(0.025, 0.035, 0.34, 8), WOOD(0x4a311f), [-0.24, 1.2, 0], [0, 0, -0.16]);
+    add(g, new THREE.SphereGeometry(0.26, 12, 8), BRASS(0xd4af5a), [0.62, 0.24, 0.28], [0, -0.45, 0.2], [2.4, 0.16, 0.52]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.15, h: 1.38, c: 0x8e3a2c }];
+  },
+
+  // 93. 魔山：白瓷三角雪峰镇纸与透明细温度计
+  moshan() {
+    const g = new THREE.Group();
+    add(g, new THREE.ConeGeometry(0.95, 1.85, 4), CERAMIC(0xeef2f5), [-0.25, 0.925, -0.1], [0, Math.PI / 4, 0]);
+    add(g, new THREE.ConeGeometry(0.62, 1.2, 4), CERAMIC(0x4d6272), [0.52, 0.6, 0.15], [0, 0.4, 0]);
+    add(g, new THREE.CylinderGeometry(0.075, 0.075, 2.25, 14), GLASS(0xdde8ec, 0.45), [0.15, 0.09, 0.85], [0, 0, Math.PI / 2]);
+    add(g, new THREE.SphereGeometry(0.11, 12, 10), GLAZE(0xb83838), [-0.95, 0.09, 0.85]);
+    return [{ g, side: -1, x: -9.3, z: 0.7, r: 1.28, h: 1.88, c: 0xc2ccd2 }];
+  },
+
+  // 94. 摩诃婆罗多：深木小底座上的黄铜镂空战车法轮
+  mohe() {
+    const g = new THREE.Group();
+    add(g, new THREE.BoxGeometry(1.75, 0.22, 0.82), WOOD(0x4a2a20), [0, 0.11, 0]);
+    const w = new THREE.Group();
+    add(w, new THREE.TorusGeometry(0.92, 0.085, 10, 32), BRASS(0xdba84d), [0, 0, 0]);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      add(w, new THREE.CylinderGeometry(0.032, 0.032, 1.82, 8), BRASS(0xdba84d), [0, 0, 0], [0, 0, a]);
+    }
+    add(w, new THREE.CylinderGeometry(0.22, 0.22, 0.18, 18), GLAZE(0x9e3c24), [0, 0, 0], [Math.PI / 2, 0, 0]);
+    w.position.set(0, 1.18, 0);
+    w.rotation.y = 0.24;
+    g.add(w);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.1, h: 2.2, c: 0xba8b42 }];
+  },
+
+  // 95. 神曲：三层同心金属环（暗铁、青铜、亮金）
+  shenqu() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(0.76, 0.84, 0.18, 24), IRON(0x282224), [0, 0.09, 0]);
+    add(g, new THREE.TorusGeometry(1.02, 0.065, 12, 36), IRON(0x9e2b25), [0, 1.24, 0], [0.1, 0.22, 0]);
+    add(g, new THREE.TorusGeometry(0.72, 0.058, 12, 32), M(0x4a666e, { rough: 0.36, gloss: 0.8, metal: 0.9 }), [0, 1.24, 0], [-0.25, -0.35, 0]);
+    add(g, new THREE.TorusGeometry(0.42, 0.052, 12, 28), BRASS(0xe6ba5e), [0, 1.24, 0], [0.3, 0.55, 0]);
+    add(g, new THREE.SphereGeometry(0.11, 12, 10), GLOW(0xf7dc92, 0.95), [0, 1.24, 0]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.1, h: 2.34, c: 0xb68b52 }];
+  },
+
+  // 96. 奥德赛：极简陶土小双耳瓶
+  aodesai() {
+    const g = new THREE.Group();
+    const pts = [
+      [0, 0], [0.38, 0], [0.28, 0.28], [0.68, 0.85], [0.76, 1.38],
+      [0.54, 1.82], [0.26, 2.02], [0.24, 2.48], [0.42, 2.66], [0.34, 2.68],
+    ];
+    add(g, lathe(pts, 28), CERAMIC(0xc46c42));
+    add(g, new THREE.TorusGeometry(0.76, 0.045, 8, 28), IRON(0x221c18), [0, 1.36, 0], [Math.PI / 2, 0, 0]);
+    add(g, new THREE.TorusGeometry(0.32, 0.06, 10, 20, Math.PI * 1.18), CERAMIC(0xc46c42), [-0.56, 1.82, 0], [0, 0, Math.PI * 0.44]);
+    add(g, new THREE.TorusGeometry(0.32, 0.06, 10, 20, Math.PI * 1.18), CERAMIC(0xc46c42), [0.56, 1.82, 0], [0, 0, -Math.PI * 0.62]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.0, h: 2.7, c: 0xb86842 }];
+  },
+  // Kiro claude-sonnet-5.6 设计：6 本待上线扫描书摆件
+  maikebai() {
+    const g = new THREE.Group();
+    pebble(g, 0x2b2e32, 0.8, 0.2, 0.65, [0, 0.2, 0], [0, 0.4, 0]);
+    add(g, new THREE.ConeGeometry(0.14, 0.95, 4), IRON(0xbfb8a8), [0, 0.82, 0], [Math.PI, 0, 0], [1, 1, 0.35]);
+    add(g, new THREE.BoxGeometry(0.55, 0.07, 0.11), BRASS(0xa68a4b), [0, 1.33, 0]);
+    add(g, new THREE.CylinderGeometry(0.05, 0.05, 0.32, 12), IRON(0x3a2a26), [0, 1.52, 0]);
+    add(g, new THREE.SphereGeometry(0.09, 16, 12), BRASS(0xa68a4b), [0, 1.73, 0]);
+    add(g, new THREE.TorusGeometry(0.3, 0.05, 8, 32), BRASS(0xa68a4b), [0.65, 0.06, 0.4], [Math.PI / 2, 0, 0]);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      add(g, new THREE.ConeGeometry(0.07, 0.24, 4), BRASS(0xa68a4b), [0.65 + Math.cos(a) * 0.3, 0.2, 0.4 + Math.sin(a) * 0.3]);
+    }
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.1, h: 1.8, c: 0xa68a4b }];
+  },
+  huangtang() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(0.3, 0.36, 0.08, 32), IRON(0x1c2430), [-0.45, 0.04, 0]);
+    add(g, new THREE.CylinderGeometry(0.035, 0.045, 1.55, 12), IRON(0x1c2430), [-0.45, 0.85, 0]);
+    add(g, new THREE.SphereGeometry(0.13, 24, 16), GLOW(0xf0b85a, 0.95), [-0.45, 1.68, 0]);
+    add(g, new THREE.ConeGeometry(0.2, 0.12, 24), IRON(0x1c2430), [-0.45, 1.84, 0]);
+    add(g, new THREE.TorusGeometry(0.48, 0.035, 12, 64), GLAZE(0x6f9a87), [0.35, 0.52, 0]);
+    add(g, new THREE.TorusGeometry(0.3, 0.025, 12, 48), GLAZE(0xa9bf9b), [0.35, 0.52, 0]);
+    add(g, new THREE.OctahedronGeometry(0.11), GLOW(0xf4efd6, 0.9), [0.35, 0.52, 0]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.1, h: 1.9, c: 0x6f9a87 }];
+  },
+  yingwang() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(1, 1.08, 0.1, 48), STONE(0xd9c7a0), [0, 0.05, 0]);
+    add(g, new THREE.ConeGeometry(0.38, 1.15, 32), CERAMIC(0xede1c4), [-0.1, 0.45, 0], [0, 0, Math.PI / 2]);
+    for (let i = 0; i < 4; i++) {
+      add(g, new THREE.TorusGeometry(0.34 - i * 0.07, 0.025, 8, 32), CERAMIC(0xc9ad83), [-0.05 - i * 0.19, 0.45, 0], [0, Math.PI / 2, 0]);
+    }
+    add(g, new THREE.SphereGeometry(0.37, 32, 16), CERAMIC(0xede1c4), [0.45, 0.45, 0], [0, 0, 0], [0.55, 1, 1]);
+    add(g, new THREE.TorusGeometry(0.25, 0.03, 10, 40, Math.PI * 1.7), IRON(0x26332b), [0.45, 0.13, 0.65], [-Math.PI / 2, 0, 0.5]);
+    add(g, new THREE.CircleGeometry(0.22, 32, 0.4, Math.PI * 1.6), GLASS(0xbfd8d6, 0.45), [0.45, 0.13, 0.65], [-Math.PI / 2, 0, 0.5]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.1, h: 0.9, c: 0xc4542d }];
+  },
+  aoboluo() {
+    const g = new THREE.Group();
+    add(g, new THREE.SphereGeometry(0.7, 32, 20), PAPER(0x7a4e32), [-0.25, 0.22, 0], [0, 0, 0], [1.2, 0.32, 0.85]);
+    add(g, new THREE.SphereGeometry(0.45, 32, 20), PAPER(0xc9a878), [-0.45, 0.55, -0.1], [0, 0, 0.2], [1.1, 0.45, 0.9]);
+    add(g, new THREE.CylinderGeometry(0.17, 0.22, 0.12, 24), BRASS(0x9a7440), [0.68, 0.06, 0.15]);
+    add(g, new THREE.SphereGeometry(0.3, 32, 20), BRASS(0x9a7440), [0.68, 0.5, 0.15], [0, 0, 0], [1, 1.3, 1]);
+    add(g, new THREE.CylinderGeometry(0.11, 0.17, 0.2, 24), BRASS(0x9a7440), [0.68, 0.98, 0.15]);
+    add(g, new THREE.SphereGeometry(0.07, 16, 12), WOOD(0x5c3822), [0.68, 1.14, 0.15]);
+    for (const s of [-1, 1]) add(g, new THREE.TorusGeometry(0.11, 0.025, 8, 24), BRASS(0x9a7440), [0.68 + s * 0.34, 0.58, 0.15]);
+    add(g, new THREE.CylinderGeometry(0.025, 0.035, 0.25, 10), BRASS(0x9a7440), [0.68, 0.32, 0.47], [Math.PI / 2, 0, 0]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.1, h: 1.2, c: 0x9a7440 }];
+  },
+  dugongbu() {
+    const g = new THREE.Group();
+    add(g, new THREE.SphereGeometry(0.8, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), WOOD(0x3b312a), [0.1, 0.3, 0.45], [0, 0, 0], [1.15, 0.36, 0.36]);
+    add(g, new THREE.CylinderGeometry(0.79, 0.79, 0.02, 32), WOOD(0x6b5a48), [0.1, 0.3, 0.45], [0, 0, 0], [1.15, 1, 0.36]);
+    add(g, new THREE.CylinderGeometry(0.24, 0.24, 0.5, 24, 1, false, 0, Math.PI), PAPER(0x4c5752), [0.1, 0.31, 0.45], [0, 0, Math.PI / 2]);
+    pebble(g, 0x7e877f, 0.6, 0.35, 0.4, [-0.35, 0.3, -0.35], [0, 0.3, 0]);
+    add(g, new THREE.BoxGeometry(0.42, 0.32, 0.34), WOOD(0x8a7458), [-0.35, 0.76, -0.3]);
+    add(g, new THREE.ConeGeometry(0.42, 0.3, 4), PAPER(0x2c3330), [-0.35, 1.07, -0.3], [0, Math.PI / 4, 0]);
+    add(g, new THREE.BoxGeometry(0.11, 0.12, 0.02), GLOW(0xf0b85a, 0.95), [-0.35, 0.77, -0.12]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.1, h: 1.3, c: 0x6f7972 }];
+  },
+  hafeizi() {
+    const g = new THREE.Group();
+    add(g, new THREE.CylinderGeometry(1, 1, 0.07, 8), BRASS(0xc9a45c), [0, 0.035, 0]);
+    add(g, new THREE.SphereGeometry(0.34, 32, 20), GLAZE(0x3f8f8c), [-0.35, 0.4, 0], [0, 0, 0], [1, 1.1, 1]);
+    add(g, new THREE.CylinderGeometry(0.07, 0.13, 0.75, 24), GLAZE(0x3f8f8c), [-0.35, 1.08, 0]);
+    add(g, new THREE.TorusGeometry(0.085, 0.025, 8, 32), BRASS(0xc9a45c), [-0.35, 1.46, 0], [Math.PI / 2, 0, 0]);
+    add(g, new THREE.SphereGeometry(0.3, 32, 20), GLAZE(0xb23a48), [0.4, 0.36, 0.2]);
+    add(g, new THREE.CylinderGeometry(0.12, 0.07, 0.13, 6, 1, true), GLAZE(0x8f2c39), [0.4, 0.69, 0.2]);
+    add(g, new THREE.SphereGeometry(0.13, 24, 16), CERAMIC(0xe8d8a8), [-0.35, 1.62, 0], [0, 0, 0], [1.4, 0.9, 0.85]);
+    add(g, new THREE.SphereGeometry(0.08, 20, 14), CERAMIC(0xe8d8a8), [-0.19, 1.73, 0]);
+    add(g, new THREE.ConeGeometry(0.025, 0.09, 8), BRASS(0xc9a45c), [-0.08, 1.73, 0], [0, 0, -Math.PI / 2]);
+    add(g, new THREE.ConeGeometry(0.06, 0.3, 8), CERAMIC(0xbfa97a), [-0.6, 1.64, 0], [0, 0, Math.PI / 2 + 0.2]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.1, h: 1.85, c: 0x3f8f8c }];
+  },
 };
 
 export class BookProps {
