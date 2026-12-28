@@ -6,6 +6,7 @@ const CACHE = 'gusdesk-ui-v2';
 
 const IMMUTABLE_RE = /\/(?:icon[^/]*\.(?:svg|png)|poem\/(?:[^/]+\.(?:webp|png)|fang\/.+\.woff2)|fonts\/song\/[^/]+\.woff2|manifest\.webmanifest|mood\/[^/]+\.webp|covers\/(?:[^/]+-r\.webp|[^/]+\.svg)|fonts\/[^/]+\.(?:woff2|css)|folio\/(?:fonts|assets\/ui|assets\/bindings|assets\/book|assets\/gus-song\.woff2|icons)\/.*)$/i;
 const SKIP_RE = /\.(?:pdf|epub|map\.json)(?:\?|$)/i;
+const POEM_RE = /\/(?:poem\/.+\.(?:js|css|json)|js\/moods\.js|fonts\/fonts\.css|folio\/books\/\w+\.epub)$/;
 const CODE_RE = /(?:\.(?:html|js|mjs|css)|preload\.json)(?:\?|$)|\/$/i;
 
 self.addEventListener('install', () => {
@@ -25,6 +26,29 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // 诗集：页面先从本机直接打开，后台再取新的；带版次的脚本、分行表、正文存过就不再等网络
+  const page = /\/poem\/(?:index\.html)?$/.test(url.pathname);
+  if (page || (url.searchParams.has('v') && POEM_RE.test(url.pathname))) {
+    const key = page ? new URL('./poem/', self.registration.scope).href : url.href;
+    const pull = async (cache) => {
+      const res = await fetch(url.href, page ? { cache: 'no-cache' } : {});
+      if (res && res.ok) {
+        const copy = res.clone();
+        if (!page) await cache.delete(key, { ignoreSearch: true });
+        await cache.put(key, copy);
+      }
+      return res;
+    };
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(key);
+      if (!hit) return pull(cache);
+      if (page) event.waitUntil(pull(cache).catch(() => {}));
+      return hit;
+    })());
+    return;
+  }
   if (SKIP_RE.test(url.pathname + url.search)) return;
 
   // 静态 UI 资源（图标、字体、情绪图、圆封面、版画、书台 UI 贴图）：缓存直出 + 后台更新

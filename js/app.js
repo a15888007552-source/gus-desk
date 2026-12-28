@@ -66,14 +66,14 @@ const got=new Set(),gotP=new Set(),rimg=id=>{const b=Store.book(id);if(b?.v&&b.o
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{const r=$('.ring:not(.go)');if(!r||!now)return;r.outerHTML=ring(sorted().filter(b=>b.e===now));const s=shown;shown=null;if(s)see(s)},180)});
 // 站里的书去第二页（folio/）；自己放进来的书还在这里读
 const leave=(u,c)=>{const o=$('.o');if(o){if(c){document.body.style.setProperty('--v',c);o.classList.add('v')}o.classList.add('leave')}setTimeout(()=>location.href=u,300)};
-addEventListener('pageshow',e=>{if(e.persisted){const o=$('.o');o?.classList.remove('leave','v','dive');o?.querySelectorAll('.see>.vs:not(:first-child)').forEach(x=>x.remove());o?.querySelectorAll('.see,.ring').forEach(x=>x.getAnimations().forEach(a=>a.cancel()))}});
+addEventListener('pageshow',e=>{if(e.persisted){const o=$('.o');o?.classList.remove('leave','v','dive');o?.querySelectorAll('.see>.vs:not(:first-child),.see>.ecl').forEach(x=>x.remove());o?.querySelectorAll('.see,.ring').forEach(x=>x.getAnimations().forEach(a=>a.cancel()))}});
 // 进诗集：书名散开，月亮留在原地长成诗集里的圆，下一页从同一个圆接着开
 const dive=async(id,c)=>{const o=$('.o'),e=$('.see'),u='poem/?b='+id;for(let i=0;i<12&&!e?.classList.contains('on');i++)await new Promise(r=>setTimeout(r,40));if(!o||!e.classList.contains('on')){leave(u,c);return}if(o.classList.contains('dive'))return;
  // 有封面的：封面化进月亮
  if(!e.querySelector('.vs')){e.insertAdjacentHTML('beforeend',moon(Store.book(id)));const m=e.lastElementChild;m.lastElementChild.remove();anim(m,[{opacity:0},{opacity:1}],{duration:340,easing:'ease-in'})}
  const W=innerWidth,H=innerHeight,w=W>760&&W>H*.9,r=w?Math.min(H*.235,W*.17):Math.min(W*.4,H*.3),q=e.getBoundingClientRect(),g=$('.ring:not(.go)');document.body.style.setProperty('--v',c);o.classList.add('v','dive');try{sessionStorage.setItem('gusdesk:via',id)}catch{}
  g&&anim(g,[{transform:'none',opacity:1},{transform:'scale(1.14) rotate(7deg)',opacity:0}],{duration:520,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
- anim(e,[{transform:'none'},{transform:`translate(${(w?W/2:0)-q.left-q.width/2}px,${H/2-q.top-q.height/2}px) scale(${2*r/q.width})`}],{duration:640,easing:'cubic-bezier(.5,0,.15,1)',fill:'forwards'});setTimeout(()=>location.href=u,650)};
+ anim(e,[{transform:'none'},{transform:`translate(${(w?W/2:0)-q.left-q.width/2}px,${H/2-q.top-q.height/2}px) scale(${2*r/q.width})`}],{duration:640,easing:'cubic-bezier(.5,0,.15,1)',fill:'forwards'});e.insertAdjacentHTML('beforeend',`<i class="ecl" style="background:${c}"></i>`);setTimeout(()=>location.href=u,650)};
 const enter=id=>{const b=Store.book(id);if(b.v){dive(id,MOOD[b.e].f);return}if(BOOKS.some(x=>x.id===id)&&!b.own){leave('folio/?b='+id);return}if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
 const turn=n=>{const i=MOODS.findIndex(m=>m.k===now);location.hash='#/m/'+MOODS[(i+n+12)%12].k};
 V.addEventListener('click',e=>{if(!$('.o'))return;const g=e.target.closest('.bk')?.dataset.id;
@@ -130,10 +130,10 @@ addEventListener('DOMContentLoaded',route);
 // 持久化 12 种情绪颜色表，供下次首帧零闪色恢复；空闲时分波预缓存全站颜色/图标/情绪画/圆封面/版画/书台贴图
 (()=>{
  try{Store.L.set('palette',Object.fromEntries(MOODS.map(m=>[m.k,[m.f,m.t]])))}catch{}
- if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./sw.js?v=19').catch(()=>{});
+ if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./sw.js?v=20').catch(()=>{});
  if(navigator.connection?.saveData)return;
  const done=new Set,q=[];let on=0;
- const go=()=>{while(on<3&&q.length){const u=q.shift();on++;fetch(u,{priority:'low'}).then(r=>{if(r.ok&&typeof caches!=='undefined'&&!/^folio\/books\//.test(u))caches.open('gusdesk-ui-v2').then(c=>c.put(u,r.clone())).catch(()=>{});return r.blob()}).catch(()=>{}).finally(()=>{on--;go()})}};
+ const go=()=>{while(on<3&&q.length){const u=q.shift();on++;fetch(u,{priority:'low'}).then(r=>{const k=r.clone();if(r.ok&&typeof caches!=='undefined'&&(!/^folio\/books\//.test(u)||/\?v=/.test(u))&&!(u==='poem/'&&navigator.serviceWorker?.controller))caches.open('gusdesk-ui-v2').then(c=>c.put(u,k)).catch(()=>{});return r.blob()}).catch(()=>{}).finally(()=>{on--;go()})}};
  const add=u=>{if(u&&!done.has(u)){done.add(u);q.push(u)}};
  const ed=i=>5+(globalThis.BOOKREV?.[i]||0)/100;
  const ring=()=>{document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`folio/books/${i}.json?${ed(i)}`);add(`folio/books/${i}.jpg?${ed(i)}`)}});go()};
@@ -142,6 +142,9 @@ addEventListener('DOMContentLoaded',route);
   ['icon.svg','icon-180.png','manifest.webmanifest'].forEach(add);
   ['baofali','bianxing','chahua','honghei','huoluan'].forEach(k=>add(`covers/${k}.svg`));
   MOODS.forEach(m=>add(`mood/${m.k}_b.webp?2`));
+  // 诗集：读诗页本身，再是六本的诗名字体、分行表和正文，点进去就不用等网络
+  add('poem/');add('poem/moon.webp');fetch('poem/',{priority:'low'}).then(r=>r.text()).then(t=>{for(const m of t.matchAll(/(?:src|href)="([^"]+\?v=\d+)"/g))add(new URL(m[1],new URL('poem/',location.href)).href.slice(new URL('.',location.href).href.length));go()}).catch(()=>{});
+  Object.keys(POEMS).forEach(i=>PRE(i).forEach(x=>add(x[0])));
   // 第二波：Folio 界面图标/贴图/字体、12 情绪主圆画、13 张名画圆封面
   ['bindings','boards','faces','lights','papers','skins','tray'].forEach(k=>add(`folio/assets/ui/${k}.webp`));
   ['folio/assets/bindings/cloth.webp','folio/assets/book/edges.webp','folio/fonts/folio-serif.woff2','folio/assets/gus-song.woff2','folio/css/app.css','folio/css/desk.css'].forEach(add);

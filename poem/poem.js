@@ -1,7 +1,7 @@
 // 诗集：诗名绕着圆，点开一首，圆涨成整面。书从 ?b= 取，全在这台浏览器里
 (async()=>{
 const $=s=>document.querySelector(s),B=document.body,R0=document.documentElement.style,TAU=Math.PI*2;
-const rays=$('#rays'),page=$('#page'),moon=$('#moon'),nameB=$('#name b'),nameE=$('#name'),poem=$('#poem'),note=$('#note'),home=$('#home'),dot=$('#dot');
+const rays=$('#rays'),page=$('#page'),moon=$('#moon'),nameB=$('#name b'),nameE=$('#name'),poem=$('#poem'),note=$('#note'),home=$('#home'),dot=$('#dot'),ecl=$('#ecl'),gro=$('#gro');
 const ID=new URLSearchParams(location.search).get('b')||'',L={get(k,d){try{const v=localStorage.getItem('gusdesk:'+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('gusdesk:'+k,JSON.stringify(v))}catch{}}};
 const desk=()=>fade(()=>location.href='../#/'+(own||POEMS[ID]?'b/'+ID:'')),own=L.get('own',{})[ID];
 const rec=await new Promise(ok=>{const q=indexedDB.open('gusdesk',1);q.onupgradeneeded=()=>{q.result.createObjectStore('book');q.result.createObjectStore('blob')};q.onerror=()=>ok();q.onsuccess=()=>{const t=q.result.transaction('book').objectStore('book').get(ID);t.onsuccess=()=>ok(t.result);t.onerror=()=>ok()}});
@@ -18,11 +18,13 @@ async function site(cut,buf){const z=unzip(buf),op=Object.keys(z).find(k=>/\.opf
  const secs=(S,o)=>S.map(s=>({...(s.h?{h:s.h}:{}),l:s.l.flatMap(([a,n])=>Array.from({length:n},(_,j)=>{const i=a+j,k=s.k?.[i],f=s.x?.[i];let t=P[i];if(f)for(const[p,d,c]of[...f].reverse())t=t.slice(0,p)+(c?`\ue000${c}\ue001`:'')+t.slice(p+d);else{let c=0;t=t.replace(MK,()=>{const v=k?.[c++];return v?`\ue000${v}\ue001`:''})}return o?en(t):t}))}));
  return cut.g.map(G=>({...G,p:G.p.map(e=>({...e,s:secs(e.s),...(e.o?{o:secs(e.o,1)}:{}),...(e.n?{n:Object.fromEntries(Object.entries(e.n).map(([k,[a,n]])=>[k,P.slice(a,a+n).join('\n').replace(MK,'').trim()]))}:{})}))}))}
 // 还没开出来的时候也能退回去
+// 重活（拆正文、启用整套字体、墨粉图）等开场动画走完再做；点了诗就立刻做
+let settle;const calm=new Promise(r=>settle=()=>{r();window.FON=1;document.querySelectorAll('link[data-f]').forEach(l=>{if(l.ok)l.media='all'})});
 let opened=false;const quit=e=>{if(!opened&&(e.type==='click'||e.key==='Escape'))location.href='../#/'+(own||POEMS[ID]?'b/'+ID:'')};home.addEventListener('click',quit);addEventListener('keydown',quit);
 let G=rec?.v?.g,B0=own,full=true,text=null;
-if(!own||!G){if(!POEMS[ID])return location.replace('../#/'+(own?'b/'+ID:''));const back=e=>{console.warn(e);location.replace('../folio/?b='+ID)},ep=get(`../folio/books/${ID}.epub`,'arrayBuffer');ep.catch(()=>{});let c;try{c=await get(`cut/${ID}.json?v=1`,'json')}catch(e){return back(e)}
+if(!own||!G){if(!POEMS[ID])return location.replace('../#/'+(own?'b/'+ID:''));const back=e=>{console.warn(e);location.replace('../folio/?b='+ID)},ep=get(`../folio/books/${ID}.epub?v=${POEMV}`,'arrayBuffer');ep.catch(()=>{});let c;try{c=await get(`cut/${ID}.json?v=${POEMV}`,'json')}catch(e){return back(e)}
  // 诗名先用分行表里的，正文随后到
- G=c.g;full=false;text=ep.then(b=>site(c,b)).then(x=>{book.g=x;full=true;if(mode==='ring')[...rays.children].forEach((e,i)=>e.classList.toggle('bud',!!bud(list()[i])))},e=>{back(e);return new Promise(()=>{})});B0=POEMS[ID]}
+ G=c.g;full=false;text=ep.then(b=>calm.then(()=>site(c,b))).then(x=>{book.g=x;full=true;if(mode==='ring')[...rays.children].forEach((e,i)=>e.classList.toggle('bud',!!bud(list()[i])))},e=>{back(e);return new Promise(()=>{})});B0=POEMS[ID]}
 const book={t:B0.t,a:B0.a||'',g:G};document.title=book.t;
 const still=/still/.test(location.search)||matchMedia('(prefers-reduced-motion:reduce)').matches,raf=f=>still?setTimeout(()=>f(performance.now()),4):requestAnimationFrame(f),T=ms=>still?1:ms;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mod=(a,n)=>((a%n)+n)%n,sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -52,6 +54,8 @@ const moonAt=(x,y,r,rot=0)=>`translate(${x}px,${y}px) rotate(${rot}deg) scale(${
 const faces={},ringFont=async k=>{if(!POEMS[ID]||own)return;const n='Gus R'+k;await(faces[k]||(faces[k]=(()=>{const f=new FontFace(n,`url(fang/r/${ID}-${k}.woff2)`);document.fonts.add(f);return f.load().catch(()=>{})})()))};
 const refit=k=>{if(k!==g||mode==='load')return;for(const o of items)o.w=o.e.offsetWidth;if(mode==='ring'&&!busy){shown='';draw();label()}};
 function fill(){if(POEMS[ID]&&!own){R0.setProperty('--ring',`'Gus R${g}',KaiTi,'Songti SC',serif`);const k=g;ringFont(k).then(()=>refit(k));ringFont(mod(g+1,book.g.length))}rays.innerHTML=list().map((q,i)=>`<span data-i="${i}" role="option"${bud(q)?' class="bud"':''}>${esc(q.f||q.t)}</span>`).join('');items=[...rays.children].map(e=>({e,w:e.offsetWidth}))}
+// 动的时候每个诗名自成一层，由显卡搬动；停下来再还原成清晰的字
+let mvT=0,mvEnd=0;const move=ms=>{const t=performance.now()+ms;if(t<mvEnd)return;mvEnd=t;if(!mvT){rays.classList.add('mv');const f=()=>{const r=mvEnd-performance.now();if(r>0)mvT=setTimeout(f,r+20);else{mvT=0;rays.classList.remove('mv')}};mvT=setTimeout(f,ms)}};
 function draw(){const n=items.length,at=p;
  if(wide){const A=1.75*clamp((n-14)/40,0,1),s=Math.max(2.2,n*.036),w=items.map((_,i)=>{let d=Math.abs(i-at);d=Math.min(d,n-d);return 1+A*Math.exp(-d*d/(s*s))});
   let sum=0;const c=w.map(v=>{const m=sum+v/2;sum+=v;return m}),f=Math.floor(mod(at,n)),fr=mod(at,n)-f,a=c[f],b=f+1<n?c[f+1]:c[0]+sum,cp=a+(b-a)*fr,th=TAU*mod(at,n)/n-Math.PI/2,Q=C.r+Math.max(12,C.r*.09);
@@ -61,20 +65,20 @@ function draw(){const n=items.length,at=p;
    const deg=ang*180/Math.PI+(left?180:0);if(o.lf!==left)o.e.classList.toggle('lf',o.lf=left);o.e.style.transform=`translate(${C.x}px,${C.y}px) rotate(${deg.toFixed(3)}deg) translateX(${(left?-(Q+o.w*k):Q).toFixed(2)}px) scale(${k.toFixed(4)})`;o.e.style.opacity=(point||!wide?.68+.32*near:.95).toFixed(3)})}
  else{const Q=C.r+16,fs=clamp(W*.045,15,22),st=fs*1.95/Q;items.forEach((o,i)=>{const d=i-at,ang=d*st;if(Math.abs(ang)>1.9){o.e.style.visibility='hidden';return}o.e.style.visibility='';o.c=Math.cos(ang);o.s=Math.sin(ang);o.d=Math.abs(d);const near=Math.exp(-d*d/.6),k=Math.min(fs*(1+.22*near),(W-Q-14)/o.w*40/Math.max(.35,Math.cos(ang)))/40;
    o.e.style.transform=`translate(${C.x}px,${C.y}px) rotate(${(ang*180/Math.PI).toFixed(3)}deg) translateX(${Q}px) scale(${k.toFixed(4)})`;o.e.style.opacity=(.62+.38*near).toFixed(3)})}}
-let shown='';
-function label(){const n=items.length,i=mod(Math.round(p),n),G=book.g[g],on=wide&&point,q=list()[i],t=on?q.f||q.t:(G.t||book.t).replace(/[（(].*/,'').trim()||book.t,key=t+on+C.r+g;if(on)warm(q);if(key===shown)return;shown=key;nameB.innerHTML=esc(t)+(!on&&G.r?`<small>${G.r[0]}–${G.r[1]}</small>`:'');const D=C.r*2,L=t.length;
+let shown='',wt0=0;
+function label(){const n=items.length,i=mod(Math.round(p),n),G=book.g[g],on=wide&&point,q=list()[i],t=on?q.f||q.t:(G.t||book.t).replace(/[（(].*/,'').trim()||book.t,key=t+on+C.r+g;if(key===shown)return;if(on){clearTimeout(wt0);wt0=setTimeout(()=>warm(q),180)}shown=key;nameB.innerHTML=esc(t)+(!on&&G.r?`<small>${G.r[0]}–${G.r[1]}</small>`:'');const D=C.r*2,L=t.length;
  nameE.style.cssText+=`;width:${wide?D:C.r}px;height:${D}px;transform:translate(${wide?C.x-C.r:0}px,${C.y-C.r}px)`;nameB.style.fontSize=(wide?D*(L<4?.17:L<7?.115:L<13?.088:.07):Math.min(C.r*.17,C.r*.8/L))+'px'}
 let run=0,vel=0;
-function tick(){run=0;const n=items.length;if(mode!=='ring')return;let d;if(wide){d=mod(want-p+n/2,n)-n/2}else{if(!drag&&Math.abs(vel)>.002){want=clamp(want+vel,0,n-1);vel*=.94}else if(!drag)want=Math.round(want);d=want-p}
+function tick(){run=0;const n=items.length;if(mode!=='ring')return;move(260);let d;if(wide){d=mod(want-p+n/2,n)-n/2}else{if(!drag&&Math.abs(vel)>.002){want=clamp(want+vel,0,n-1);vel*=.94}else if(!drag)want=Math.round(want);d=want-p}
  p+=d*(still?1:.2);if(wide)p=mod(p,n);draw();label();if(Math.abs(d)>.002||Math.abs(vel)>.002)go()}
 const go=()=>{run||(run=raf(tick))};
 function rest(){place();color();clip(C.r);moon.style.transform=moonAt(C.x,C.y,C.r*1.012,-128);shown='';nameE.style.opacity=1;draw();label()}
 
 /* ---- 花瓣：从圆边上一瓣瓣开出来，走之前先收拢 ---- */
 const petals=(k,o,each=0,cap=0)=>still||items.length>120&&wide?[]:items.filter(x=>x.c!=null&&x.e.style.visibility!=='hidden').map(x=>x.e.animate(k(x),{fill:'backwards',...o,delay:(o.delay||0)+Math.min(cap,x.d*each)}));
-const bloom=(delay=0)=>{const q=C.r*.42;petals(x=>[{opacity:0,translate:`${(-x.c*q).toFixed(1)}px ${(-x.s*q).toFixed(1)}px`},{opacity:0,offset:.12},{translate:'0 0'}],{duration:1050,delay,easing:'cubic-bezier(.16,.84,.24,1)'},wide?Math.min(26,900/items.length):55,620);
+const bloom=(delay=0)=>{move(delay+1750);const q=C.r*.42;petals(x=>[{opacity:0,translate:`${(-x.c*q).toFixed(1)}px ${(-x.s*q).toFixed(1)}px`},{opacity:0,offset:.12},{translate:'0 0'}],{duration:1050,delay,easing:'cubic-bezier(.16,.84,.24,1)'},wide?Math.min(26,900/items.length):55,620);
  if(!still){rays.style.transformOrigin=`${C.x}px ${C.y}px`;const all=wide&&items.length>120;rays.animate([{transform:'rotate(-9deg)'+(all?' scale(.8)':''),...(all?{opacity:0}:{})},{transform:'none'}],{duration:1500,delay,easing:'cubic-bezier(.16,.84,.24,1)',fill:'backwards'})}};
-const fold=keep=>{const q=C.r*.3,old=petals(x=>{const m=x===keep;return[{},{opacity:0,translate:`${(-x.c*q*(m?-.35:1)).toFixed(1)}px ${(-x.s*q*(m?-.35:1)).toFixed(1)}px`}]},{duration:440,easing:'cubic-bezier(.5,0,.8,.5)',fill:'both'},6,120);setTimeout(()=>old.forEach(a=>a.cancel()),T(1000))};
+const fold=keep=>{move(700);const q=C.r*.3,old=petals(x=>{const m=x===keep;return[{},{opacity:0,translate:`${(-x.c*q*(m?-.35:1)).toFixed(1)}px ${(-x.s*q*(m?-.35:1)).toFixed(1)}px`}]},{duration:440,easing:'cubic-bezier(.5,0,.8,.5)',fill:'both'},6,120);setTimeout(()=>old.forEach(a=>a.cancel()),T(1000))};
 // 月缺转着进来
 const wax=(ms=1100,delay=0)=>{if(still)return;const t=moon.style.transform;moon.animate([{opacity:0,transform:t.replace(/rotate\(([-.\d]+)deg\)/,(m,a)=>`rotate(${+a-85}deg)`)},{}],{duration:ms,delay,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})};
 // 回主页：花瓣收拢，圆缩回书的大小
@@ -83,7 +87,8 @@ addEventListener('pageshow',e=>{if(e.persisted){busy=false;page.style.clipPath='
 
 /* ---- 换辑：圆涨满，成了新的底，新的圆从里面长出来 ---- */
 const anim=(el,k,o)=>{const a=el.animate(k,{fill:'forwards',easing:'cubic-bezier(.45,.05,.15,1)',...o,duration:T(o.duration)});if(still)a.finish();return a.finished.then(()=>{a.commitStyles?.();a.cancel()})};
-const circle=(from,to,ms,x=C.x,y=C.y,ease)=>anim(page,[{clipPath:`circle(${from}px at ${x}px ${y}px)`},{clipPath:`circle(${to}px at ${x}px ${y}px)`}],{duration:ms,...(ease?{easing:ease}:{})}).then(()=>{page.style.clipPath='';clip(to,x,y)});
+// 圆涨缩只放大一枚圆片，不逐帧重画整屏；页上别的东西都和外面同色，圆外看不见
+let cirN=0;const circle=async(from,to,ms,x=C.x,y=C.y,ease)=>{const id=++cirN;if(!still){const at=r=>({transform:`translate(${x}px,${y}px) scale(${r/500})`});gro.style.transform=at(from).transform;page.classList.add('gd');await anim(gro,[at(from),at(to)],{duration:ms,...(ease?{easing:ease}:{})});if(id!==cirN)return}page.style.clipPath='';clip(to,x,y);page.classList.remove('gd')};
 const far=(x=C.x,y=C.y)=>Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+4;
 async function part(d){if(busy)return;busy=true;point=false;nameE.style.opacity=0;fold();rays.style.opacity=0;anim(moon,[{opacity:1},{opacity:0}],{duration:350});await sleep(T(90));await circle(C.r,far(),640);
  g=mod(g+d,book.g.length);p=want=0;clip(0);color();fill();draw();shown='';label();moon.style.opacity=1;busy=false;draw();busy=true;history.replaceState(null,'','#/'+g);rays.style.transition='none';rays.style.opacity='';rays.offsetWidth;rays.style.transition='';bloom(180);wax(1200,120);circle(0,C.r,760,C.x,C.y,'cubic-bezier(.2,.9,.2,1)');await sleep(T(320));nameE.style.opacity=1;ink(nameB,true,420);await sleep(T(440));busy=false}
@@ -150,7 +155,7 @@ function edit(id){noNote();const n=all().find(z=>z.id===id),u=poem.querySelector
 // 空的不留
 function done(){const{id,t}=ed;ed=null;B.classList.remove('edit');const v=t.value.trim();L.set(NK,all().filter(z=>z.id!==id||v).map(z=>z.id===id?{...z,n:v}:z));if(!v&&mode==='read')compose()}
 
-async function enter(i,at=0){if(busy)return;busy=true;if(!full)await text;if(!sheets)await Promise.race([css,sleep(1500)]);p=want=mod(i,items.length);mode='read';orig=false;await Promise.race([warm(list()[p]),sleep(1800)]);const o=L.get('pos',{})[ID];sc=at||(o&&o.g===g&&o.p===p&&o.s)||0;cut=split(list()[p]);sc=Math.min(sc,cut.sc.length-1);inkRun.set(poem,0);poem.style.opacity=0;nameE.style.opacity=0;fold(items[p]);B.classList.add('read');const to=compose();slide(to,1250);await Promise.all([circle(C.r,far(),1000),sleep(T(620)).then(()=>ink(poem,true,720))]);clip(9999);busy=false;save();awake()}
+async function enter(i,at=0){if(busy)return;busy=true;settle();const wt=setTimeout(()=>ecl.classList.add('on'),260);if(!full)await text;if(!sheets)await Promise.race([css,sleep(1500)]);p=want=mod(i,items.length);mode='read';orig=false;await Promise.race([warm(list()[p]),sleep(1800)]);clearTimeout(wt);ecl.classList.remove('on');const o=L.get('pos',{})[ID];sc=at||(o&&o.g===g&&o.p===p&&o.s)||0;cut=split(list()[p]);sc=Math.min(sc,cut.sc.length-1);inkRun.set(poem,0);poem.style.opacity=0;nameE.style.opacity=0;fold(items[p]);B.classList.add('read');const to=compose();slide(to,1250);await Promise.all([circle(C.r,far(),1000),sleep(T(620)).then(()=>ink(poem,true,720))]);clip(9999);busy=false;save();awake()}
 async function leave(){if(busy||mode!=='read')return;busy=true;noNote();B.classList.remove('awake');await ink(poem,false,260);fill();rest();moon.style.transform=moonAt(C.x,C.y,C.r*1.012,wide?p/items.length*360-128:-128);const m=moon.style.transform;moon.style.transform=lastMoon;slide(m,900);nameE.style.opacity=0;rays.style.opacity=0;await sleep(20);const c=circle(far(),C.r,900);await sleep(T(420));B.classList.remove('read');rays.style.opacity='';bloom();await c;mode='ring';point=false;draw();label();nameE.style.opacity=1;ink(nameB,true,400);busy=false;go()}
 let lastMoon='';
 async function twin(){if(busy)return;noNote();busy=true;await ink(poem,false,300);orig=!orig;const f=sc/cut.sc.length;cut=split(list()[p]);sc=Math.min(Math.round(f*cut.sc.length),cut.sc.length-1);const to=compose();lastMoon=to;slide(to,1200);await ink(poem,true,520);busy=false}
@@ -189,12 +194,13 @@ addEventListener('hashchange',()=>{const[,a,b]=location.hash.split('/');if(mode=
 /* ---- 开始 ---- */
 const[,a,b]=location.hash.split('/');g=clamp(+a||0,0,book.g.length-1);const ps=L.get('pos',{})[ID];if(!location.hash){if(ps&&book.g[ps.g])g=ps.g;else g=Math.max(0,book.g.findIndex(x=>x.p.length>2))}
 // 不等图和字：诗名先开出来，月亮的颗粒和字体到了再补上
-const face=POEMS[ID]&&!own?ringFont(g):css.then(()=>document.fonts.load(`40px 'Gus Fang'`,list().map(q=>q.f||q.t).join('')+book.g.map(x=>x.t).join('')+book.t+book.a)).catch(()=>{}),grain=crater();let dressed=false;await Promise.race([Promise.all([face,grain]).then(()=>dressed=true),sleep(1500)]);opened=true;Promise.all([face,grain]).then(toner);
+if(own)settle();
+const face=POEMS[ID]&&!own?ringFont(g):css.then(()=>document.fonts.load(`40px 'Gus Fang'`,list().map(q=>q.f||q.t).join('')+book.g.map(x=>x.t).join('')+book.t+book.a)).catch(()=>{}),grain=crater();let dressed=false;await Promise.race([Promise.all([face,grain]).then(()=>dressed=true),sleep(1500)]);opened=true;Promise.all([face,grain,calm]).then(toner);setTimeout(settle,2100);
 if(!dressed){grain.then(()=>{if(mode==='ring'&&!busy)wax(900)});face.then(()=>refit(g))}
 const RT=document.documentElement,via=RT.classList.contains('via')&&!still;RT.classList.remove('via');
 mode='ring';place();if(!via)color();fill();if(b==null&&ps&&ps.g===g)p=want=clamp(ps.p||0,0,items.length-1);if(b!=null){p=want=clamp(+b,0,items.length-1);rest();await enter(p);lastMoon=moon.style.transform}else{
  // 从主页那轮月亮接过来；这一辑要是反色，就让它先涨满
- if(via&&g%2){busy=true;rays.style.opacity=0;moon.style.opacity=0;clip(C.r);await circle(C.r,far(),680);rays.style.transition='none';rays.style.opacity='';rays.offsetWidth;rays.style.transition='';moon.style.opacity=1;busy=false}
- const grow=!via||g%2;rest();nameE.style.opacity=0;if(grow){clip(0);circle(0,C.r,900,C.x,C.y,'cubic-bezier(.2,.9,.2,1)')}bloom(grow?220:60);wax(1300,grow?120:0);await sleep(T(grow?420:260));nameE.style.opacity=1;ink(nameB,true,520)}
+ const flip=via&&g%2&&!location.hash;if(flip){busy=true;rays.style.opacity=0;moon.style.opacity=0;clip(C.r);await circle(C.r,far(),680);rays.style.transition='none';rays.style.opacity='';rays.offsetWidth;rays.style.transition='';moon.style.opacity=1;busy=false}
+ const grow=!via||flip;rest();nameE.style.opacity=0;if(grow){clip(0);circle(0,C.r,900,C.x,C.y,'cubic-bezier(.2,.9,.2,1)')}bloom(grow?220:60);wax(1300,grow?120:0);await sleep(T(grow?420:260));nameE.style.opacity=1;ink(nameB,true,520)}
 window.PO={get s(){return{g,p,sc,mode,busy,fs:cut?.fs,n:cut?.sc.length}},book,split,step,W:()=>[W,H,wide],ready:Math.round(performance.now())};
 })();

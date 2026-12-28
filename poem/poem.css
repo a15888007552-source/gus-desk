@@ -6,12 +6,19 @@ button,textarea{font:inherit;color:inherit;background:none;border:0}button{curso
 #rays,#name{font-family:var(--ring,var(--zh))}
 #rays{position:fixed;inset:0;overflow:hidden;transition:opacity .45s}
 #rays span{position:absolute;left:0;top:0;font-size:40px;line-height:1;white-space:nowrap;transform-origin:0 50%;margin-top:-20px;letter-spacing:.06em;-webkit-text-stroke:.02em currentColor;cursor:pointer}
+#rays.mv span{will-change:transform,opacity}
 #rays .bud::before{content:'';position:absolute;top:50%;left:-.42em;width:.22em;height:.22em;margin-top:-.11em;border-radius:50%;background:currentColor}
 #rays .bud.lf::before{left:auto;right:-.36em}
 body.read #rays{opacity:0;pointer-events:none}
 /* 圆：平时是中间的圆，读诗时涨成整面 */
 #page{position:fixed;inset:0;background:var(--ink);color:var(--bg);clip-path:circle(var(--r,0px) at var(--x,50%) var(--y,50%))}
-#moon{position:absolute;left:0;top:0;width:1000px;height:1000px;margin:-500px;background:var(--bg);transform-origin:50% 50%;mask-size:100% 100%;-webkit-mask-size:100% 100%;pointer-events:none}
+#gro{position:absolute;left:0;top:0;width:1000px;height:1000px;margin:-500px;border-radius:50%;background:var(--ink);visibility:hidden;will-change:transform;pointer-events:none}
+#page.gd{clip-path:none;background:none}#page.gd #gro{visibility:visible}
+#moon{position:absolute;left:0;top:0;width:1000px;height:1000px;margin:-500px;background:var(--bg);transform-origin:50% 50%;mask-size:100% 100%;-webkit-mask-size:100% 100%;pointer-events:none;will-change:transform}
+/* 等的时候：一枚暗圆慢慢掠过月亮，像一次月食 */
+#ecl{position:absolute;left:calc(var(--x,50%) - var(--r,0px));top:calc(var(--y,50%) - var(--r,0px));width:calc(var(--r,0px)*2);height:calc(var(--r,0px)*2);border-radius:50%;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s,visibility 0s .35s}
+html.via #ecl,#ecl.on{opacity:1;visibility:visible;transition:none;animation:ecl 2.8s cubic-bezier(.45,.1,.55,.9) .3s infinite backwards}
+@keyframes ecl{from{transform:translateX(-101%) scale(.94)}to{transform:translateX(101%) scale(.94)}}
 #name{position:absolute;left:0;top:0;display:grid;place-items:center;text-align:center;cursor:pointer}
 #name b{font-weight:400;line-height:1.4;letter-spacing:.08em;margin-right:-.08em;text-wrap:balance;max-width:74%;-webkit-text-stroke:.012em currentColor}
 #name small{display:block;font-size:.46em;letter-spacing:.12em;margin-top:.5em}
@@ -46,5 +53,5 @@ body.read.awake #home,body.read #home:focus-visible{opacity:1;pointer-events:aut
 body.read:not(.awake):not(.edit){cursor:none}
 :focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:50%}
 @media (max-width:760px){#poem{line-height:1.84}#note{font-size:15px}}
-@media (prefers-reduced-motion:reduce){#dot{animation:none}}
+@media (prefers-reduced-motion:reduce){#dot,html.via #ecl,#ecl.on{animation:none}html.via #ecl,#ecl.on{opacity:0}}
 html.via #moon{opacity:0}
