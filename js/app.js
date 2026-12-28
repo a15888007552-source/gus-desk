@@ -58,8 +58,13 @@ const got=new Set(),gotP=new Set(),rimg=id=>{if(Store.book(id)?.v)return'poem/mo
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{const r=$('.ring:not(.go)');if(!r||!now)return;r.outerHTML=ring(sorted().filter(b=>b.e===now));const s=shown;shown=null;if(s)see(s)},180)});
 // 站里的书去第二页（folio/）；自己放进来的书还在这里读
 const leave=(u,c)=>{const o=$('.o');if(o){if(c){document.body.style.setProperty('--v',c);o.classList.add('v')}o.classList.add('leave')}setTimeout(()=>location.href=u,300)};
-addEventListener('pageshow',e=>{if(e.persisted)$('.o')?.classList.remove('leave','v')});
-const enter=id=>{const b=Store.book(id);if(b.v){leave('poem/?b='+id,MOOD[b.e].f);return}if(BOOKS.some(x=>x.id===id)&&!b.own){leave('folio/?b='+id);return}if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
+addEventListener('pageshow',e=>{if(e.persisted){const o=$('.o');o?.classList.remove('leave','v','dive');o?.querySelectorAll('.see,.ring').forEach(x=>x.getAnimations().forEach(a=>a.cancel()))}});
+// 进诗集：书名散开，月亮留在原地长成诗集里的圆，下一页从同一个圆接着开
+const dive=async(id,c)=>{const o=$('.o'),e=$('.see'),u='poem/?b='+id;for(let i=0;i<12&&!e?.classList.contains('on');i++)await new Promise(r=>setTimeout(r,40));if(!o||!e.classList.contains('on')||!e.querySelector('.vs')){leave(u,c);return}if(o.classList.contains('dive'))return;
+ const W=innerWidth,H=innerHeight,w=W>760&&W>H*.9,r=w?Math.min(H*.235,W*.17):Math.min(W*.4,H*.3),q=e.getBoundingClientRect(),g=$('.ring:not(.go)');document.body.style.setProperty('--v',c);o.classList.add('v','dive');try{sessionStorage.setItem('gusdesk:via',id)}catch{}
+ g&&g.animate([{transform:'none',opacity:1},{transform:'scale(1.14) rotate(7deg)',opacity:0}],{duration:520,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+ e.animate([{transform:'none'},{transform:`translate(${(w?W/2:0)-q.left-q.width/2}px,${H/2-q.top-q.height/2}px) scale(${2*r/q.width})`}],{duration:640,easing:'cubic-bezier(.5,0,.15,1)',fill:'forwards'});setTimeout(()=>location.href=u,650)};
+const enter=id=>{const b=Store.book(id);if(b.v){dive(id,MOOD[b.e].f);return}if(BOOKS.some(x=>x.id===id)&&!b.own){leave('folio/?b='+id);return}if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
 const turn=n=>{const i=MOODS.findIndex(m=>m.k===now);location.hash='#/m/'+MOODS[(i+n+12)%12].k};
 V.addEventListener('click',e=>{if(!$('.o'))return;const g=e.target.closest('.bk')?.dataset.id;
  if(e.target.closest('.disc')&&!pin){turn(1);return}

@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s),B=document.body,R0=document.documentElement.style,TAU=Math.PI*2;
 const rays=$('#rays'),page=$('#page'),moon=$('#moon'),nameB=$('#name b'),nameE=$('#name'),poem=$('#poem'),note=$('#note'),home=$('#home'),dot=$('#dot');
 const ID=new URLSearchParams(location.search).get('b')||'',L={get(k,d){try{const v=localStorage.getItem('gusdesk:'+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('gusdesk:'+k,JSON.stringify(v))}catch{}}};
-const desk=()=>{location.href='../#/'+(own?'b/'+ID:'')},own=L.get('own',{})[ID];
+const desk=()=>fade(()=>location.href='../#/'+(own?'b/'+ID:'')),own=L.get('own',{})[ID];
 const rec=await new Promise(ok=>{const q=indexedDB.open('gusdesk',1);q.onupgradeneeded=()=>{q.result.createObjectStore('book');q.result.createObjectStore('blob')};q.onerror=()=>ok();q.onsuccess=()=>{const t=q.result.transaction('book').objectStore('book').get(ID);t.onsuccess=()=>ok(t.result);t.onerror=()=>ok()}});
 if(!own||!rec?.v)return desk();
 const book={t:own.t,a:own.a||'',g:rec.v.g};document.title=book.t;
@@ -33,10 +33,10 @@ function draw(){const n=items.length,at=p;
  if(wide){const A=1.75*clamp((n-14)/40,0,1),s=Math.max(2.2,n*.036),w=items.map((_,i)=>{let d=Math.abs(i-at);d=Math.min(d,n-d);return 1+A*Math.exp(-d*d/(s*s))});
   let sum=0;const c=w.map(v=>{const m=sum+v/2;sum+=v;return m}),f=Math.floor(mod(at,n)),fr=mod(at,n)-f,a=c[f],b=f+1<n?c[f+1]:c[0]+sum,cp=a+(b-a)*fr,th=TAU*mod(at,n)/n-Math.PI/2,Q=C.r+Math.max(12,C.r*.09);
   if(mode==='ring'&&!busy)moon.style.transform=moonAt(C.x,C.y,C.r*1.012,th*180/Math.PI-38);
-  items.forEach((o,i)=>{const ang=th+(c[i]-cp)/sum*TAU,cx=Math.cos(ang),sy=Math.sin(ang),left=cx<-1e-6;let d=Math.abs(i-at);d=Math.min(d,n-d);const near=Math.exp(-d*d/1.1);
+  items.forEach((o,i)=>{const ang=th+(c[i]-cp)/sum*TAU,cx=Math.cos(ang),sy=Math.sin(ang),left=cx<-1e-6;let d=Math.abs(i-at);d=Math.min(d,n-d);const near=Math.exp(-d*d/1.1);o.c=cx;o.s=sy;o.d=d;
    const room=Math.min(Math.abs(cx)>.01?(W/2-16)/Math.abs(cx):9e9,Math.abs(sy)>.01?(H/2-14)/Math.abs(sy):9e9)-Q,k=Math.min(w[i]/sum*TAU*Q*(n>30?.86:.6),Math.min(34,H*.036)*(n>30?1:.8+.2*near),room/o.w*40)/40;
    const deg=ang*180/Math.PI+(left?180:0);if(o.lf!==left)o.e.classList.toggle('lf',o.lf=left);o.e.style.transform=`translate(${C.x}px,${C.y}px) rotate(${deg.toFixed(3)}deg) translateX(${(left?-(Q+o.w*k):Q).toFixed(2)}px) scale(${k.toFixed(4)})`;o.e.style.opacity=(point||!wide?.68+.32*near:.95).toFixed(3)})}
- else{const Q=C.r+16,fs=clamp(W*.045,15,22),st=fs*1.95/Q;items.forEach((o,i)=>{const d=i-at,ang=d*st;if(Math.abs(ang)>1.9){o.e.style.visibility='hidden';return}o.e.style.visibility='';const near=Math.exp(-d*d/.6),k=Math.min(fs*(1+.22*near),(W-Q-14)/o.w*40/Math.max(.35,Math.cos(ang)))/40;
+ else{const Q=C.r+16,fs=clamp(W*.045,15,22),st=fs*1.95/Q;items.forEach((o,i)=>{const d=i-at,ang=d*st;if(Math.abs(ang)>1.9){o.e.style.visibility='hidden';return}o.e.style.visibility='';o.c=Math.cos(ang);o.s=Math.sin(ang);o.d=Math.abs(d);const near=Math.exp(-d*d/.6),k=Math.min(fs*(1+.22*near),(W-Q-14)/o.w*40/Math.max(.35,Math.cos(ang)))/40;
    o.e.style.transform=`translate(${C.x}px,${C.y}px) rotate(${(ang*180/Math.PI).toFixed(3)}deg) translateX(${Q}px) scale(${k.toFixed(4)})`;o.e.style.opacity=(.62+.38*near).toFixed(3)})}}
 let shown='';
 function label(){const n=items.length,i=mod(Math.round(p),n),G=book.g[g],on=wide&&point,q=list()[i],t=on?q.f||q.t:(G.t||book.t).replace(/[（(].*/,'').trim()||book.t,key=t+on+C.r+g;if(on)warm(q);if(key===shown)return;shown=key;nameB.innerHTML=esc(t)+(!on&&G.r?`<small>${G.r[0]}–${G.r[1]}</small>`:'');const D=C.r*2,L=t.length;
@@ -47,12 +47,23 @@ function tick(){run=0;const n=items.length;if(mode!=='ring')return;let d;if(wide
 const go=()=>{run||(run=raf(tick))};
 function rest(){place();color();clip(C.r);moon.style.transform=moonAt(C.x,C.y,C.r*1.012,-128);shown='';nameE.style.opacity=1;draw();label()}
 
+/* ---- 花瓣：从圆边上一瓣瓣开出来，走之前先收拢 ---- */
+const petals=(k,o,each=0,cap=0)=>still||items.length>120&&wide?[]:items.filter(x=>x.c!=null&&x.e.style.visibility!=='hidden').map(x=>x.e.animate(k(x),{fill:'backwards',...o,delay:(o.delay||0)+Math.min(cap,x.d*each)}));
+const bloom=(delay=0)=>{const q=C.r*.42;petals(x=>[{opacity:0,translate:`${(-x.c*q).toFixed(1)}px ${(-x.s*q).toFixed(1)}px`},{opacity:0,offset:.12},{translate:'0 0'}],{duration:1050,delay,easing:'cubic-bezier(.16,.84,.24,1)'},wide?Math.min(26,900/items.length):55,620);
+ if(!still){rays.style.transformOrigin=`${C.x}px ${C.y}px`;const all=wide&&items.length>120;rays.animate([{transform:'rotate(-9deg)'+(all?' scale(.8)':''),...(all?{opacity:0}:{})},{transform:'none'}],{duration:1500,delay,easing:'cubic-bezier(.16,.84,.24,1)',fill:'backwards'})}};
+const fold=keep=>{const q=C.r*.3,old=petals(x=>{const m=x===keep;return[{},{opacity:0,translate:`${(-x.c*q*(m?-.35:1)).toFixed(1)}px ${(-x.s*q*(m?-.35:1)).toFixed(1)}px`}]},{duration:440,easing:'cubic-bezier(.5,0,.8,.5)',fill:'both'},6,120);setTimeout(()=>old.forEach(a=>a.cancel()),T(1000))};
+// 月缺转着进来
+const wax=(ms=1100,delay=0)=>{if(still)return;const t=moon.style.transform;moon.animate([{opacity:0,transform:t.replace(/rotate\(([-.\d]+)deg\)/,(m,a)=>`rotate(${+a-85}deg)`)},{}],{duration:ms,delay,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})};
+// 回主页：花瓣收拢，圆缩回书的大小
+async function fade(go){if(busy)return;busy=true;point=false;fold();rays.style.opacity=0;nameE.style.opacity=0;anim(moon,[{opacity:1},{opacity:0}],{duration:380});if(g%2)await circle(C.r,far(),640);else{const r=200*Math.min(H/1050,W/760);await anim(page,[{clipPath:`circle(${C.r}px at ${C.x}px ${C.y}px)`},{clipPath:`circle(${r}px at ${W/2}px ${H/2}px)`}],{duration:560,easing:'cubic-bezier(.5,0,.15,1)'})}go()}
+addEventListener('pageshow',e=>{if(e.persisted){busy=false;page.style.clipPath='';moon.style.opacity=1;rays.style.opacity='';if(mode==='ring'){rest();bloom()}}});
+
 /* ---- 换辑：圆涨满，成了新的底，新的圆从里面长出来 ---- */
 const anim=(el,k,o)=>{const a=el.animate(k,{fill:'forwards',easing:'cubic-bezier(.45,.05,.15,1)',...o,duration:T(o.duration)});if(still)a.finish();return a.finished.then(()=>{a.commitStyles?.();a.cancel()})};
 const circle=(from,to,ms,x=C.x,y=C.y,ease)=>anim(page,[{clipPath:`circle(${from}px at ${x}px ${y}px)`},{clipPath:`circle(${to}px at ${x}px ${y}px)`}],{duration:ms,...(ease?{easing:ease}:{})}).then(()=>{page.style.clipPath='';clip(to,x,y)});
 const far=(x=C.x,y=C.y)=>Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+4;
-async function part(d){if(busy)return;busy=true;point=false;nameE.style.opacity=0;rays.style.opacity=0;anim(moon,[{opacity:1},{opacity:0}],{duration:350});await circle(C.r,far(),620);
- g=mod(g+d,book.g.length);p=want=0;clip(0);color();fill();draw();shown='';label();moon.style.opacity=1;history.replaceState(null,'','#/'+g);rays.style.opacity='';circle(0,C.r,760,C.x,C.y,'cubic-bezier(.2,.9,.2,1)');await sleep(T(320));nameE.style.opacity=1;ink(nameB,true,420);await sleep(T(440));busy=false}
+async function part(d){if(busy)return;busy=true;point=false;nameE.style.opacity=0;fold();rays.style.opacity=0;anim(moon,[{opacity:1},{opacity:0}],{duration:350});await sleep(T(90));await circle(C.r,far(),640);
+ g=mod(g+d,book.g.length);p=want=0;clip(0);color();fill();draw();shown='';label();moon.style.opacity=1;busy=false;draw();busy=true;history.replaceState(null,'','#/'+g);rays.style.transition='none';rays.style.opacity='';rays.offsetWidth;rays.style.transition='';bloom(180);wax(1200,120);circle(0,C.r,760,C.x,C.y,'cubic-bezier(.2,.9,.2,1)');await sleep(T(320));nameE.style.opacity=1;ink(nameB,true,420);await sleep(T(440));busy=false}
 
 /* ---- 一首诗分成几屏 ---- */
 const FAM="'Gus Fang','Noto Serif SC',serif",cx=document.createElement('canvas').getContext('2d');let orig=false;
@@ -115,8 +126,8 @@ function edit(id){noNote();const n=all().find(z=>z.id===id),u=poem.querySelector
 // 空的不留
 function done(){const{id,t}=ed;ed=null;B.classList.remove('edit');const v=t.value.trim();L.set(NK,all().filter(z=>z.id!==id||v).map(z=>z.id===id?{...z,n:v}:z));if(!v&&mode==='read')compose()}
 
-async function enter(i,at=0){if(busy)return;busy=true;p=want=mod(i,items.length);mode='read';orig=false;await Promise.race([warm(list()[p]),sleep(1800)]);const o=L.get('pos',{})[ID];sc=at||(o&&o.g===g&&o.p===p&&o.s)||0;cut=split(list()[p]);sc=Math.min(sc,cut.sc.length-1);inkRun.set(poem,0);poem.style.opacity=0;nameE.style.opacity=0;B.classList.add('read');const to=compose();slide(to,1250);await Promise.all([circle(C.r,far(),1000),sleep(T(620)).then(()=>ink(poem,true,720))]);clip(9999);busy=false;save();awake()}
-async function leave(){if(busy||mode!=='read')return;busy=true;noNote();B.classList.remove('awake');await ink(poem,false,260);fill();rest();moon.style.transform=moonAt(C.x,C.y,C.r*1.012,wide?p/items.length*360-128:-128);const m=moon.style.transform;moon.style.transform=lastMoon;slide(m,900);nameE.style.opacity=0;rays.style.opacity=0;await sleep(20);const c=circle(far(),C.r,900);await sleep(T(420));B.classList.remove('read');rays.style.opacity='';await c;mode='ring';point=false;draw();label();nameE.style.opacity=1;ink(nameB,true,400);busy=false;go()}
+async function enter(i,at=0){if(busy)return;busy=true;p=want=mod(i,items.length);mode='read';orig=false;await Promise.race([warm(list()[p]),sleep(1800)]);const o=L.get('pos',{})[ID];sc=at||(o&&o.g===g&&o.p===p&&o.s)||0;cut=split(list()[p]);sc=Math.min(sc,cut.sc.length-1);inkRun.set(poem,0);poem.style.opacity=0;nameE.style.opacity=0;fold(items[p]);B.classList.add('read');const to=compose();slide(to,1250);await Promise.all([circle(C.r,far(),1000),sleep(T(620)).then(()=>ink(poem,true,720))]);clip(9999);busy=false;save();awake()}
+async function leave(){if(busy||mode!=='read')return;busy=true;noNote();B.classList.remove('awake');await ink(poem,false,260);fill();rest();moon.style.transform=moonAt(C.x,C.y,C.r*1.012,wide?p/items.length*360-128:-128);const m=moon.style.transform;moon.style.transform=lastMoon;slide(m,900);nameE.style.opacity=0;rays.style.opacity=0;await sleep(20);const c=circle(far(),C.r,900);await sleep(T(420));B.classList.remove('read');rays.style.opacity='';bloom();await c;mode='ring';point=false;draw();label();nameE.style.opacity=1;ink(nameB,true,400);busy=false;go()}
 let lastMoon='';
 async function twin(){if(busy)return;noNote();busy=true;await ink(poem,false,300);orig=!orig;const f=sc/cut.sc.length;cut=split(list()[p]);sc=Math.min(Math.round(f*cut.sc.length),cut.sc.length-1);const to=compose();lastMoon=to;slide(to,1200);await ink(poem,true,520);busy=false}
 async function step(d){if(busy||mode!=='read')return;noNote();let n=sc+d,i=p,G=g;if(n<0||n>=cut.sc.length){i=p+d;n=d>0?0:1e9;if(i<0||i>=list().length){G=mod(g+d,book.g.length);i=d>0?0:book.g[G].p.length-1}}
@@ -154,6 +165,10 @@ addEventListener('hashchange',()=>{const[,a,b]=location.hash.split('/');if(mode=
 /* ---- 开始 ---- */
 const[,a,b]=location.hash.split('/');g=clamp(+a||0,0,book.g.length-1);const ps=L.get('pos',{})[ID];if(!location.hash){if(ps&&book.g[ps.g])g=ps.g;else g=Math.max(0,book.g.findIndex(x=>x.p.length>2))}
 await Promise.all([toner(),Promise.race([document.fonts.load(`40px ${FAM}`,list().map(q=>q.f||q.t).join('')+book.g.map(x=>x.t).join('')+book.t+book.a).catch(()=>{}),sleep(3500)])]);
-mode='ring';place();color();fill();if(b==null&&ps&&ps.g===g)p=want=clamp(ps.p||0,0,items.length-1);if(b!=null){p=want=clamp(+b,0,items.length-1);rest();await enter(p);lastMoon=moon.style.transform}else{rest();clip(0);nameE.style.opacity=0;circle(0,C.r,900,C.x,C.y,'cubic-bezier(.2,.9,.2,1)');await sleep(T(350));nameE.style.opacity=1;ink(nameB,true,420)}
+const RT=document.documentElement,via=RT.classList.contains('via')&&!still;RT.classList.remove('via');
+mode='ring';place();if(!via)color();fill();if(b==null&&ps&&ps.g===g)p=want=clamp(ps.p||0,0,items.length-1);if(b!=null){p=want=clamp(+b,0,items.length-1);rest();await enter(p);lastMoon=moon.style.transform}else{
+ // 从主页那轮月亮接过来；这一辑要是反色，就让它先涨满
+ if(via&&g%2){busy=true;rays.style.opacity=0;moon.style.opacity=0;clip(C.r);await circle(C.r,far(),680);rays.style.transition='none';rays.style.opacity='';rays.offsetWidth;rays.style.transition='';moon.style.opacity=1;busy=false}
+ const grow=!via||g%2;rest();nameE.style.opacity=0;if(grow){clip(0);circle(0,C.r,900,C.x,C.y,'cubic-bezier(.2,.9,.2,1)')}bloom(grow?220:60);wax(1300,grow?120:0);await sleep(T(grow?420:260));nameE.style.opacity=1;ink(nameB,true,520)}
 window.PO={get s(){return{g,p,sc,mode,busy,fs:cut?.fs,n:cut?.sc.length}},book,split,step,W:()=>[W,H,wide],ready:Math.round(performance.now())};
 })();
