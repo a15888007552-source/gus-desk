@@ -14,7 +14,7 @@ const css = `
 #flat.still{cursor:none}
 #flat .sp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .16s ease}
 #flat .sp.on{opacity:1}
-#flat .pg{position:relative;flex:none}
+#flat .pg{position:relative;flex:none;overflow:visible}
 #flat canvas{width:100%;height:100%;display:block}
 #flat-out{position:absolute;left:16px;top:16px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:${INK};background:rgba(43,38,32,.07);opacity:0;transition:opacity .3s ease;z-index:2}
 #flat:not(.still) #flat-out{opacity:1}
@@ -43,6 +43,11 @@ export function mount(app) {
   let rest = 0;
   let seen = null; // the document it was last shown for
   const kept = new Map(); // page → canvas, as large as it is shown now
+  // One page on a narrow screen: the white around its text is left off, and the text goes from edge to edge, as in a
+  // reader on a phone. `wide`: how much of the page's width its text takes (found on the pages as they come).
+  let wide = 0.74;
+  const mid = [0.5, 0.5]; // where the text stands on even and on odd pages
+  const EDGE = 0.9; // the text takes this much of the screen's width
 
   const first = () => {
     for (let s = 0; s < 4; s++) {
@@ -64,8 +69,32 @@ export function mount(app) {
     const W = innerWidth, H = innerHeight;
     two = W >= 2 * H * a * 0.9;
     const h = Math.min(H, (two ? W / 2 : W) / a);
-    box = { w: Math.round(h * a), h: Math.round(h) };
+    const z = two ? 1 : Math.max(1, Math.min(EDGE / wide, H / h)); // (never taller than the screen)
+    box = { w: Math.round(h * a * z), h: Math.round(h * z), z };
     kept.clear();
+  };
+  /** From where to where across the page its text goes (0…1), or null on an empty page. */
+  const inkOf = (c) => {
+    try {
+      const w = 160, h = Math.max(1, Math.round((160 * c.height) / c.width));
+      const t = document.createElement('canvas');
+      t.width = w;
+      t.height = h;
+      const x = t.getContext('2d', { willReadFrequently: true });
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, w, h);
+      x.drawImage(c, 0, 0, w, h);
+      const d = x.getImageData(0, 0, w, h).data;
+      let l = w, r = -1;
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const k = (j * w + i) * 4;
+        if (d[k] + d[k + 1] + d[k + 2] < 690) {
+          if (i < l) l = i;
+          if (i > r) r = i;
+        }
+      }
+      return r < 0 ? null : { l: l / w, r: (r + 1) / w };
+    } catch { return null; }
   };
   const paint = (n) => {
     if (!kept.has(n)) {
@@ -73,7 +102,9 @@ export function mount(app) {
       // (its ink on this paper: the page as pdf.js paints it is white)
       const onPaper = (c) => {
         if (!c) return null;
+        const ink = inkOf(c);
         const o = document.createElement('canvas');
+        o.ink = ink;
         o.width = c.width;
         o.height = c.height;
         const x = o.getContext('2d');
@@ -97,12 +128,24 @@ export function mount(app) {
     at = pages[0] || pages[1] || n;
     const done = await Promise.all(pages.map((p) => (p ? paint(p) : null)));
     if (mine !== turn || !el) return;
+    let move = 0;
+    if (!two && box.z > 1) {
+      const ink = done[0] && done[0].ink;
+      const full = ink && ink.r - ink.l > wide * 0.8; // (a page of text, not a title standing alone)
+      if (ink && ink.r - ink.l > wide + 0.012) {
+        wide = Math.min(1, ink.r - ink.l + 0.004);
+        measure();
+        return show(n);
+      }
+      if (full) mid[at % 2] = (ink.l + ink.r) / 2;
+      move = (0.5 - mid[at % 2]) * box.w;
+    }
     const sp = document.createElement('div');
     sp.className = 'sp';
     for (const c of done) {
       const pg = document.createElement('div');
       pg.className = 'pg';
-      pg.style.cssText = `width:${box.w}px;height:${box.h}px`;
+      pg.style.cssText = `width:${box.w}px;height:${box.h}px` + (move ? `;transform:translateX(${move.toFixed(1)}px)` : '');
       if (c) pg.append(c);
       sp.append(pg);
     }
@@ -190,6 +233,8 @@ export function mount(app) {
     if (el || !r().isOpen || !r().doc) return;
     try { localStorage.setItem(KEY, '1'); } catch {}
     seen = r().doc;
+    wide = 0.74;
+    mid[0] = mid[1] = 0.5;
     el = document.createElement('div');
     el.id = 'flat';
     el.innerHTML = `<button type="button" id="flat-out" aria-label="回到书">${ICON.left}</button>`;
