@@ -10,6 +10,8 @@ const ID = 'gus-' + BOOK;
 const EDITION = 5 + (globalThis.BOOKREV?.[BOOK] || 0) / 100; // higher: the books that came with the site are fetched anew (marks and places stay)
 const at = (f) => new URL('../books/' + f, import.meta.url);
 let mood = 'ai';
+let size = 0;
+let far = 0; // when the reader last asked for a book that isn't all here
 
 export const goHome = () => {
   document.body.classList.remove('lit');
@@ -103,6 +105,7 @@ export async function library() {
   const all = (await store.listBooks()).filter((m) => m.id === ID);
   if (all[0]) {
     mood = all[0].mood || mood;
+    size = all[0].size || 0;
     document.title = all[0].title;
     const dl = document.getElementById('dl-title');
     if (dl && !dl.textContent) dl.textContent = all[0].title;
@@ -121,15 +124,9 @@ async function bring() {
   const has = (await store.getMade(ID)) || {};
   let { blob } = has;
   if (!(await whole(blob))) {
-    const tip = document.getElementById('toast');
-    const showWait = (msg) => { if (tip) { tip.querySelector('span').textContent = msg; tip.classList.add('show'); } };
-    const t0 = setTimeout(() => showWait('正在取书页…'), 350);
-    try {
-      blob = await pages((n) => showWait(`正在取书页 ${n}%`));
-    } finally {
-      clearTimeout(t0);
-      if (tip) tip.classList.remove('show');
-    }
+    // (the pages that are read come first, piece by piece (fileOf); the whole of it after them, to be kept)
+    for (const t = performance.now(); far ? performance.now() - far < 9000 : performance.now() - t < 12000; ) await new Promise((r) => setTimeout(r, 500));
+    blob = await pages(() => {});
     try { await store.putFile(ID, blob); } catch (e) { console.warn('keep', e); return blob; } // (no room: read it all the same)
   }
   if (!has.src || !has.map?.places?.length) (async () => {
@@ -138,10 +135,12 @@ async function bring() {
   })().catch(() => {});
   return blob;
 }
-/** Its file, once it is here. */
+/** Its file; or, as long as it isn't all here, where its pieces are to be had. */
 export const fileOf = async (id) => {
-  const b = await (text || 0);
-  return (await store.getFile(id).catch(() => null)) || b;
+  const b = await store.getFile(id).catch(() => null);
+  if (id !== ID || !text || (await whole(b))) return b || (await (text || 0));
+  far = performance.now();
+  return { url: at(BOOK + '.pdf') + '?' + EDITION, size };
 };
 
 /** A book whose text isn't here yet: yours is put between its boards. */

@@ -274,6 +274,7 @@ export class Pages {
     const { visit } = this;
     try {
       const blob = await store.getFile(this.meta.id);
+      if (!blob || !blob.size) return; // (Gus的书桌: not all here yet)
       if (this.painters.length) {
         const painter = await Painter.hire(blob, this.meta);
         if (!painter) return;

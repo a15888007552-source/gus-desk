@@ -26,7 +26,52 @@ const DOC_OPTS = {
   ...(IN_WORKER && { isOffscreenCanvasSupported: false, isImageDecoderSupported: false }),
 };
 
+const PIECE = 131072;
+const later = (i) => new Promise((r) => setTimeout(r, Math.min(6000, 400 * 2 ** i)));
+const piece = async (url, from, to) => {
+  const r = await fetch(url, { headers: { Range: `bytes=${from}-${to - 1}` } });
+  if (!r.ok) throw Object.assign(new Error('pages ' + r.status), { gone: r.status === 404 });
+  return [new Uint8Array(await r.arrayBuffer()), r];
+};
+/** Hands pdf.js the pieces of a file on the site that it asks for; one that didn't come is asked for again. */
+class Far extends pdfjsLib.PDFDataRangeTransport {
+  constructor(url, length, first) {
+    super(length, first);
+    this.url = url;
+  }
+  async requestDataRange(from, to) {
+    for (let i = 0; !this.left; i++) {
+      try {
+        const [b, r] = await piece(this.url, from, to);
+        if (r.status !== 206 || b.length !== to - from) throw new Error('pages: not that piece');
+        return this.onDataRange(from, b);
+      } catch (e) {
+        if (e.gone) return;
+        await later(i);
+      }
+    }
+  }
+  abort() {
+    this.left = true;
+  }
+}
+async function far(url, more) {
+  for (let i = 0; ; i++) {
+    try {
+      const [first, r] = await piece(url, 0, PIECE);
+      const length = +(r.headers.get('Content-Range') || '').split('/')[1];
+      if (r.status !== 206 || !length) return pdfjsLib.getDocument({ data: r.status === 206 ? (await piece(url, 0, 1e10))[0] : first, ...DOC_OPTS, ...more }).promise; // (all of it came)
+      return pdfjsLib.getDocument({ range: new Far(url, length, first), length, rangeChunkSize: PIECE, disableStream: true, ...DOC_OPTS, ...more }).promise;
+    } catch (e) {
+      if (e.gone || i > 5) throw e;
+      await later(i);
+    }
+  }
+}
+
 export async function openPdf(bytes, more = {}) {
+  // (Gus的书桌: a book that isn't all here yet is read from the site, the pieces that are asked for only)
+  if (bytes && bytes.url) return far(bytes.url, more);
   // pdf.js transfers (detaches) the buffer it is given, so hand it a copy.
   const data = bytes instanceof Uint8Array ? bytes.slice() : new Uint8Array(bytes.slice(0));
   const task = pdfjsLib.getDocument({ data, ...DOC_OPTS, ...more });

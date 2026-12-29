@@ -25,7 +25,7 @@ export class Painter {
   constructor() {
     this.asked = new Map(); // number → { resolve, reject, more }
     this.count = 0;
-    this.worker = new Worker(new URL('./painter-worker.js', import.meta.url), { type: 'module' });
+    this.worker = new Worker(new URL('./painter-worker.js?v=2', import.meta.url), { type: 'module' });
     this.worker.onmessage = ({ data: { id, more, error, ...out } }) => {
       const job = this.asked.get(id);
       if (!job) return;

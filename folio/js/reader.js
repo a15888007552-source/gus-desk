@@ -234,7 +234,7 @@ export class Reader {
     Promise.all([fileOf(this.meta.id), known])
       .then(([blob]) => {
         if (!blob) throw new Error('The PDF file for this book is missing.');
-        return Promise.all([blob.arrayBuffer().then((buf) => openBookPdf(buf, this.meta)), Painter.hire(blob, this.meta)]);
+        return Promise.all([(blob.url ? openBookPdf(blob, this.meta) : blob.arrayBuffer().then((buf) => openBookPdf(buf, this.meta))), Painter.hire(blob, this.meta)]);
       })
       .then(([doc, painter]) => {
         if (!this.active || this.visit !== visit) {
