@@ -55,9 +55,9 @@ const place=()=>{W=innerWidth;H=innerHeight;wide=W>760&&W>H*.9;C=wide?{x:W/2,y:H
 const clip=(r,x=C.x,y=C.y)=>{page.style.setProperty('--r',r+'px');page.style.setProperty('--x',x+'px');page.style.setProperty('--y',y+'px')};
 const moonAt=(x,y,r,rot=0)=>`translate(${x}px,${y}px) rotate(${rot}deg) scale(${r/500})`;
 // 诗名用字单独打成的小字体，一辑一个；花瓣用的那份把描边做进了字形，画起来不用逐字描
-const faces={},bold=new Set(),thick=()=>rays.classList.toggle('bold',bold.has(g)),face1=(n,d,k)=>{const f=new FontFace(n+k,`url(fang/${d}/${ID}-${k}.woff2)`);document.fonts.add(f);return f.load()},ringFont=async k=>{if(!POEMS[ID]||own)return;await(faces[k]||(faces[k]=Promise.all([face1('Gus R','r',k).catch(()=>{}),face1('Gus B','b',k).then(()=>{bold.add(k);thick()},()=>{})])))};
+let tiny=!!POEMS[ID]&&!own;const faces={},bold=new Set(),thick=()=>{const on=bold.has(g);rays.classList.toggle('bold',on);if(on)R0.setProperty('--petal',`'Gus B${g}',var(${own?'--zh':'--ring'})`);else R0.removeProperty('--petal')},face1=(n,d,k)=>{const f=new FontFace(n+k,`url(fang/${d}/${ID}-${k}.woff2)`);document.fonts.add(f);return f.load()},ringFont=async k=>{if(!tiny)return;await(faces[k]||(faces[k]=Promise.all([own||face1('Gus R','r',k).catch(()=>{}),face1('Gus B','b',k).then(()=>{bold.add(k);thick()},()=>{})])))};
 const refit=k=>{if(k!==g||mode==='load')return;for(const o of items)o.w=o.e.offsetWidth;if(mode==='ring'&&!busy){shown='';draw();label()}};
-function fill(){if(POEMS[ID]&&!own){R0.setProperty('--ring',`'Gus R${g}',KaiTi,'Songti SC',serif`);R0.setProperty('--petal',`'Gus B${g}',var(--ring)`);thick();const k=g;ringFont(k).then(()=>refit(k));ringFont(mod(g+1,book.g.length))}rays.innerHTML=list().map((q,i)=>`<span data-i="${i}" role="option"${bud(q)?' class="bud"':''}>${esc(q.f||q.t)}</span>`).join('');items=[...rays.children].map(e=>({e,w:e.offsetWidth}))}
+function fill(){if(tiny){if(!own)R0.setProperty('--ring',`'Gus R${g}',KaiTi,'Songti SC',serif`);thick();const k=g;ringFont(k).then(()=>refit(k));ringFont(mod(g+1,book.g.length))}rays.innerHTML=list().map((q,i)=>`<span data-i="${i}" role="option"${bud(q)?' class="bud"':''}>${esc(q.f||q.t)}</span>`).join('');items=[...rays.children].map(e=>({e,w:e.offsetWidth}))}
 // 动的时候每个诗名自成一层，由显卡搬动；停下来再还原成清晰的字
 let mvT=0,mvEnd=0;const move=ms=>{const t=performance.now()+ms;if(t<mvEnd)return;mvEnd=t;if(!mvT){rays.classList.add('mv');const f=()=>{const r=mvEnd-performance.now();if(r>0)mvT=setTimeout(f,r+20);else{mvT=0;rays.classList.remove('mv')}};mvT=setTimeout(f,ms)}};
 function draw(){const n=items.length,at=p;
@@ -204,7 +204,9 @@ let hq=0;addEventListener('hashchange',()=>{const[,a,b]=location.hash.split('/')
 const[,a,b]=location.hash.split('/');g=clamp(+a||0,0,book.g.length-1);const ps=L.get('pos',{})[ID];if(!location.hash){if(ps&&book.g[ps.g])g=ps.g;else g=Math.max(0,book.g.findIndex(x=>x.p.length>2))}
 // 不等图和字：诗名先开出来，月亮的颗粒和字体到了再补上
 if(own)settle();
-const face=POEMS[ID]&&!own?ringFont(g):css.then(()=>document.fonts.load(`40px 'Gus Fang'`,list().map(q=>q.f||q.t).join('')+book.g.map(x=>x.t).join('')+book.t+book.a)).catch(()=>{}),grain=crater();let dressed=false;await Promise.race([Promise.all([face,grain]).then(()=>dressed=true),sleep(1500)]);opened=true;Promise.all([face,grain,calm]).then(toner);setTimeout(settle,2100);
+// 自己放进来的那份，诗名用字和站里的一样，就也用做好粗细的小字体
+if(own&&POEMS[ID])Promise.all([get(`cut/${ID}.json?v=${POEMV}`,'json'),calm]).then(([c])=>{if(!book.g.every((x,i)=>{const h=new Set((c.g[i]?.p||[]).map(q=>q.f||q.t).join(''));return x.p.every(q=>[...(q.f||q.t)].every(z=>h.has(z)))}))return;tiny=true;const k=g;ringFont(k).then(()=>refit(k));ringFont(mod(k+1,book.g.length))}).catch(()=>{});
+const face=tiny?ringFont(g):css.then(()=>document.fonts.load(`40px 'Gus Fang'`,list().map(q=>q.f||q.t).join('')+book.g.map(x=>x.t).join('')+book.t+book.a)).catch(()=>{}),grain=crater();let dressed=false;await Promise.race([Promise.all([face,grain]).then(()=>dressed=true),sleep(1500)]);opened=true;Promise.all([face,grain,calm]).then(toner);setTimeout(settle,2100);
 if(!dressed){grain.then(()=>{if(mode==='ring'&&!busy)wax(900)});face.then(()=>refit(g))}
 const RT=document.documentElement,via=RT.classList.contains('via')&&!still;RT.classList.remove('via');
 mode='ring';place();if(!via)color();fill();if(b==null&&ps&&ps.g===g)p=want=clamp(ps.p||0,0,items.length-1);if(b!=null){p=want=clamp(+b,0,items.length-1);rest();await enter(p);lastMoon=moon.style.transform}else{
