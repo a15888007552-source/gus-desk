@@ -178,6 +178,7 @@ export async function take(app, files) {
 
 /** Shown once the book stands there in its light, not piece by piece. */
 export function rise(app) {
+  import('./flat.js').then((m) => m.mount(app)).catch((e) => console.warn('flat', e));
   document.getElementById('home-btn').addEventListener('click', goHome);
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !app.reader.isOpen && !document.querySelector('.pop:not([hidden])')) goHome();
