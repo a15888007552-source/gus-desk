@@ -3,10 +3,11 @@
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:var(--ink);font-family:var(--zh);font-weight:400;font-synthesis:none;user-select:none;-webkit-user-select:none;touch-action:none;cursor:default;-webkit-tap-highlight-color:transparent}
 button,textarea{font:inherit;color:inherit;background:none;border:0}button{cursor:pointer}
-#rays,#name{font-family:var(--ring,var(--zh))}
+#rays,#name{font-family:var(--ring,var(--zh))}#rays{font-family:var(--petal,var(--ring,var(--zh)))}
 #rays{position:fixed;inset:0;overflow:hidden;transition:opacity .45s}
 #rays span{position:absolute;left:0;top:0;font-size:40px;line-height:1;white-space:nowrap;transform-origin:0 50%;margin-top:-20px;letter-spacing:.06em;-webkit-text-stroke:.02em currentColor;cursor:pointer}
 #rays.mv span{will-change:transform,opacity}
+#rays.bold span{-webkit-text-stroke:0}
 #rays .bud::before{content:'';position:absolute;top:50%;left:-.42em;width:.22em;height:.22em;margin-top:-.11em;border-radius:50%;background:currentColor}
 #rays .bud.lf::before{left:auto;right:-.36em}
 body.read #rays{opacity:0;pointer-events:none}

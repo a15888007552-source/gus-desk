@@ -3,5 +3,5 @@ window.POEMS={ezhihua:{e:'mi',t:'恶之花·巴黎的忧郁',a:'波德莱尔'},e
 // 打开一集诗最先要用的东西：诗名小字体、月亮、分行表、正文；首页提前取，读诗页一进来就并行取
 window.POEMV=1; // 换了诗集的正文或分行表就加一
 window.PRE=(id,at,base='')=>{let g=at;try{if(g==null)g=(JSON.parse(localStorage.getItem('gusdesk:pos')||'{}')[id]||{}).g}catch(e){}if(g==null)g=id==='ezhihua'?1:0;
- return[[`${base}poem/fang/r/${id}-${g}.woff2`,'font'],[`${base}poem/moon.webp`,'image'],[`${base}poem/cut/${id}.json?v=${POEMV}`,'fetch'],[`${base}folio/books/${id}.epub?v=${POEMV}`,'fetch']]};
+ return[[`${base}poem/fang/b/${id}-${g}.woff2`,'font'],[`${base}poem/fang/r/${id}-${g}.woff2`,'font'],[`${base}poem/moon.webp`,'image'],[`${base}poem/cut/${id}.json?v=${POEMV}`,'fetch'],[`${base}folio/books/${id}.epub?v=${POEMV}`,'fetch']]};
 window.PREGET=(rel,list)=>list.forEach(([u,as])=>{const l=document.createElement('link');l.rel=rel;l.as=as;l.crossOrigin='anonymous';l.href=u;document.head.append(l)});

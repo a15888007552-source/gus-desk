@@ -54,10 +54,10 @@ const color=()=>{R0.setProperty('--bg',PAIR[g%2]);R0.setProperty('--ink',PAIR[1-
 const place=()=>{W=innerWidth;H=innerHeight;wide=W>760&&W>H*.9;C=wide?{x:W/2,y:H/2,r:Math.min(H*.235,W*.17)}:{x:0,y:H*.5,r:Math.min(W*.4,H*.3)}};
 const clip=(r,x=C.x,y=C.y)=>{page.style.setProperty('--r',r+'px');page.style.setProperty('--x',x+'px');page.style.setProperty('--y',y+'px')};
 const moonAt=(x,y,r,rot=0)=>`translate(${x}px,${y}px) rotate(${rot}deg) scale(${r/500})`;
-// 诗名用字单独打成的小字体，一辑一个
-const faces={},ringFont=async k=>{if(!POEMS[ID]||own)return;const n='Gus R'+k;await(faces[k]||(faces[k]=(()=>{const f=new FontFace(n,`url(fang/r/${ID}-${k}.woff2)`);document.fonts.add(f);return f.load().catch(()=>{})})()))};
+// 诗名用字单独打成的小字体，一辑一个；花瓣用的那份把描边做进了字形，画起来不用逐字描
+const faces={},bold=new Set(),thick=()=>rays.classList.toggle('bold',bold.has(g)),face1=(n,d,k)=>{const f=new FontFace(n+k,`url(fang/${d}/${ID}-${k}.woff2)`);document.fonts.add(f);return f.load()},ringFont=async k=>{if(!POEMS[ID]||own)return;await(faces[k]||(faces[k]=Promise.all([face1('Gus R','r',k).catch(()=>{}),face1('Gus B','b',k).then(()=>{bold.add(k);thick()},()=>{})])))};
 const refit=k=>{if(k!==g||mode==='load')return;for(const o of items)o.w=o.e.offsetWidth;if(mode==='ring'&&!busy){shown='';draw();label()}};
-function fill(){if(POEMS[ID]&&!own){R0.setProperty('--ring',`'Gus R${g}',KaiTi,'Songti SC',serif`);const k=g;ringFont(k).then(()=>refit(k));ringFont(mod(g+1,book.g.length))}rays.innerHTML=list().map((q,i)=>`<span data-i="${i}" role="option"${bud(q)?' class="bud"':''}>${esc(q.f||q.t)}</span>`).join('');items=[...rays.children].map(e=>({e,w:e.offsetWidth}))}
+function fill(){if(POEMS[ID]&&!own){R0.setProperty('--ring',`'Gus R${g}',KaiTi,'Songti SC',serif`);R0.setProperty('--petal',`'Gus B${g}',var(--ring)`);thick();const k=g;ringFont(k).then(()=>refit(k));ringFont(mod(g+1,book.g.length))}rays.innerHTML=list().map((q,i)=>`<span data-i="${i}" role="option"${bud(q)?' class="bud"':''}>${esc(q.f||q.t)}</span>`).join('');items=[...rays.children].map(e=>({e,w:e.offsetWidth}))}
 // 动的时候每个诗名自成一层，由显卡搬动；停下来再还原成清晰的字
 let mvT=0,mvEnd=0;const move=ms=>{const t=performance.now()+ms;if(t<mvEnd)return;mvEnd=t;if(!mvT){rays.classList.add('mv');const f=()=>{const r=mvEnd-performance.now();if(r>0)mvT=setTimeout(f,r+20);else{mvT=0;rays.classList.remove('mv')}};mvT=setTimeout(f,ms)}};
 function draw(){const n=items.length,at=p;
@@ -90,11 +90,11 @@ let going=false;async function fade(go){if(going)return;going=true;drop();for(le
 addEventListener('pageshow',e=>{if(e.persisted){going=busy=false;page.style.clipPath='';moon.style.opacity=1;rays.style.opacity='';if(mode==='ring'){rest();bloom()}}});
 
 /* ---- 换辑：圆涨满，成了新的底，新的圆从里面长出来 ---- */
-const anim=(el,k,o)=>{const a=el.animate(k,{fill:'forwards',easing:'cubic-bezier(.45,.05,.15,1)',...o,duration:T(o.duration)});if(still)a.finish();else setTimeout(()=>{try{a.finish()}catch{}},o.duration+(o.delay||0)+250);return a.finished.then(()=>{a.commitStyles?.();a.cancel()}).catch(()=>{})};
+const anim=(el,k,o)=>new Promise(ok=>{const a=el.animate(k,{fill:'forwards',easing:'cubic-bezier(.45,.05,.15,1)',...o,duration:T(o.duration)});let t=0,on=true;const end=()=>{if(!on)return;on=false;clearTimeout(t);try{a.finish();a.commitStyles()}catch{}a.cancel();ok()};/* 收尾只做一次：取消之后再 finish 会让它重新生效 */if(still)return end();t=setTimeout(end,o.duration+(o.delay||0)+250);a.finished.then(end,end)});
 // 圆涨缩只放大一枚圆片，不逐帧重画整屏；页上别的东西都和外面同色，圆外看不见
 let cirN=0;const circle=async(from,to,ms,x=C.x,y=C.y,ease)=>{const id=++cirN;if(!still){const at=r=>({transform:`translate(${x}px,${y}px) scale(${r/500})`});gro.style.transform=at(from).transform;page.classList.add('gd');await anim(gro,[at(from),at(to)],{duration:ms,...(ease?{easing:ease}:{})});if(id!==cirN)return}page.style.clipPath='';clip(to,x,y);page.classList.remove('gd')};
 const far=(x=C.x,y=C.y)=>Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+4;
-async function part(d){if(busy)return;drop();busy=true;point=false;nameE.style.opacity=0;fold();rays.style.opacity=0;anim(moon,[{opacity:1},{opacity:0}],{duration:350});await sleep(T(90));await circle(C.r,far(),640);
+async function part(d){if(busy)return;drop();busy=true;point=false;nameE.style.opacity=0;fold();rays.style.opacity=0;const off=anim(moon,[{opacity:1},{opacity:0}],{duration:350});await sleep(T(90));await circle(C.r,far(),640);await off;
  g=mod(g+d,book.g.length);p=want=0;clip(0);color();fill();draw();shown='';label();moon.style.opacity=1;busy=false;draw();busy=true;history.replaceState(null,'','#/'+g);rays.style.transition='none';rays.style.opacity='';rays.offsetWidth;rays.style.transition='';bloom(180);wax(1200,120);circle(0,C.r,760,C.x,C.y,'cubic-bezier(.2,.9,.2,1)');await sleep(T(320));nameE.style.opacity=1;ink(nameB,true,420);await sleep(T(440));busy=false}
 
 /* ---- 一首诗分成几屏 ---- */
