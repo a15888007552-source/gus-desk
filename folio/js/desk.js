@@ -123,16 +123,26 @@ let text = null;
 async function bring() {
   const has = (await store.getMade(ID)) || {};
   let { blob } = has;
-  if (!(await whole(blob))) {
-    // (the pages that are read come first, piece by piece (fileOf); the whole of it after them, to be kept)
-    for (const t = performance.now(); far ? performance.now() - far < 9000 : performance.now() - t < 12000; ) await new Promise((r) => setTimeout(r, 500));
-    blob = await pages(() => {});
-    try { await store.putFile(ID, blob); } catch (e) { console.warn('keep', e); return blob; } // (no room: read it all the same)
-  }
-  if (!has.src || !has.map?.places?.length) (async () => {
+  const here = await whole(blob);
+  const from = (h) => (h.src && h.map?.places?.length ? { src: h.src, srcName: h.srcName, map: h.map } : null);
+  let made = from(has);
+  if (here && made) return blob;
+  // (the pages that are read come first, piece by piece (fileOf); the rest after them, to be kept)
+  if (!here) for (const t = performance.now(); far ? performance.now() - far < 9000 : performance.now() - t < 12000; ) await new Promise((r) => setTimeout(r, 500));
+  // what it was made from: with that its letters can be set larger, before all its pages are here
+  if (!made) try {
     const [map, epub] = await Promise.all([get(BOOK + '.map.json', 'json', 4), get(BOOK + '.epub', 'blob', 4)]);
-    if (map?.places) await store.putFile(ID, blob, { src: epub, srcName: BOOK + '.epub', map: { places: list(map.places), lines: map.lines.map(list) } });
-  })().catch(() => {});
+    if (map?.places) {
+      made = { src: epub, srcName: BOOK + '.epub', map: { places: list(map.places), lines: map.lines.map(list) } };
+      const now = (await store.getMade(ID)) || {};
+      if (!from(now)) await store.putFile(ID, now.blob || new Blob([]), made);
+    }
+  } catch (e) { console.warn('made from', e); }
+  if (here) return blob;
+  blob = await pages(() => {});
+  const now = (await store.getMade(ID)) || {};
+  if (await whole(now.blob)) return now.blob; // (set anew meanwhile: that one stays)
+  try { await store.putFile(ID, blob, from(now) || made); } catch (e) { console.warn('keep', e); } // (no room: read it all the same)
   return blob;
 }
 /** Its file; or, as long as it isn't all here, where its pieces are to be had. */
