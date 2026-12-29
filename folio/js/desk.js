@@ -12,6 +12,8 @@ const at = (f) => new URL('../books/' + f, import.meta.url);
 let mood = 'ai';
 let size = 0;
 let far = 0; // when the reader last asked for a book that isn't all here
+// the file as it comes in (pages): pdfdoc.js reads along, so what is being fetched to be kept is also what is read
+const flow = { parts: [], got: 0, heard: new Set() };
 
 export const goHome = () => {
   document.body.classList.remove('lit');
@@ -36,34 +38,35 @@ const get = async (f, as, times = Infinity) => {
 };
 const whole = async (b) => !!b && b.size > 1000 && (await b.slice(-1100).text()).includes('%%EOF');
 /** The pages: a broken line is taken up where it broke; what came is kept only when it is all there. */
-async function pages(show) {
+async function pages() {
   const f = BOOK + '.pdf';
-  let parts = [], got = 0, tag = '';
+  let tag = '';
+  const anew = () => { flow.parts = []; flow.got = 0; };
   for (let i = 0; ; i++) {
-    const c = new AbortController(), had = got;
+    const c = new AbortController(), had = flow.got;
     let t = 0;
     const alive = () => { clearTimeout(t); t = setTimeout(() => c.abort(), 15000); };
     alive();
     try {
-      const r = answer(await fetch(at(f) + '?' + EDITION, { signal: c.signal, headers: got ? { Range: `bytes=${got}-`, ...(tag ? { 'If-Range': tag } : {}) } : {} }), f);
-      if (r.status !== 206) { parts = []; got = 0; }
+      const r = answer(await fetch(at(f) + '?' + EDITION, { signal: c.signal, headers: flow.got ? { Range: `bytes=${flow.got}-`, ...(tag ? { 'If-Range': tag } : {}) } : {} }), f);
+      if (r.status !== 206) anew();
       const e = r.headers.get('ETag') || '';
       tag = e.startsWith('W/') ? '' : e;
-      const tot = got + (+r.headers.get('Content-Length') || 0);
       for (const rd = r.body.getReader(); ;) {
         const { done, value } = await rd.read();
         if (done) break;
         alive();
-        parts.push(value); got += value.length;
-        if (tot > 1800000) show(Math.min(99, Math.round((got / tot) * 100)));
+        const from = flow.got;
+        flow.parts.push(value); flow.got += value.length;
+        for (const hear of flow.heard) try { hear(from, value); } catch (x) { console.warn('flow', x); }
       }
-      const b = new Blob(parts, { type: 'application/pdf' });
+      const b = new Blob(flow.parts, { type: 'application/pdf' });
       if (await whole(b)) return b;
-      parts = []; got = 0;
+      anew();
     } catch (e) {
       if (e.gone) throw e;
-      if (/ 416$/.test(e.message)) { parts = []; got = 0; }
-      if (got > had) i = -1; // (it moves on: no long waits)
+      if (/ 416$/.test(e.message)) anew();
+      if (flow.got > had) i = -1; // (it moves on: no long waits)
     } finally {
       clearTimeout(t);
     }
@@ -127,19 +130,23 @@ async function bring() {
   const from = (h) => (h.src && h.map?.places?.length ? { src: h.src, srcName: h.srcName, map: h.map } : null);
   let made = from(has);
   if (here && made) return blob;
-  // (the pages that are read come first, piece by piece (fileOf); the rest after them, to be kept)
-  if (!here) for (const t = performance.now(); far ? performance.now() - far < 9000 : performance.now() - t < 12000; ) await new Promise((r) => setTimeout(r, 500));
-  // what it was made from: with that its letters can be set larger, before all its pages are here
-  if (!made) try {
-    const [map, epub] = await Promise.all([get(BOOK + '.map.json', 'json', 4), get(BOOK + '.epub', 'blob', 4)]);
-    if (map?.places) {
+  // what it was made from: with that its letters can be set larger, also before all its pages are here
+  const madeFrom = async () => {
+    if (made) return;
+    try {
+      const [map, epub] = await Promise.all([get(BOOK + '.map.json', 'json', 4), get(BOOK + '.epub', 'blob', 4)]);
+      if (!map?.places) return;
       made = { src: epub, srcName: BOOK + '.epub', map: { places: list(map.places), lines: map.lines.map(list) } };
       const now = (await store.getMade(ID)) || {};
       if (!from(now)) await store.putFile(ID, now.blob || new Blob([]), made);
-    }
-  } catch (e) { console.warn('made from', e); }
-  if (here) return blob;
-  blob = await pages(() => {});
+    } catch (e) { console.warn('made from', e); }
+  };
+  if (here) return await madeFrom(), blob;
+  // (the pages come first; that, once the first of them have been read for a moment, or after them)
+  let early = null;
+  const soon = setInterval(() => { if (far && performance.now() - far > 6000) { clearInterval(soon); early = madeFrom(); } }, 500);
+  try { blob = await pages(); } finally { clearInterval(soon); }
+  await (early || madeFrom());
   const now = (await store.getMade(ID)) || {};
   if (await whole(now.blob)) return now.blob; // (set anew meanwhile: that one stays)
   try { await store.putFile(ID, blob, from(now) || made); } catch (e) { console.warn('keep', e); } // (no room: read it all the same)
@@ -150,7 +157,7 @@ export const fileOf = async (id) => {
   const b = await store.getFile(id).catch(() => null);
   if (id !== ID || !text || (await whole(b))) return b || (await (text || 0));
   far = performance.now();
-  return { url: at(BOOK + '.pdf') + '?' + EDITION, size };
+  return { url: at(BOOK + '.pdf') + '?' + EDITION, size, flow };
 };
 
 /** A book whose text isn't here yet: yours is put between its boards. */

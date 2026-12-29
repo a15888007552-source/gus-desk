@@ -29,21 +29,49 @@ const DOC_OPTS = {
 const PIECE = 131072;
 const later = (i) => new Promise((r) => setTimeout(r, Math.min(6000, 400 * 2 ** i)));
 const piece = async (url, from, to) => {
-  const r = await fetch(url, { headers: { Range: `bytes=${from}-${to - 1}` } });
+  const r = await fetch(url, { headers: { Range: to == null ? `bytes=-${from}` : `bytes=${from}-${to - 1}` } }); // (to == null: its last `from` bytes)
   if (!r.ok) throw Object.assign(new Error('pages ' + r.status), { gone: r.status === 404 });
+  if (r.status !== 206) throw (r.body && r.body.cancel(), new Error('pages: not a piece')); // (not the whole of it for that)
   return [new Uint8Array(await r.arrayBuffer()), r];
 };
-/** Hands pdf.js the pieces of a file on the site that it asks for; one that didn't come is asked for again. */
+/**
+ * A file on the site, for pdf.js to read before all of it is here. It comes in from its beginning (desk.js fetches it, to be
+ * kept: `flow`), and pdf.js is handed that as it comes; a piece further on that it asks for meanwhile is fetched by itself,
+ * and asked for again if it didn't come. The end of the file, where the list of what is where stands, is fetched first.
+ */
 class Far extends pdfjsLib.PDFDataRangeTransport {
-  constructor(url, length, first) {
+  constructor(url, length, first, end, flow) {
     super(length, first);
-    this.url = url;
+    Object.assign(this, { url, length, end, flow, fed: first.length, ready: false });
+    this.take = (at, chunk) => {
+      if (!this.ready || this.left || at > this.fed || at + chunk.length <= this.fed) return;
+      const c = chunk.slice(this.fed - at);
+      this.fed += c.length;
+      this.onDataProgressiveRead(c);
+      if (this.fed >= this.length) this.onDataProgressiveDone();
+    };
+  }
+  // (pdf.js listens from here on: nothing may be handed to it before, or it would be lost and all that follows out of place)
+  addProgressiveReadListener(l) {
+    super.addProgressiveReadListener(l);
+    if (this.ready || !this.flow) return;
+    this.ready = true;
+    let at = 0;
+    for (const p of [...this.flow.parts]) {
+      this.take(at, p);
+      at += p.length;
+    }
+    this.flow.heard.add(this.take);
   }
   async requestDataRange(from, to) {
+    if (this.end && from >= this.end.from && to - this.end.from <= this.end.bytes.length) {
+      await null;
+      return this.onDataRange(from, this.end.bytes.slice(from - this.end.from, to - this.end.from));
+    }
     for (let i = 0; !this.left; i++) {
       try {
-        const [b, r] = await piece(this.url, from, to);
-        if (r.status !== 206 || b.length !== to - from) throw new Error('pages: not that piece');
+        const [b] = await piece(this.url, from, to);
+        if (b.length !== to - from) throw new Error('pages: not that piece');
         return this.onDataRange(from, b);
       } catch (e) {
         if (e.gone) return;
@@ -53,15 +81,29 @@ class Far extends pdfjsLib.PDFDataRangeTransport {
   }
   abort() {
     this.left = true;
+    if (this.flow) this.flow.heard.delete(this.take);
   }
 }
-async function far(url, more) {
+async function far({ url, flow = null }, more) {
   for (let i = 0; ; i++) {
     try {
-      const [first, r] = await piece(url, 0, PIECE);
-      const length = +(r.headers.get('Content-Range') || '').split('/')[1];
-      if (r.status !== 206 || !length) return pdfjsLib.getDocument({ data: r.status === 206 ? (await piece(url, 0, 1e10))[0] : first, ...DOC_OPTS, ...more }).promise; // (all of it came)
-      return pdfjsLib.getDocument({ range: new Far(url, length, first), length, rangeChunkSize: PIECE, disableStream: true, ...DOC_OPTS, ...more }).promise;
+      // (its end; and its beginning, if that isn't here by now)
+      const [[last, r], head] = await Promise.all([piece(url, 3 * PIECE), flow && flow.got ? null : piece(url, 0, PIECE)]);
+      const m = /bytes (\d+)-(\d+)\/(\d+)/.exec(r.headers.get('Content-Range') || '');
+      const length = m ? +m[3] : 0;
+      if (!length || +m[2] !== length - 1 || last.length !== length - +m[1]) throw new Error('pages: no end');
+      const end = { from: +m[1], bytes: last };
+      // (what has come in up to now, in one piece: from here on, nothing happens in between)
+      let first = head ? head[0] : new Uint8Array(0);
+      if (flow && flow.got > first.length) {
+        first = new Uint8Array(flow.got);
+        let at = 0;
+        for (const p of flow.parts) {
+          first.set(p, at);
+          at += p.length;
+        }
+      }
+      return pdfjsLib.getDocument({ range: new Far(url, length, first, end, flow), length, rangeChunkSize: PIECE, disableStream: !flow, ...DOC_OPTS, ...more }).promise;
     } catch (e) {
       if (e.gone || i > 5) throw e;
       await later(i);
@@ -71,7 +113,7 @@ async function far(url, more) {
 
 export async function openPdf(bytes, more = {}) {
   // (Gus的书桌: a book that isn't all here yet is read from the site, the pieces that are asked for only)
-  if (bytes && bytes.url) return far(bytes.url, more);
+  if (bytes && bytes.url) return far(bytes, more);
   // pdf.js transfers (detaches) the buffer it is given, so hand it a copy.
   const data = bytes instanceof Uint8Array ? bytes.slice() : new Uint8Array(bytes.slice(0));
   const task = pdfjsLib.getDocument({ data, ...DOC_OPTS, ...more });

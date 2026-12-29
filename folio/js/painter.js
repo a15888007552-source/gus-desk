@@ -8,6 +8,7 @@ const LARGE = 150e6; // (it has the file in memory once more)
 export class Painter {
   /** One for this book, or null. */
   static async hire(file, meta) {
+    if (file.url) return null; // (Gus的书桌: not all here yet: one reader fetches its pieces, not two)
     if (!PAINTS_ITSELF || file.size > LARGE || typeof OffscreenCanvas === 'undefined') return null;
     let painter = null;
     try {
