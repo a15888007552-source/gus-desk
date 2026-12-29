@@ -16,16 +16,63 @@ export const goHome = () => {
   setTimeout(() => (location.href = new URL('../../#/m/' + mood, import.meta.url)), 260);
 };
 
-const get = async (f, as) => {
-  const r = await fetch(at(f) + '?' + EDITION);
-  if (!r.ok) throw new Error(f + ' ' + r.status);
-  return r[as]();
+const nap = (n) => new Promise((r) => { setTimeout(r, Math.min(6000, 500 * 2 ** n)); addEventListener('online', r, { once: true }); });
+const answer = (r, f) => { if (!r.ok) throw Object.assign(new Error(f + ' ' + r.status), { gone: r.status === 404 }); return r; };
+/** Asks again until it is here, `times` at most; what the site doesn't have (404) is not asked for twice. */
+const get = async (f, as, times = Infinity) => {
+  for (let i = 0; ; i++) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 20000 * (i + 1));
+    try {
+      return await answer(await fetch(at(f) + '?' + EDITION, { signal: c.signal }), f)[as]();
+    } catch (e) {
+      if (e.gone || i + 1 >= times) throw e;
+    } finally {
+      clearTimeout(t);
+    }
+    await nap(i);
+  }
 };
+const whole = async (b) => !!b && b.size > 1000 && (await b.slice(-1100).text()).includes('%%EOF');
+/** The pages: a broken line is taken up where it broke; what came is kept only when it is all there. */
+async function pages(show) {
+  const f = BOOK + '.pdf';
+  let parts = [], got = 0, tag = '';
+  for (let i = 0; ; i++) {
+    const c = new AbortController(), had = got;
+    let t = 0;
+    const alive = () => { clearTimeout(t); t = setTimeout(() => c.abort(), 15000); };
+    alive();
+    try {
+      const r = answer(await fetch(at(f) + '?' + EDITION, { signal: c.signal, headers: got ? { Range: `bytes=${got}-`, ...(tag ? { 'If-Range': tag } : {}) } : {} }), f);
+      if (r.status !== 206) { parts = []; got = 0; }
+      const e = r.headers.get('ETag') || '';
+      tag = e.startsWith('W/') ? '' : e;
+      const tot = got + (+r.headers.get('Content-Length') || 0);
+      for (const rd = r.body.getReader(); ;) {
+        const { done, value } = await rd.read();
+        if (done) break;
+        alive();
+        parts.push(value); got += value.length;
+        if (tot > 1800000) show(Math.min(99, Math.round((got / tot) * 100)));
+      }
+      const b = new Blob(parts, { type: 'application/pdf' });
+      if (await whole(b)) return b;
+      parts = []; got = 0;
+    } catch (e) {
+      if (e.gone) throw e;
+      if (/ 416$/.test(e.message)) { parts = []; got = 0; }
+      if (got > had) i = -1; // (it moves on: no long waits)
+    } finally {
+      clearTimeout(t);
+    }
+    await nap(Math.max(0, i));
+  }
+}
 
 /** Its text was set anew on the site: place, ribbons and typed notes go to the pages their words are on now. */
 async function moveOn(old, m) {
   if (!old.pages || old.pages === m.pages) return;
-  const W = await get(BOOK + '.was.json', 'json').catch(() => []);
+  const W = await get(BOOK + '.was.json', 'json', 3).catch((e) => { if (e.gone) return []; throw e; }); // (not here for now: the book stays as it is till next time)
   const T = (Array.isArray(W) ? W : W[old.pages]) || []; // (one table, or one for each earlier edition by its number of pages)
   const to = (p) => Math.min(m.pages, Math.max(1, (T.length === old.pages && T[p - 1]) || Math.round((p / old.pages) * m.pages)));
   const leaf = (s) => Math.floor(to(Math.max(1, 2 * s)) / 2);
@@ -43,14 +90,14 @@ export async function library() {
   const old = (await store.listBooks()).find((m) => m.id === ID);
   if (!old || ((old.gus !== EDITION || old.stub) && !old.userFile && !(Math.floor(old.gus) === Math.floor(EDITION) && (await drawnIn())))) {
     try {
-      const [{ meta }, cover] = await Promise.all([get(BOOK + '.json', 'json'), get(BOOK + '.jpg', 'blob')]);
+      const [{ meta }, cover] = await Promise.all([get(BOOK + '.json', 'json', old ? 2 : Infinity), get(BOOK + '.jpg', 'blob', old ? 2 : Infinity)]);
       const m = { ...meta, id: ID, gus: EDITION, addedAt: Date.now() };
       delete m.stub;
       if (old) for (const k of ['openedAt', 'spread', 'side', 'bookmarks', 'flagNames']) if (old[k]) m[k] = old[k];
       if (old) await moveOn(old, m);
       await store.addBook(m, new Blob([]), cover);
     } catch (e) {
-      if (!old) throw e;
+      if (!old) { if (e.gone) return goHome(), new Promise(() => {}); throw e; }
     }
   }
   const all = (await store.listBooks()).filter((m) => m.id === ID);
@@ -73,41 +120,28 @@ let text = null;
 async function bring() {
   const has = (await store.getMade(ID)) || {};
   let { blob } = has;
-  if (!blob || !blob.size) {
+  if (!(await whole(blob))) {
     const tip = document.getElementById('toast');
     const showWait = (msg) => { if (tip) { tip.querySelector('span').textContent = msg; tip.classList.add('show'); } };
     const t0 = setTimeout(() => showWait('正在取书页…'), 350);
     try {
-      const r = await fetch(at(BOOK + '.pdf') + '?' + EDITION);
-      if (!r.ok) throw new Error(BOOK + '.pdf ' + r.status);
-      const tot = +r.headers.get('Content-Length') || 0;
-      if (r.body && tot > 1800000) {
-        const rd = r.body.getReader(), chunks = []; let got = 0;
-        for (;;) {
-          const { done, value } = await rd.read();
-          if (done) break;
-          chunks.push(value); got += value.length;
-          showWait(`正在取书页 ${Math.min(99, Math.round((got / tot) * 100))}%`);
-        }
-        blob = new Blob(chunks, { type: 'application/pdf' });
-      } else {
-        blob = await r.blob();
-      }
+      blob = await pages((n) => showWait(`正在取书页 ${n}%`));
     } finally {
       clearTimeout(t0);
       if (tip) tip.classList.remove('show');
     }
-    await store.putFile(ID, blob);
+    try { await store.putFile(ID, blob); } catch (e) { console.warn('keep', e); return blob; } // (no room: read it all the same)
   }
   if (!has.src || !has.map?.places?.length) (async () => {
-    const [map, epub] = await Promise.all([get(BOOK + '.map.json', 'json'), get(BOOK + '.epub', 'blob')]);
+    const [map, epub] = await Promise.all([get(BOOK + '.map.json', 'json', 4), get(BOOK + '.epub', 'blob', 4)]);
     if (map?.places) await store.putFile(ID, blob, { src: epub, srcName: BOOK + '.epub', map: { places: list(map.places), lines: map.lines.map(list) } });
   })().catch(() => {});
+  return blob;
 }
 /** Its file, once it is here. */
 export const fileOf = async (id) => {
-  await (text || 0);
-  return store.getFile(id);
+  const b = await (text || 0);
+  return (await store.getFile(id).catch(() => null)) || b;
 };
 
 /** A book whose text isn't here yet: yours is put between its boards. */

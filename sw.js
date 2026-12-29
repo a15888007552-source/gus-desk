@@ -6,8 +6,47 @@ const CACHE = 'gusdesk-ui-v2';
 
 const IMMUTABLE_RE = /\/(?:icon[^/]*\.(?:svg|png)|poem\/(?:[^/]+\.(?:webp|png)|fang\/.+\.woff2)|fonts\/song\/[^/]+\.woff2|manifest\.webmanifest|mood\/[^/]+\.webp|covers\/(?:[^/]+-r\.webp|[^/]+\.svg)|fonts\/[^/]+\.(?:woff2|css)|folio\/(?:fonts|assets\/ui|assets\/bindings|assets\/book|assets\/gus-song\.woff2|icons)\/.*)$/i;
 const SKIP_RE = /\.(?:pdf|epub|map\.json)(?:\?|$)/i;
-const POEM_RE = /\/(?:poem\/.+\.(?:js|css|json)|js\/moods\.js|fonts\/fonts\.css|folio\/books\/\w+\.epub)$/;
+const POEM_RE = /^(?:poem\/.+\.(?:js|css|json)|js\/[\w-]+\.js|[\w-]+\.css|fonts\/fonts\.css|folio\/books\/\w+\.epub)$/;
 const CODE_RE = /(?:\.(?:html|js|mjs|css)|preload\.json)(?:\?|$)|\/$/i;
+
+const HOME = new URL('./', self.registration.scope).href;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// 取一个文件：握手断了、或 8 秒没有回音，就再试两次
+async function net(input, init = {}) {
+  for (let i = 0; ; i++) {
+    const c = new AbortController();
+    const t = setTimeout(() => c.abort(), 8000);
+    try {
+      return await fetch(input, { ...init, signal: c.signal });
+    } catch (e) {
+      if (i > 1 || !self.navigator.onLine) throw e;
+    } finally {
+      clearTimeout(t);
+    }
+    await sleep(400 * (i + 1));
+  }
+}
+// 存不进去（空间不够等）不影响这次打开
+const keep = (event, cache, key, res) => {
+  if (res && res.ok) event.waitUntil(cache.put(key, res.clone()).catch(() => {}));
+  return res;
+};
+const others = async (cache, href) => (await cache.keys(href, { ignoreSearch: true })).filter((r) => r.url !== href);
+
+// 读诗页：新页面要用的脚本和样式都取齐了才换上，不会新旧掺着用
+async function renew(cache, res) {
+  const t = await res.clone().text();
+  const uses = [...t.matchAll(/(?:src|href)="([^"]+\?v=\d+)"/g)].map((m) => new URL(m[1], HOME + 'poem/').href);
+  await Promise.all(uses.map(async (u) => {
+    if (await cache.match(u)) return;
+    const r = await net(u, { cache: 'no-cache' });
+    if (!r.ok) throw Error(u);
+    await cache.put(u, r);
+  }));
+  await cache.put(HOME + 'poem/', res);
+  for (const u of uses) if (u.startsWith(HOME + 'poem/')) for (const r of await others(cache, u)) await cache.delete(r);
+}
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -27,25 +66,37 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // 诗集：页面先从本机直接打开，后台再取新的；带版次的脚本、分行表、正文存过就不再等网络
-  const page = /\/poem\/(?:index\.html)?$/.test(url.pathname);
-  if (page || (url.searchParams.has('v') && POEM_RE.test(url.pathname))) {
-    const key = page ? new URL('./poem/', self.registration.scope).href : url.href;
-    const pull = async (cache) => {
-      const res = await fetch(url.href, page ? { cache: 'no-cache' } : {});
-      if (res && res.ok) {
-        const copy = res.clone();
-        if (!page) await cache.delete(key, { ignoreSearch: true });
-        await cache.put(key, copy);
-      }
-      return res;
-    };
+  const rel = url.href.startsWith(HOME) ? url.pathname.slice(new URL(HOME).pathname.length) : url.pathname;
+
+  // 读诗页：先从本机直接打开，后台再取新的
+  if (/^poem\/(?:index\.html)?$/.test(rel)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const hit = await cache.match(key);
-      if (!hit) return pull(cache);
-      if (page) event.waitUntil(pull(cache).catch(() => {}));
-      return hit;
+      const fresh = () => net(HOME + 'poem/', { cache: 'no-cache' });
+      const hit = await cache.match(HOME + 'poem/');
+      if (hit) {
+        event.waitUntil(fresh().then((r) => r.ok && renew(cache, r)).catch(() => {}));
+        return hit;
+      }
+      const res = await fresh();
+      if (res.ok) event.waitUntil(renew(cache, res.clone()).catch(() => {}));
+      return res;
+    })());
+    return;
+  }
+  // 带版次的脚本、样式、分行表、诗集正文：存过就不再等网络
+  if (url.searchParams.has('v') && POEM_RE.test(rel)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(url.href);
+      if (hit) {
+        // 首页的脚本样式在后台顺手核对一遍，忘了改版次也只旧一次
+        if (/^(?:js\/|[\w-]+\.css$)/.test(rel)) event.waitUntil(net(url.href).then((r) => r.ok && cache.put(url.href, r)).catch(() => {}));
+        return hit;
+      }
+      const res = await net(url.href);
+      if (res.ok && (!rel.startsWith('poem/') || rel.endsWith('.json'))) event.waitUntil(others(cache, url.href).then((a) => Promise.all(a.map((r) => cache.delete(r)))).catch(() => {}));
+      return keep(event, cache, url.href, res);
     })());
     return;
   }
@@ -61,17 +112,15 @@ self.addEventListener('fetch', (event) => {
         if (hit) {
           event.waitUntil(
             fetch(req).then((res) => {
-              if (res && res.ok) cache.put(req, res.clone());
+              if (res && res.ok) return cache.put(req, res);
             }).catch(() => {})
           );
           return hit;
         }
         try {
-          const res = await fetch(req);
-          if (res && res.ok) cache.put(req, res.clone());
-          return res;
+          return keep(event, cache, req, await net(req));
         } catch (err) {
-          return hit || Response.error();
+          return Response.error();
         }
       })
     );
@@ -82,10 +131,15 @@ self.addEventListener('fetch', (event) => {
   if (CODE_RE.test(url.pathname)) {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
+        const go = net(req).then((res) => keep(event, cache, req, res));
+        // 首页：网慢过 1.5 秒就先开本机存的那份，新的照样存好
+        const old = req.mode === 'navigate' && /^(?:index\.html)?$/.test(rel) && await cache.match(req);
+        if (old) {
+          event.waitUntil(go.catch(() => {}));
+          return Promise.race([go.catch(() => old), sleep(1500).then(() => old)]);
+        }
         try {
-          const res = await fetch(req);
-          if (res && res.ok) cache.put(req, res.clone());
-          return res;
+          return await go;
         } catch {
           return (await cache.match(req)) || Response.error();
         }

@@ -130,7 +130,7 @@ addEventListener('DOMContentLoaded',route);
 // 持久化 12 种情绪颜色表，供下次首帧零闪色恢复；空闲时分波预缓存全站颜色/图标/情绪画/圆封面/版画/书台贴图
 (()=>{
  try{Store.L.set('palette',Object.fromEntries(MOODS.map(m=>[m.k,[m.f,m.t]])))}catch{}
- if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./sw.js?v=20').catch(()=>{});
+ if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./sw.js?v=21').catch(()=>{});
  if(navigator.connection?.saveData)return;
  const done=new Set,q=[];let on=0;
  const go=()=>{while(on<3&&q.length){const u=q.shift();on++;fetch(u,{priority:'low'}).then(r=>{const k=r.clone();if(r.ok&&typeof caches!=='undefined'&&(!/^folio\/books\//.test(u)||/\?v=/.test(u))&&!(u==='poem/'&&navigator.serviceWorker?.controller))caches.open('gusdesk-ui-v2').then(c=>c.put(u,k)).catch(()=>{});return r.blob()}).catch(()=>{}).finally(()=>{on--;go()})}};
@@ -143,7 +143,7 @@ addEventListener('DOMContentLoaded',route);
   ['baofali','bianxing','chahua','honghei','huoluan'].forEach(k=>add(`covers/${k}.svg`));
   MOODS.forEach(m=>add(`mood/${m.k}_b.webp?2`));
   // 诗集：读诗页本身，再是六本的诗名字体、分行表和正文，点进去就不用等网络
-  add('poem/');add('poem/moon.webp');fetch('poem/',{priority:'low'}).then(r=>r.text()).then(t=>{for(const m of t.matchAll(/(?:src|href)="([^"]+\?v=\d+)"/g))add(new URL(m[1],new URL('poem/',location.href)).href.slice(new URL('.',location.href).href.length));go()}).catch(()=>{});
+  add('./');add('poem/');add('poem/moon.webp');fetch('poem/',{priority:'low'}).then(r=>r.text()).then(t=>{for(const m of t.matchAll(/(?:src|href)="([^"]+\?v=\d+)"/g))add(new URL(m[1],new URL('poem/',location.href)).href.slice(new URL('.',location.href).href.length));go()}).catch(()=>{});
   Object.keys(POEMS).forEach(i=>PRE(i).forEach(x=>add(x[0])));
   // 第二波：Folio 界面图标/贴图/字体、12 情绪主圆画、13 张名画圆封面
   ['bindings','boards','faces','lights','papers','skins','tray'].forEach(k=>add(`folio/assets/ui/${k}.webp`));
@@ -151,7 +151,7 @@ addEventListener('DOMContentLoaded',route);
   MOODS.forEach(m=>add(`mood/${m.k}.webp?2`));
   BOOKS.forEach(b=>{const img=roundImg(b.id);if(img)add(`covers/${img}-r.webp`)});
   ring();
-  fetch('folio/preload.json?3',{priority:'low'}).then(r=>r.json()).then(a=>{a.forEach(x=>add('folio/'+x));go()}).catch(()=>{});
+  fetch('folio/preload.json?4',{priority:'low'}).then(r=>r.json()).then(a=>{a.forEach(x=>add('folio/'+x));go()}).catch(()=>{});
   go();
  };
  const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:2200}):setTimeout(fn,900);
