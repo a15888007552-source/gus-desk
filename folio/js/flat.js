@@ -6,20 +6,50 @@ import { renderPageToCanvas } from './pdfdoc.js';
 import * as store from './store.js';
 
 const KEY = 'gusdesk.flat';
-const PAPER = '#efe7d6';
+const PAPER = '#eadfc8';
 const INK = '#2b2620';
 const css = `
-#flat{position:fixed;inset:0;z-index:60;background:${PAPER};display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .28s ease;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#flat{position:fixed;inset:0;z-index:25;background:${PAPER};display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .28s ease;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 #flat.on{opacity:1}
 #flat.still{cursor:none}
-#flat .sp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .16s ease}
+#flat .sp{position:absolute;inset:0;background:var(--lamp),var(--fall),var(--grain) 0 0/160px 160px,var(--cloud) center/100% 100% no-repeat,${PAPER};display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .16s ease}
 #flat .sp.on{opacity:1}
 #flat .pg{position:relative;flex:none;overflow:visible}
-#flat canvas{width:100%;height:100%;display:block}
-#flat-out{position:absolute;left:16px;top:16px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:${INK};background:rgba(43,38,32,.07);opacity:0;transition:opacity .3s ease;z-index:2}
-#flat:not(.still) #flat-out{opacity:1}
-#flat-out svg{width:24px;height:24px}
+#flat canvas{width:100%;height:100%;display:block;mix-blend-mode:multiply}
+#flat .rb{position:absolute;left:16px;top:16px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:${INK};background:rgba(43,38,32,.07);opacity:0;transition:opacity .3s ease;z-index:2;border:0;padding:0}
+#flat #flat-type{left:auto;right:16px}
+#flat:not(.still) .rb{opacity:1}
+#flat.still .rb{pointer-events:none}
+#flat .rb svg{width:24px;height:24px}
+#flat{--lamp:radial-gradient(130% 80% at 28% 12%,rgba(255,247,226,.5),rgba(255,247,226,0) 62%);--fall:linear-gradient(168deg,rgba(96,66,24,0) 45%,rgba(96,66,24,.1))}
 `;
+
+/** The paper's grain (small, laid side by side) and its cloudiness (a few soft patches over the whole sheet). */
+function paper() {
+  const made = (n, fn) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = n;
+    const x = c.getContext('2d');
+    const d = x.createImageData(n, n);
+    let seed = n * 7919 + 13;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    for (let i = 0; i < n * n; i++) fn(d.data, i * 4, rnd);
+    x.putImageData(d, 0, 0);
+    return `url(${c.toDataURL()})`;
+  };
+  // (fibres: most of the sheet untouched, here and there a little darker or lighter)
+  const grain = made(320, (d, k, rnd) => {
+    const v = rnd() + rnd() + rnd() - 1.5; // (bell-shaped)
+    const dark = v < 0;
+    d[k] = dark ? 92 : 255; d[k + 1] = dark ? 66 : 250; d[k + 2] = dark ? 30 : 236;
+    d[k + 3] = Math.min(255, Math.abs(v) * (dark ? 30 : 26));
+  });
+  const cloud = made(14, (d, k, rnd) => {
+    d[k] = 104; d[k + 1] = 78; d[k + 2] = 40;
+    d[k + 3] = rnd() * 8;
+  });
+  return { grain, cloud };
+}
 
 export function mount(app) {
   const style = document.createElement('style');
@@ -42,12 +72,41 @@ export function mount(app) {
   let turn = 0;
   let rest = 0;
   let seen = null; // the document it was last shown for
+  let pulp = null;
+  let lay = 0;
+  // On a phone a page set for a book is close print. Once per book, when all of it is here, it is set anew with larger
+  // letters and more room between the lines (what the 排版 panel does); whoever has chosen for themself is left alone.
+  const SET = 'gusdesk.flat.set';
+  let setting = false;
+  const roomy = async () => {
+    if (setting || !el || two || innerWidth > 600 || typeof app.resetText !== 'function') return;
+    const m = r().meta;
+    const c = (m && m.text && m.text.choice) || null;
+    if (!c || c.size != null || c.lead != null) return;
+    let done = {};
+    try { done = JSON.parse(localStorage.getItem(SET) || '{}') || {}; } catch {}
+    if (done[m.id]) return;
+    setting = true;
+    try {
+      const has = await store.getMade(m.id);
+      if (!el || !has || !has.src || !has.map || !has.blob || has.blob.size < 1000) return;
+      done[m.id] = 1;
+      try { localStorage.setItem(SET, JSON.stringify(done)); } catch {}
+      clearTimeout(lay);
+      keep();
+      await app.resetText(m.id, { ...c, style: m.text.style, size: 6, lead: 2 });
+    } catch (e) {
+      console.warn('flat', e);
+    } finally {
+      setting = false;
+    }
+  };
   const kept = new Map(); // page → canvas, as large as it is shown now
   // One page on a narrow screen: the white around its text is left off, and the text goes from edge to edge, as in a
   // reader on a phone. `wide`: how much of the page's width its text takes (found on the pages as they come).
   let wide = 0.74;
   const mid = [0.5, 0.5]; // where the text stands on even and on odd pages
-  const EDGE = 0.9; // the text takes this much of the screen's width
+  const EDGE = 0.86; // the text takes this much of the screen's width
 
   const first = () => {
     for (let s = 0; s < 4; s++) {
@@ -99,21 +158,12 @@ export function mount(app) {
   const paint = (n) => {
     if (!kept.has(n)) {
       const k = Math.min(3, Math.max(1, devicePixelRatio || 1), 4096 / box.h);
-      // (its ink on this paper: the page as pdf.js paints it is white)
+      // (the page as pdf.js paints it is white: laid on the paper, only its ink stays, see the css)
       const onPaper = (c) => {
         if (!c) return null;
         const ink = inkOf(c);
-        const o = document.createElement('canvas');
-        o.ink = ink;
-        o.width = c.width;
-        o.height = c.height;
-        const x = o.getContext('2d');
-        x.fillStyle = PAPER;
-        x.fillRect(0, 0, o.width, o.height);
-        x.globalCompositeOperation = 'multiply';
-        x.drawImage(c, 0, 0);
-        c.width = c.height = 1;
-        return o;
+        c.ink = ink;
+        return c;
       };
       kept.set(n, renderPageToCanvas(r().doc, n, box.w * k, box.h * k).then(onPaper).catch(() => (kept.delete(n), null)));
       if (kept.size > 10) kept.delete(kept.keys().next().value);
@@ -145,7 +195,7 @@ export function mount(app) {
     for (const c of done) {
       const pg = document.createElement('div');
       pg.className = 'pg';
-      pg.style.cssText = `width:${box.w}px;height:${box.h}px` + (move ? `;transform:translateX(${move.toFixed(1)}px)` : '');
+      pg.style.cssText = `width:${box.w}px;height:${box.h}px` + (move ? `;left:${move.toFixed(1)}px` : '');
       if (c) pg.append(c);
       sp.append(pg);
     }
@@ -157,6 +207,8 @@ export function mount(app) {
       o.classList.remove('on');
       setTimeout(() => o.remove(), 200);
     }
+    clearTimeout(lay);
+    lay = setTimeout(() => el && keep(), 600); // (the book underneath follows)
     // (the ones to come, while this one is read)
     const next = pages[pages.length - 1] || at;
     for (const p of shown(Math.min(last(), next + 1))) if (p) paint(p);
@@ -175,7 +227,7 @@ export function mount(app) {
   };
 
   const keys = (e) => {
-    if (!el || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!el || e.metaKey || e.ctrlKey || e.altKey || (e.target.closest && e.target.closest('#panel'))) return;
     const k = e.key;
     const fwd = k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter';
     const back = k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace';
@@ -201,7 +253,7 @@ export function mount(app) {
     stir();
   };
   const lift = (e) => {
-    if (!down || e.target.closest('#flat-out')) return (down = null);
+    if (!down || e.target.closest('.rb')) return (down = null);
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     const { hid } = down;
     down = null;
@@ -237,7 +289,10 @@ export function mount(app) {
     mid[0] = mid[1] = 0.5;
     el = document.createElement('div');
     el.id = 'flat';
-    el.innerHTML = `<button type="button" id="flat-out" aria-label="回到书">${ICON.left}</button>`;
+    el.innerHTML = `<button type="button" class="rb" id="flat-out" aria-label="回到书">${ICON.left}</button><button type="button" class="rb" id="flat-type" aria-label="排版">${ICON.type}</button>`;
+    pulp ||= paper();
+    el.style.setProperty('--grain', pulp.grain);
+    el.style.setProperty('--cloud', pulp.cloud);
     document.body.append(el);
     measure();
     // (where it lies; while it is still opening or on its way: where it is going)
@@ -247,6 +302,7 @@ export function mount(app) {
     el.classList.add('on');
     stir();
     el.querySelector('#flat-out').addEventListener('click', () => leave());
+    el.querySelector('#flat-type').addEventListener('click', () => before.click());
     el.addEventListener('pointerdown', press);
     el.addEventListener('pointerup', lift);
     el.addEventListener('pointermove', stir);
@@ -255,14 +311,15 @@ export function mount(app) {
     addEventListener('resize', again);
     addEventListener('pagehide', keep);
   }
-  function leave(stay = false) {
+  function leave(stay = false, anew = false) {
     if (!el) return;
     if (!stay) try { localStorage.removeItem(KEY); } catch {}
-    keep();
+    if (!anew) keep(); // (set anew: its pages are other pages now, and the book knows its place itself)
     removeEventListener('keydown', keys, true);
     removeEventListener('resize', again);
     removeEventListener('pagehide', keep);
     clearTimeout(rest);
+    clearTimeout(lay);
     const gone = el;
     el = null;
     turn++;
@@ -273,9 +330,11 @@ export function mount(app) {
   btn.addEventListener('click', enter);
 
   // Whoever read this way last time reads this way again; and it goes when the book is closed or set anew.
+  let beat = 0;
   setInterval(() => {
+    if (++beat % 8 === 0) roomy();
     const open = r().isOpen && r().phase !== 'closing';
-    if (el && (!open || r().doc !== seen)) return open && r().doc ? (leave(true), (seen = null)) : leave(true);
+    if (el && (!open || r().doc !== seen)) return open && r().doc ? (leave(true, true), (seen = null)) : leave(true);
     if (!open) return (seen = null);
     if (el || !r().doc || seen === r().doc) return;
     seen = r().doc;
