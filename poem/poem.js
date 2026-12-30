@@ -13,14 +13,14 @@ const unzip=buf=>{const v=new DataView(buf),o={};let e=buf.byteLength-22;while(v
 const toss=async u=>{try{await(await caches.open('gusdesk-ui-v2')).delete(new URL(u,location.href).href)}catch{}};
 const get=async(u,k)=>{for(let i=0;;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000*(i+1));try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Object.assign(Error(u+' '+r.status),{gone:r.status===404});return await r[k]()}catch(e){if(e.gone)throw e;if(i===2)await toss(u)}finally{clearTimeout(t)}
  await new Promise(r=>{setTimeout(r,Math.min(6000,500*2**i));addEventListener('online',r,{once:true})})}};
-async function site(cut,buf){const z=unzip(buf),op=Object.keys(z).find(k=>/\.opf$/.test(k)),dir=op.replace(/[^/]*$/,''),x=new DOMParser().parseFromString(await z[op](),'application/xml'),q=t=>[...x.getElementsByTagNameNS('*',t)],it=Object.fromEntries(q('item').map(e=>[e.getAttribute('id'),e.getAttribute('href')]));
- const ta=document.createElement('textarea'),un=s=>{if(!s.includes('&'))return s;ta.innerHTML=s.replace(/</g,'&lt;');return ta.value},P=[];
- for(const h of await Promise.all(q('itemref').map(e=>z[dir+it[e.getAttribute('idref')]]())))for(const m of h.slice(h.indexOf('<body')).matchAll(/<(h[1-6]|p)\b[^>]*>([\s\S]*?)<\/\1>/g))P.push(un(m[2].replace(/<[^>]+>/g,'')).replace(/\s+/g,' ').trim());
+async function site(cut,buf){const P=cut.P||[];if(!cut.P){const z=unzip(buf),op=Object.keys(z).find(k=>/\.opf$/.test(k)),dir=op.replace(/[^/]*$/,''),x=new DOMParser().parseFromString(await z[op](),'application/xml'),q=t=>[...x.getElementsByTagNameNS('*',t)],it=Object.fromEntries(q('item').map(e=>[e.getAttribute('id'),e.getAttribute('href')]));
+ const ta=document.createElement('textarea'),un=s=>{if(!s.includes('&'))return s;ta.innerHTML=s.replace(/</g,'&lt;');return ta.value};
+ for(const h of await Promise.all(q('itemref').map(e=>z[dir+it[e.getAttribute('idref')]]())))for(const m of h.slice(h.indexOf('<body')).matchAll(/<(h[1-6]|p)\b[^>]*>([\s\S]*?)<\/\1>/g))P.push(un(m[2].replace(/<[^>]+>/g,'')).replace(/\s+/g,' ').trim())}
  // 书换过版，行号就不作数了：退回翻页书
  if(P.length!==cut.n||P.reduce((a,s)=>a+s.length,0)!==cut.c)throw Error('cut '+P.length);
  const MK=/\[(\*+|\d{1,3})\]|[①-⑳]/g,en=l=>l.replace(/\s*([，；：！？])\s*/g,(m,c)=>',;:!?'['，；：！？'.indexOf(c)]+' ').replace(/([a-z])'([A-Z]?[a-z])/g,'$1’$2').trim();
  const secs=(S,o)=>S.map(s=>({...(s.h?{h:s.h}:{}),l:s.l.flatMap(([a,n])=>Array.from({length:n},(_,j)=>{const i=a+j,k=s.k?.[i],f=s.x?.[i];let t=P[i];if(f)for(const[p,d,c]of[...f].reverse())t=t.slice(0,p)+(c==='\n'?c:c?`\ue000${c}\ue001`:'')+t.slice(p+d);else{let c=0;t=t.replace(MK,()=>{const v=k?.[c++];return v?`\ue000${v}\ue001`:''})}return o?en(t):t}).flatMap(t=>t.split('\n')))}));
- return cut.g.map(G=>({...G,p:G.p.map(e=>({...e,s:secs(e.s),...(e.o?{o:secs(e.o,1)}:{}),...(e.n?{n:Object.fromEntries(Object.entries(e.n).map(([k,[a,n]])=>[k,P.slice(a,a+n).join('\n').replace(MK,'').trim()]))}:{})}))}))}
+ return cut.g.map(G=>({...G,p:G.p.map(e=>({...e,s:secs(e.s),...(e.o?{o:secs(e.o,1)}:{}),...(e.n?{n:Object.fromEntries(Object.entries(e.n).map(([k,[a,n,s,e]])=>[k,P.slice(a,a+n).join('\n').slice(s||0,e||undefined).replace(MK,'').trim()]))}:{})}))}))}
 // 还没开出来的时候也能退回去
 // 重活（拆正文、启用整套字体、墨粉图）等开场动画走完再做；点了诗就立刻做
 let settle;const calm=new Promise(r=>settle=()=>{r();window.FON=1;document.querySelectorAll('link[data-f]').forEach(l=>{if(l.ok)l.media='all'})});
