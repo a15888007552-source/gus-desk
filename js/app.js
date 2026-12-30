@@ -137,7 +137,9 @@ addEventListener('DOMContentLoaded',route);
  const add=u=>{if(u&&!done.has(u)){done.add(u);q.push(u)}};
  const ed=i=>5+(globalThis.BOOKREV?.[i]||0)/100;
  const ring=()=>{document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`folio/books/${i}.json?${ed(i)}`);add(`folio/books/${i}.jpg?${ed(i)}`)}});go()};
- const warm=()=>{
+ const warm=async()=>{
+  // 最先：阅读页那一套程序（约 1 MB）。线路慢的时候，点进书要等的就是它，所以排在所有图片前面
+  try{const a=await(await fetch('folio/preload.json?5',{priority:'low'})).json();['folio/css/app.css','folio/css/desk.css','folio/fonts/folio-serif.woff2','folio/assets/gus-song.woff2'].forEach(add);a.forEach(x=>add('folio/'+x));go()}catch(e){}
   // 第一波：图标、版画 SVG、12 情绪底图（合计约 650 KB）
   ['icon.svg','icon-180.png','manifest.webmanifest'].forEach(add);
   ['baofali','bianxing','chahua','honghei','huoluan'].forEach(k=>add(`covers/${k}.svg`));
@@ -151,7 +153,6 @@ addEventListener('DOMContentLoaded',route);
   MOODS.forEach(m=>add(`mood/${m.k}.webp?2`));
   BOOKS.forEach(b=>{const img=roundImg(b.id);if(img)add(`covers/${img}-r.webp`)});
   ring();
-  fetch('folio/preload.json?4',{priority:'low'}).then(r=>r.json()).then(a=>{a.forEach(x=>add('folio/'+x));go()}).catch(()=>{});
   go();
  };
  const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:2200}):setTimeout(fn,900);
