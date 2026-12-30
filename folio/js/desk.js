@@ -4,12 +4,34 @@ import * as store from './store.js';
 import { importFiles } from './library.js';
 import { movedNotes } from './notes.js';
 import '../../js/rev.js';
+import { WALLS } from './palette.js';
 
 const BOOK = (new URLSearchParams(location.search).get('b') || '').replace(/[^a-z0-9]/g, '');
 const ID = 'gus-' + BOOK;
 const EDITION = 5 + (globalThis.BOOKREV?.[BOOK] || 0) / 100; // higher: the books that came with the site are fetched anew (marks and places stay)
 const at = (f) => new URL('../books/' + f, import.meta.url);
 let mood = 'ai';
+// 每种情绪一间屋：墙刷首页那种情绪的底色，光也跟着换（炉火、晴窗、雨窗）。自己在面板里点过光的人，光照他点的
+const ROOMS = {
+  ai: ['#E8BDB0', '#6E1A2A', 'fire'], xue: ['#EBD28F', '#7A2350', 'sun'], nu: ['#9A3A28', '#FBE6D2', 'fire'], nian: ['#DC9C6E', '#4A2010', 'fire'],
+  hao: ['#BB873A', '#241004', 'sun'], yu: ['#214439', '#F3C9AE', 'fire'], ju: ['#82843F', '#170A1E', 'rain'], jing: ['#BCC9B6', '#26352F', 'sun'],
+  you: ['#A9C9D3', '#123A5C', 'sun'], gu: ['#3A586A', '#F0E2BF', 'rain'], chou: ['#53446C', '#F3D3D6', 'rain'], mi: ['#B6B0C8', '#34324F', 'sun'],
+};
+const wallOf = (k) => { const r = ROOMS[k]; if (r) [WALLS[0].bg, WALLS[0].fg] = r; return r; };
+try { wallOf(sessionStorage.getItem('gusdesk.mood.' + BOOK) || JSON.parse(localStorage.getItem('gusdesk:at') || 'null')); } catch {}
+function room(app) {
+  const r = wallOf(mood);
+  if (!r) return;
+  try { sessionStorage.setItem('gusdesk.mood.' + BOOK, mood); } catch {}
+  if (app.theme === 'light') app.setTheme(null, true);
+  let own = false;
+  try { own = !!localStorage.getItem('gusdesk.light.own'); } catch {}
+  const L = app.lighting;
+  if (own || !L || L.store.room === r[2]) return;
+  L.setChoice(r[2]);
+  L.toggle(r[2], true);
+  app.ui.syncLight(L);
+}
 let size = 0;
 let far = 0; // when the reader last asked for a book that isn't all here
 // the file as it comes in (pages): pdfdoc.js reads along, so what is being fetched to be kept is also what is read
@@ -185,6 +207,7 @@ export async function take(app, files) {
 
 /** Shown once the book stands there in its light, not piece by piece. */
 export function rise(app) {
+  room(app);
   import('./flat.js?v=3').then((m) => m.mount(app)).catch((e) => console.warn('flat', e));
   document.getElementById('home-btn').addEventListener('click', goHome);
   window.addEventListener('keydown', (e) => {

@@ -37,6 +37,7 @@ export class RoomUI {
       if (!b) return;
       const id = b.dataset.light;
       const out = L().isOn(id) && L().choice === id;
+      try { localStorage.setItem('gusdesk.light.own', '1'); } catch {}
       L().setChoice(id);
       if (LIGHTS[id].timer) {
         if (out) L().snuffCandle();
