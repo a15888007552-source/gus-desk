@@ -3,6 +3,7 @@
 const $=s=>document.querySelector(s),B=document.body,R0=document.documentElement.style,TAU=Math.PI*2;
 const rays=$('#rays'),page=$('#page'),moon=$('#moon'),nameB=$('#name b'),nameE=$('#name'),poem=$('#poem'),note=$('#note'),home=$('#home'),dot=$('#dot'),ecl=$('#ecl'),gro=$('#gro');
 const ID=new URLSearchParams(location.search).get('b')||'',L={get(k,d){try{const v=localStorage.getItem('gusdesk:'+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('gusdesk:'+k,JSON.stringify(v))}catch{}}};
+let rnd=false;try{const r=sessionStorage.getItem('gusdesk:rand'),[,a,b]=location.hash.split('/');sessionStorage.removeItem('gusdesk:rand');rnd=r===`${ID}/${+a}/${+b}`}catch{}
 const desk=()=>fade(()=>location.href='../#/'+(own||POEMS[ID]?'b/'+ID:'')),own=L.get('own',{})[ID];
 const rec=own&&await new Promise(ok=>{setTimeout(ok,6000);const q=indexedDB.open('gusdesk',1);q.onupgradeneeded=()=>{q.result.createObjectStore('book');q.result.createObjectStore('blob')};q.onerror=()=>ok();q.onsuccess=()=>{const t=q.result.transaction('book').objectStore('book').get(ID);t.onsuccess=()=>ok(t.result);t.onerror=()=>ok()}});
 // 站里公开的诗集：cut/ 只记哪几行是哪首、哪里空节，字从书的 epub 里现取
@@ -18,7 +19,7 @@ async function site(cut,buf){const z=unzip(buf),op=Object.keys(z).find(k=>/\.opf
  // 书换过版，行号就不作数了：退回翻页书
  if(P.length!==cut.n||P.reduce((a,s)=>a+s.length,0)!==cut.c)throw Error('cut '+P.length);
  const MK=/\[(\*+|\d{1,3})\]|[①-⑳]/g,en=l=>l.replace(/\s*([，；：！？])\s*/g,(m,c)=>',;:!?'['，；：！？'.indexOf(c)]+' ').replace(/([a-z])'([A-Z]?[a-z])/g,'$1’$2').trim();
- const secs=(S,o)=>S.map(s=>({...(s.h?{h:s.h}:{}),l:s.l.flatMap(([a,n])=>Array.from({length:n},(_,j)=>{const i=a+j,k=s.k?.[i],f=s.x?.[i];let t=P[i];if(f)for(const[p,d,c]of[...f].reverse())t=t.slice(0,p)+(c?`\ue000${c}\ue001`:'')+t.slice(p+d);else{let c=0;t=t.replace(MK,()=>{const v=k?.[c++];return v?`\ue000${v}\ue001`:''})}return o?en(t):t}))}));
+ const secs=(S,o)=>S.map(s=>({...(s.h?{h:s.h}:{}),l:s.l.flatMap(([a,n])=>Array.from({length:n},(_,j)=>{const i=a+j,k=s.k?.[i],f=s.x?.[i];let t=P[i];if(f)for(const[p,d,c]of[...f].reverse())t=t.slice(0,p)+(c==='\n'?c:c?`\ue000${c}\ue001`:'')+t.slice(p+d);else{let c=0;t=t.replace(MK,()=>{const v=k?.[c++];return v?`\ue000${v}\ue001`:''})}return o?en(t):t}).flatMap(t=>t.split('\n')))}));
  return cut.g.map(G=>({...G,p:G.p.map(e=>({...e,s:secs(e.s),...(e.o?{o:secs(e.o,1)}:{}),...(e.n?{n:Object.fromEntries(Object.entries(e.n).map(([k,[a,n]])=>[k,P.slice(a,a+n).join('\n').replace(MK,'').trim()]))}:{})}))}))}
 // 还没开出来的时候也能退回去
 // 重活（拆正文、启用整套字体、墨粉图）等开场动画走完再做；点了诗就立刻做
@@ -129,7 +130,7 @@ function compose(){const q=list()[p],s=cut.sc[sc],h=hash(q.t+p),many=cut.sc.leng
  const line=l=>{const x=l.x.replace(/([，。；：！？、…—]+)((?:\ue000\d+\ue001)+)/g,'$2$1');let o=l.o,t='';for(const k of x.split(/(\ue000\d+\ue001)/)){if(!k)continue;if(k[0]==='\ue000'){const n=k.slice(1,-1);if(N[n])t+=`<button class="nt" data-n="${n}" aria-label="注"></button>`;continue}
    let a=0;const z=o+k.length;for(const m of mine){const b=Math.max(m.s,o+a),e=Math.min(m.e,z);if(e<=b)continue;t+=esc(k.slice(a,b-o))+`<u data-u="${m.id}">${esc(k.slice(b-o,e-o))}</u>`;a=e-o}t+=esc(k.slice(a));o=z}return t};
  poem.style.fontSize=cut.fs+'px';poem.style.width='';const ML=wide?(q.pr?Math.min(W*.66,Math.max(620,H*.95)):W*.7):W-44;poem.classList.toggle('or',orig);
- const head=sc?'':`<h1>${esc(q.t)}${N['*']?'<button class="nt" data-n="*" aria-label="注"></button>':''}<small>${esc(book.a)}</small>${q.o?'<button class="tw" aria-label="原文"></button>':''}${q.d?`<em>${esc(plain(q.d)).replace(/\n/g,'<br>')}</em>`:''}</h1>`,body=a=>a.map(v=>`<div>${v.h?`<h2>${esc(v.h)}</h2>`:''}${v.l.map(l=>`<p data-o="${l.o}" class="${q.pr&&!orig?'pr'+(l.go?' go':''):wid(l.x)*cut.fs<=ML?'fit':''}">${line(l)}</p>`).join('')}</div>`).join('');
+ const head=sc?'':`<h1>${esc(q.t)}${N['*']?'<button class="nt" data-n="*" aria-label="注"></button>':''}<small>${esc(book.a)}</small>${rnd?`<small class="src" role="button">《${esc(book.t)}》${book.g[g].t?' · '+esc(book.g[g].t):''} · 第 ${book.g[g].r?esc(q.t):p+1} 首</small>`:''}${q.o?'<button class="tw" aria-label="原文"></button>':''}${q.d?`<em>${esc(plain(q.d)).replace(/\n/g,'<br>')}</em>`:''}</h1>`,body=a=>a.map(v=>`<div>${v.h?`<h2>${esc(v.h)}</h2>`:''}${v.l.map(l=>`<p data-o="${l.o}" class="${q.pr&&!orig?'pr'+(l.go?' go':''):wid(l.x)*cut.fs<=ML?'fit':''}">${line(l)}</p>`).join('')}</div>`).join('');
  poem.classList.toggle('two',!!cut.two);poem.style.maxWidth=cut.two?'none':ML+2+'px';poem.style.left=poem.style.top='0px';const mx=wide?W*.115:22,my=H*(wide?.09:.085);let x,y,spot,b;
  if(cut.two){poem.innerHTML=`<section>${head+body(s.slice(0,cut.two))}</section><section>${body(s.slice(cut.two))}</section>`;const[A,Z]=poem.children;poem.style.left=poem.style.top='0px';b=poem.getBoundingClientRect();const h1=A.offsetHeight,h2=Z.offsetHeight,drop=Math.max(cut.fs*3.7,h1-h2),hh=Math.max(h1,drop+h2);Z.style.marginTop=drop+'px';spot=[0,.6];x=Math.max(24,(W-b.width)*.5);y=(H-hh)/2;poem.style.left=Math.round(x)+'px';poem.style.top=Math.round(y)+'px'}
  else{poem.innerHTML=head+body(s);b=poem.getBoundingClientRect();spot=many?[(h+sc)%2,.34+.32*((sc*.618+h%7/7)%1)]:SPOT[h%SPOT.length];
@@ -139,7 +140,7 @@ function compose(){const q=list()[p],s=cut.sc[sc],h=hash(q.t+p),many=cut.sc.leng
  return moonAt(mxx,myy,mr,right?(myy<H/2?-75:0):(myy<H/2?195:100))}
 const slide=(to,ms)=>{const from=getComputedStyle(moon).transform;moon.style.transform=to;const a=moon.animate([{transform:from},{transform:to}],{duration:T(ms),easing:'cubic-bezier(.4,.05,.1,1)'});if(still)a.finish()};
 const noNote=()=>{dot.hidden=true;if(note.hidden)return;if(ed)done();note.hidden=true;note.innerHTML='';poem.querySelectorAll('.nt.on').forEach(e=>e.classList.remove('on'))};
-const save=()=>{const a=L.get('pos',{});a[ID]={g,p,s:sc,at:Date.now()};L.set('pos',a)};
+const save=()=>{if(rnd)return;const a=L.get('pos',{});a[ID]={g,p,s:sc,at:Date.now()};L.set('pos',a)};
 
 /* ---- 自己写的想法：划一句，点小圆，直接打字 ---- */
 const NK='poem.'+ID,all=()=>L.get(NK,[]),qk=q=>q._k||(q._k=hash(q.t+plain(q.s[0].l[0]))),notesOf=q=>all().filter(n=>n.k===qk(q)&&!!n.o===orig).sort((a,b)=>a.s-b.s),bud=q=>{if(!full)return false;const k=qk(q);return all().some(n=>n.k===k)};
@@ -183,7 +184,7 @@ addEventListener('pointerdown',e=>{if(e.button)return;drag={x0:e.clientX,y0:e.cl
 addEventListener('pointercancel',()=>drag=null);
 const out=()=>{if(mode!=='read')return;if(busy){setTimeout(out,60);return}if(location.hash==='#/'+g)leave();else location.hash='#/'+g};
 addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||mode==='load')return;if(mode==='read'&&e.target.closest?.('#home')){out();return}if(mode==='read'&&e.pointerType!=='mouse'){const h=home.getBoundingClientRect();if(e.clientX>h.left&&e.clientY>h.top){awake();return}}if(busy)return;if(mode==='ring'){if(e.target.closest?.('#home')){desk();return}if(d.moved&&!wide){go();return}if(inDisc(e)){part(1);return}if(wide)open(mod(Math.round(angle(e)),items.length));else{const s=e.target.closest?.('#rays span');if(s)open(+s.dataset.i)}return}
- const n=e.target.closest('.nt'),u=e.target.closest('u');if(e.target.closest('.tw')){twin();return}if(n){show(n);return}if(e.target.closest('#note')||String(getSelection()))return;if(u){edit(u.dataset.u);return}
+ const n=e.target.closest('.nt'),u=e.target.closest('u');if(e.target.closest('.src')){const u=RANDPOEM('../',`${ID}/${g}/${p}`);if(u)location.replace(u);return}if(e.target.closest('.tw')){twin();return}if(n){show(n);return}if(e.target.closest('#note')||String(getSelection()))return;if(u){edit(u.dataset.u);return}
  const mx=e.clientX-d.x0,my=e.clientY-d.y0;if(e.pointerType!=='mouse'&&Math.hypot(mx,my)>40){step((Math.abs(mx)>Math.abs(my)?mx:my)<0?1:-1);return}if(!note.hidden){noNote();return}awake();step(e.clientX<W*.3?-1:1)});
 document.addEventListener('pointerleave',()=>{if(mode==='ring'&&wide){point=false;go()}});
 let wt=0;addEventListener('wheel',e=>{const d=Math.sign(e.deltaY||e.deltaX);if(!d||mode==='load')return;if(mode==='read'){if(Date.now()-wt<700||busy)return;wt=Date.now();step(d)}else{if(wide){point=true;want=mod(Math.round(want)+d,items.length)}else want=clamp(want+d,0,items.length-1);go()}},{passive:true});

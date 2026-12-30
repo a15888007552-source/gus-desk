@@ -29,6 +29,7 @@ body.read #poem{visibility:visible;user-select:text;-webkit-user-select:text;cur
 #poem ::selection,#note ::selection{background:color-mix(in srgb,var(--bg) 26%,transparent)}
 #poem h1{font-weight:400;font-size:max(14px,.56em);line-height:1.5;letter-spacing:.2em;margin-bottom:1.9em;user-select:none;-webkit-user-select:none}
 #poem h1 small{font-size:1em;opacity:.7;margin-left:1.4em;letter-spacing:.12em}
+#poem h1 .src{cursor:pointer}
 #poem h1 em{display:block;font-style:normal;opacity:.75;letter-spacing:.08em;margin-top:.3em}
 #poem h2{font-weight:400;font-size:max(13px,.62em);letter-spacing:.12em;margin-bottom:.7em}
 #poem p{padding-left:2em;text-indent:-2em}
