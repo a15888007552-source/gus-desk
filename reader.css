@@ -3,6 +3,7 @@
 .rd header{display:flex;align-items:center;padding:0 var(--pad);gap:8px;font-size:16px;font-weight:600}.rd header button{height:44px;padding:0 12px}.rd header .tt{flex:1;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .rd header svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;display:block}
 .bkx{position:relative;place-self:center;perspective:2600px;background:linear-gradient(var(--pp),var(--pp)) 50% 0/6px 100% no-repeat}.solo .bkx{background:none}
+.rd .ld{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;pointer-events:none;background:transparent}.rd .ld b{font:600 17px/1.4 'Noto Serif SC',serif;letter-spacing:.08em;opacity:.82}.rd .ld i{display:block;width:132px;height:2px;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}.rd .ld span{display:block;height:100%;background:currentColor;transform-origin:0 50%;transform:scaleX(.08);transition:transform .2s ease}
 .pg{position:absolute;top:0;background:var(--pp);color:var(--pk);overflow:hidden}
 .pg::after{content:'';position:absolute;inset:0;pointer-events:none}.pg.L::after{background:linear-gradient(90deg,transparent 84%,rgb(40 25 10/.03) 93%,rgb(40 25 10/.12))}.pg.R::after{background:linear-gradient(270deg,transparent 84%,rgb(40 25 10/.03) 93%,rgb(40 25 10/.12))}
 .night .pg.L::after{background:linear-gradient(90deg,transparent 88%,rgb(0 0 0/.35))}.night .pg.R::after{background:linear-gradient(270deg,transparent 88%,rgb(0 0 0/.35))}

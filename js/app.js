@@ -74,7 +74,8 @@ const dive=async(id,c)=>{const o=$('.o'),e=$('.see'),u='poem/?b='+id;for(let i=0
  const W=innerWidth,H=innerHeight,w=W>760&&W>H*.9,r=w?Math.min(H*.235,W*.17):Math.min(W*.4,H*.3),q=e.getBoundingClientRect(),g=$('.ring:not(.go)');document.body.style.setProperty('--v',c);o.classList.add('v','dive');try{sessionStorage.setItem('gusdesk:via',id)}catch{}
  g&&anim(g,[{transform:'none',opacity:1},{transform:'scale(1.14) rotate(7deg)',opacity:0}],{duration:520,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
  anim(e,[{transform:'none'},{transform:`translate(${(w?W/2:0)-q.left-q.width/2}px,${H/2-q.top-q.height/2}px) scale(${2*r/q.width})`}],{duration:640,easing:'cubic-bezier(.5,0,.15,1)',fill:'forwards'});e.insertAdjacentHTML('beforeend',`<i class="ecl" style="background:${c}"></i>`);setTimeout(()=>location.href=u,650)};
-const enter=id=>{const b=Store.book(id);if(b.v){dive(id,MOOD[b.e].f);return}if(BOOKS.some(x=>x.id===id)&&!b.own){leave('folio/?b='+id);return}if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
+const lite=()=>matchMedia('(max-width:820px) and (pointer:coarse)').matches||(innerWidth<820&&navigator.maxTouchPoints>0);
+const enter=id=>{const b=Store.book(id);if(b.v){dive(id,MOOD[b.e].f);return}if(BOOKS.some(x=>x.id===id)&&!b.own){if(lite()){location.hash='#/read/'+id;return}leave('folio/?b='+id);return}if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
 const turn=n=>{const i=MOODS.findIndex(m=>m.k===now);location.hash='#/m/'+MOODS[(i+n+12)%12].k};
 V.addEventListener('click',e=>{if(!$('.o'))return;const g=e.target.closest('.bk')?.dataset.id;
  if(e.target.closest('.disc')&&!pin){turn(1);return}
@@ -102,6 +103,7 @@ const ask=(t,y,f)=>{open('ask',`<p>${esc(t)}</p><div><button data-n>算了</butt
 async function toc(b,cur,pick){const t=await Store.toc(b);let g=null;open('toc',`<h2>${esc(b.t)}</h2><ol>${t.map((x,i)=>{const h=x[4]&&x[4]!==g?`<li class="g">${esc(Store.show(b,x[4]))}</li>`:'';g=x[4]||g;return h+`<li><button data-i="${i}"${i===cur?' class="on"':''}>${esc(Store.show(b,x[0]))}</button></li>`}).join('')||'<li class="g">没有目录</li>'}</ol>`,b.t);$('.on',LY)?.scrollIntoView({block:'center'});
  $('ol',LY).onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i==null)return;close();pick?pick(+i):location.hash=`#/read/${b.id}/${i}/0`}}
 window.UI.toc=toc;
+window.UI.desk=b=>{location.href='folio/?b='+b.id};
 window.UI.orig=b=>{const o=L.get('orig',{}),ps=L.get('pos',{}),k=b.id+'~',t=ps[b.id];if(o[b.id])delete o[b.id];else o[b.id]=1;if(ps[k])ps[b.id]=ps[k];else delete ps[b.id];if(t)ps[k]=t;else delete ps[k];L.set('orig',o);L.set('pos',ps);route()};
 window.UI.off=b=>ask(`把《${b.t}》从这台浏览器移走？`,'移走',async()=>{location.hash='#/m/'+b.e;const o=L.get('own',{});delete o[b.id];L.set('own',o);await I.del('book',b.id);await I.del('blob',b.id);now=null;route()});
 function mood(b){open('pick',`<div class="grid">${MOODS.map((m,i)=>`<button data-k="${m.k}" class="${m.k===b.e?'on':''}" style="--a:${i*30}deg;--i:${i};background-image:url(mood/${m.k}.webp?2)" aria-label="${m.z}"><b>${m.z}</b></button>`).join('')}<p>${esc(b.t)}${b.own?'<button class="off">移走</button>':''}</p></div>`,b.t);$('.on',LY)?.focus();if(b.own)$('.off',LY).onclick=()=>UI.off(b);
@@ -130,28 +132,34 @@ addEventListener('DOMContentLoaded',route);
 // 持久化 12 种情绪颜色表，供下次首帧零闪色恢复；空闲时分波预缓存全站颜色/图标/情绪画/圆封面/版画/书台贴图
 (()=>{
  try{Store.L.set('palette',Object.fromEntries(MOODS.map(m=>[m.k,[m.f,m.t]])))}catch{}
- if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./sw.js?v=21').catch(()=>{});
+ if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./sw.js?v=22').catch(()=>{});
  if(navigator.connection?.saveData)return;
+ const liteMob=matchMedia('(max-width:820px) and (pointer:coarse)').matches||(innerWidth<820&&navigator.maxTouchPoints>0);
  const done=new Set,q=[];let on=0;
  const go=()=>{while(on<3&&q.length){const u=q.shift();on++;fetch(u,{priority:'low'}).then(r=>{const k=r.clone();if(r.ok&&typeof caches!=='undefined'&&(!/^folio\/books\//.test(u)||/\?v=/.test(u))&&!(u==='poem/'&&navigator.serviceWorker?.controller))caches.open('gusdesk-ui-v2').then(c=>c.put(u,k)).catch(()=>{});return r.blob()}).catch(()=>{}).finally(()=>{on--;go()})}};
  const add=u=>{if(u&&!done.has(u)){done.add(u);q.push(u)}};
  const ed=i=>5+(globalThis.BOOKREV?.[i]||0)/100;
- const ring=()=>{document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`folio/books/${i}.json?${ed(i)}`);add(`folio/books/${i}.jpg?${ed(i)}`)}});go()};
+ const ring=()=>{if(liteMob)return;document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`folio/books/${i}.json?${ed(i)}`);add(`folio/books/${i}.jpg?${ed(i)}`)}});go()};
  const warm=async()=>{
-  // 最先：阅读页那一套程序（约 1 MB）。线路慢的时候，点进书要等的就是它，所以排在所有图片前面
-  try{const a=await(await fetch('folio/preload.json?5',{priority:'low'})).json();['folio/css/app.css','folio/css/desk.css','folio/fonts/folio-serif.woff2','folio/assets/gus-song.woff2'].forEach(add);a.forEach(x=>add('folio/'+x));go()}catch(e){}
+  // 桌面端先预热 3D 阅读页程序；手机轻装模式下不抢跑 4 MB 3D 资产，把带宽留给当前点开的书
+  if(!liteMob){try{const a=await(await fetch('folio/preload.json?6',{priority:'low'})).json();['folio/css/app.css','folio/css/desk.css','folio/fonts/folio-serif.woff2','folio/assets/gus-song.woff2'].forEach(add);a.forEach(x=>add('folio/'+x));go()}catch(e){}}
   // 第一波：图标、版画 SVG、12 情绪底图（合计约 650 KB）
   ['icon.svg','icon-180.png','manifest.webmanifest'].forEach(add);
   ['baofali','bianxing','chahua','honghei','huoluan'].forEach(k=>add(`covers/${k}.svg`));
   MOODS.forEach(m=>add(`mood/${m.k}_b.webp?2`));
-  // 诗集：读诗页本身，再是六本的诗名字体、分行表和正文，点进去就不用等网络
-  add('./');add('poem/');add('poem/moon.webp');fetch('poem/',{priority:'low'}).then(r=>r.text()).then(t=>{for(const m of t.matchAll(/(?:src|href)="([^"]+\?v=\d+)"/g))add(new URL(m[1],new URL('poem/',location.href)).href.slice(new URL('.',location.href).href.length));go()}).catch(()=>{});
-  Object.keys(POEMS).forEach(i=>PRE(i).forEach(x=>add(x[0])));
-  // 第二波：Folio 界面图标/贴图/字体、12 情绪主圆画、13 张名画圆封面
-  ['bindings','boards','faces','lights','papers','skins','tray'].forEach(k=>add(`folio/assets/ui/${k}.webp`));
-  ['folio/assets/bindings/cloth.webp','folio/assets/book/edges.webp','folio/fonts/folio-serif.woff2','folio/assets/gus-song.woff2','folio/css/app.css','folio/css/desk.css'].forEach(add);
+  // 诗集：桌面端预热读诗页与六本诗集正文；手机轻装模式下不抢占 35 KB/s 带宽
+  add('./');
+  if(!liteMob){
+   add('poem/');add('poem/moon.webp');fetch('poem/',{priority:'low'}).then(r=>r.text()).then(t=>{for(const m of t.matchAll(/(?:src|href)="([^"]+\?v=\d+)"/g))add(new URL(m[1],new URL('poem/',location.href)).href.slice(new URL('.',location.href).href.length));go()}).catch(()=>{});
+   Object.keys(POEMS).forEach(i=>PRE(i).forEach(x=>add(x[0])));
+  }
+  // 第二波：桌面端再预热 Folio 界面贴图/字体；手机轻装模式下不抢跑 3D 资产与整站 179 本圆封面
+  if(!liteMob){
+   ['bindings','boards','faces','lights','papers','skins','tray'].forEach(k=>add(`folio/assets/ui/${k}.webp`));
+   ['folio/assets/bindings/cloth.webp','folio/assets/book/edges.webp','folio/fonts/folio-serif.woff2','folio/assets/gus-song.woff2','folio/css/app.css','folio/css/desk.css'].forEach(add);
+   BOOKS.forEach(b=>{const img=roundImg(b.id);if(img)add(`covers/${img}-r.webp`)});
+  }
   MOODS.forEach(m=>add(`mood/${m.k}.webp?2`));
-  BOOKS.forEach(b=>{const img=roundImg(b.id);if(img)add(`covers/${img}-r.webp`)});
   ring();
   go();
  };

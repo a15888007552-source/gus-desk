@@ -12,8 +12,31 @@ const simp=s=>{if(!sm){sm=new Map();const[a,b]=T2S,x=[...a],y=[...b];x.forEach((
  return s.replace(/[\u3400-\u9fff]|[\ud840-\ud888][\udc00-\udfff]/g,c=>sm.get(c)||c)
  .replace(/著/g,(c,i,t)=>/[名显昭卓土编专原论所撰译巨遗拙]/.test(t[i-1]||'')||/[作者述书名称录论]/.test(t[i+1]||'')?c:'着')
  .replace(/干(?=[坤隆象元卦符清])/g,'乾').replace(/彷(?=佛|彿)/g,'仿').replace(/沈(?=[吟思重默沦醉沉痛溺没香静着闷])/g,'沉').replace(/甦/g,'苏')};
-const jsonCache=new Map();
+const jsonCache=new Map(),siteMem=new Map();
 const json=u=>{if(!jsonCache.has(u))jsonCache.set(u,fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()}).catch(e=>{jsonCache.delete(u);throw e}));return jsonCache.get(u)};
+const siteRev=id=>(globalThis.BOOKREV?.[id]||0)+':f2';
+async function siteBook(b,tick){
+ const k='site:'+b.id,rev=siteRev(b.id);
+ if(siteMem.has(k)){const m=siteMem.get(k);if(m.rev===rev)return m}
+ const hit=await I.get('book',k).catch(()=>null);
+ if(hit&&hit.rev===rev&&hit.toc?.length&&hit.ch?.length){siteMem.set(k,hit);return hit}
+ const ed=5+(globalThis.BOOKREV?.[b.id]||0)/100;
+ const res=await fetch(`folio/books/${b.id}.epub?v=${ed}`);
+ if(!res.ok)throw Error('epub '+res.status);
+ let blob;
+ const len=+res.headers.get('content-length')||0;
+ if(res.body&&len&&tick){
+  const rd=res.body.getReader(),parts=[];let got=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;tick(Math.min(.68,got/len*.68))}
+  blob=new Blob(parts,{type:'application/epub+zip'});
+ }else{blob=await res.blob();tick&&tick(.68)}
+ const r=await Import._epub(blob,v=>tick&&tick(.68+v*.32),b.t);
+ const toc=r.ch.map((c,i)=>[c.t,0,i,c.p.reduce((s,p)=>s+p[1].replace(/\x03\d+\x04|[\x01\x02\n]/g,'').length,0),...(c.g?[c.g]:[])]);
+ const data={rev,toc,ch:r.ch};
+ siteMem.set(k,data);
+ I.put('book',k,data).catch(()=>{});
+ return data;
+}
 window.Store={L,I,json,simp,
  t2s:()=>window.T2S?Promise.resolve():(Store._t||(Store._t=new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/t2s.js?2';s.onload=ok;s.onerror=no;document.head.append(s)}))),
  // 书目 = 站内的书 + 自己放进来的书；自己的译本优先
@@ -23,8 +46,8 @@ window.Store={L,I,json,simp,
   const z=a.filter(b=>!tw[b.id]).map(b=>POEMS[b.id]&&!b.own?{...b,v:1}:b);for(const k in own)if(!BOOKS.some(b=>b.id===k))z.push({...own[k],id:k,own:1,was:Object.keys(tw).find(i=>tw[i]===k)});
   return z.map(b=>({...b,e:mood[b.id]||mood[b.was]||b.e}))},
  book(id){const a=this.books();return a.find(b=>b.id===id)||a.find(b=>b.was&&b.was===id)},
- async toc(b){if(b.lang==='zh'&&!b.own)await Store.t2s();return b.own?(await I.get('book',b.id)).toc:json(`books/${b.id}/toc.json`)},
- async chapter(b,toc,i){const t=toc[i];if(b.own){const x=await I.get('book',b.id);return x.ch[i]}return (await json(`books/${b.id}/${t[1]}.json`))[t[2]]},
+ async toc(b,tick){if(b.lang==='zh'&&!b.own)await Store.t2s();if(b.own)return(await I.get('book',b.id)).toc;return(await siteBook(b,tick)).toc},
+ async chapter(b,toc,i){if(b.own){const x=await I.get('book',b.id);return x.ch[i]}return(await siteBook(b)).ch[i]},
  show(b,t){return b.lang==='zh'&&!b.own&&!L.get('read',{}).trad&&window.T2S?simp(t):t},
  pos:id=>L.get('pos',{})[id],
  setPos(id,p){const a=L.get('pos',{});a[id]={...p,at:Date.now()};L.set('pos',a)},

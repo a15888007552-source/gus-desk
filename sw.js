@@ -4,7 +4,8 @@
  */
 const CACHE = 'gusdesk-ui-v2';
 
-const IMMUTABLE_RE = /\/(?:icon[^/]*\.(?:svg|png)|poem\/(?:[^/]+\.(?:webp|png)|fang\/.+\.woff2)|fonts\/song\/[^/]+\.woff2|manifest\.webmanifest|mood\/[^/]+\.webp|covers\/(?:[^/]+-r\.webp|[^/]+\.svg)|fonts\/[^/]+\.(?:woff2|css)|folio\/(?:fonts|assets\/ui|assets\/bindings|assets\/book|assets\/gus-song\.woff2|icons)\/.*)$/i;
+const IMMUTABLE_RE = /\/(?:icon[^/]*\.(?:svg|png)|poem\/(?:[^/]+\.(?:webp|png)|fang\/.+\.woff2)|fonts\/song\/[^/]+\.woff2|manifest\.webmanifest|mood\/[^/]+\.webp|covers\/(?:[^/]+-r\.webp|[^/]+\.svg)|fonts\/[^/]+\.(?:woff2|css)|folio\/(?:fonts|assets\/ui|assets\/bindings|assets\/book|assets\/gus-song\.woff2|icons|vendor)\/.*)$/i;
+const FOLIO_SWR_RE = /^folio\/(?:(?:index\.html)?|preload\.json|(?:js|css)\/.+\.(?:js|mjs|css))$/;
 const SKIP_RE = /\.(?:pdf|epub|map\.json)(?:\?|$)/i;
 const POEM_RE = /^(?:poem\/.+\.(?:js|css|json)|js\/[\w-]+\.js|[\w-]+\.css|fonts\/fonts\.css|folio\/books\/\w+\.epub)$/;
 const CODE_RE = /(?:\.(?:html|js|mjs|css)|preload\.json)(?:\?|$)|\/$/i;
@@ -102,13 +103,13 @@ self.addEventListener('fetch', (event) => {
   }
   if (SKIP_RE.test(url.pathname + url.search)) return;
 
-  // 静态 UI 资源（图标、字体、情绪图、圆封面、版画、书台 UI 贴图）：缓存直出 + 后台更新
+  // 静态 UI 资源（图标、字体、情绪图、圆封面、版画、书台 UI 贴图、vendor 固定库）：缓存直出 + 后台更新
   if (IMMUTABLE_RE.test(url.pathname)) {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
         const hit = await cache.match(req);
-        // 字体和诗集贴图不会原地改内容，命中就不再重取，省流量
-        if (hit && /\.woff2$|\/poem\//.test(url.pathname)) return hit;
+        // 字体、诗集贴图和 vendor 大库不会原地改内容，命中就不再重取，省流量
+        if (hit && /\.woff2$|\/poem\/|\/folio\/vendor\//.test(url.pathname)) return hit;
         if (hit) {
           event.waitUntil(
             fetch(req).then((res) => {
@@ -120,6 +121,26 @@ self.addEventListener('fetch', (event) => {
         try {
           return keep(event, cache, req, await net(req));
         } catch (err) {
+          return Response.error();
+        }
+      })
+    );
+    return;
+  }
+
+  // Folio 3D 阅读页自身脚本与样式：缓存优先秒开，后台静默更新，避免弱网重复等待 30+ 秒
+  if (FOLIO_SWR_RE.test(rel)) {
+    event.respondWith(
+      caches.open(CACHE).then(async (cache) => {
+        const hit = await cache.match(req);
+        const go = net(req).then((res) => keep(event, cache, req, res));
+        if (hit) {
+          event.waitUntil(go.catch(() => {}));
+          return hit;
+        }
+        try {
+          return await go;
+        } catch {
           return Response.error();
         }
       })
