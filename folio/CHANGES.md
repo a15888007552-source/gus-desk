@@ -12,4 +12,5 @@ Modified for Gus的书桌 in December 2026:
 - `js/notes.js` is new: notes typed to words picked up or to a page, kept in localStorage, marked by a thin line, listed with the marks. `js/ui.js`, `js/ui-book.js`, `js/words.js`, `js/ink.js`, `js/pages.js`, `js/gestures.js`, `js/reader.js`, `js/textbook.js`, `js/icons.js` call it.
 - `css/desk.css`, `js/ui-room.js`: the panels take the colour of the page and of the book's cloth.
 - `js/desk.js`, `js/ui-room.js`: the plaster wall takes the colour of the book's mood (the first page's twelve), and the room light follows it (fire, sun or rain) until the reader picks a light of their own.
+- `js/props.js`: no lamps among the objects beside the books (a hand bell, an inkwell and a stack of books stand where three lamps did; four small lights are taken off).
 - `books/` holds the site's own books; Folio's catalogue is left out.

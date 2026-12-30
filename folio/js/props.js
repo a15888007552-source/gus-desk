@@ -117,7 +117,7 @@ const BUILDERS = {
     return [{ g, side: -1, x: -9.0, z: 0.7, r: 1.1, h: 1.65, c: 0x3b2c32 }];
   },
 
-  // 3. 了不起的盖茨比：修长水晶香槟杯 + 右侧远端微弱绿灯标
+  // 3. 了不起的盖茨比：修长水晶香槟杯
   gatsby() {
     const g1 = new THREE.Group();
     const pts = [
@@ -127,13 +127,7 @@ const BUILDERS = {
     add(g1, lathe(pts, 28), GLASS(0xe8f3ee, 0.42));
     add(g1, new THREE.CylinderGeometry(0.35, 0.2, 1.1, 20), M(0xe8c97a, { rough: 0.25, gloss: 0.8, opacity: 0.55 }), [0, 2.55, 0]);
 
-    const g2 = new THREE.Group();
-    add(g2, new THREE.CylinderGeometry(0.18, 0.26, 0.55, 14), IRON(0x16382d), [0, 0.275, 0]);
-    add(g2, new THREE.SphereGeometry(0.14, 14, 12), GLOW(0xc9f24d, 0.95), [0, 0.66, 0]);
-    return [
-      { g: g1, side: -1, x: -9.1, z: 0.9, r: 0.72, h: 3.65, c: 0xd9d2be },
-      { g: g2, side: 1, x: 9.6, z: -1.6, r: 0.35, h: 0.8, c: 0x20483a },
-    ];
+    return [{ g: g1, side: -1, x: -9.1, z: 0.9, r: 0.72, h: 3.65, c: 0xd9d2be }];
   },
 
   // 4. 道林·格雷的画像：微倾黄铜小画框 + 暗红花苞
@@ -151,20 +145,14 @@ const BUILDERS = {
     return [{ g, side: -1, x: -9.4, z: 0.4, r: 1.3, h: 2.7, c: 0x6b5c42 }];
   },
 
-  // 5. 安娜·卡列尼娜：复古铜质手提小马灯
+  // 5. 安娜·卡列尼娜：站台上的黄铜手摇铃
   karenina() {
     const g = new THREE.Group();
-    const m = IRON(0x3a322e), br = BRASS(0xc2964e);
-    add(g, new THREE.CylinderGeometry(0.74, 0.86, 0.45, 22), m, [0, 0.225, 0]);
-    add(g, new THREE.CylinderGeometry(0.54, 0.54, 1.6, 20), GLASS(0xf5e5c4, 0.42), [0, 1.25, 0]);
-    add(g, new THREE.SphereGeometry(0.14, 12, 10), GLOW(0xffcb78, 0.95), [0, 1.12, 0], [0, 0, 0], [0.8, 1.4, 0.8]);
-    add(g, new THREE.ConeGeometry(0.76, 0.62, 22), m, [0, 2.35, 0]);
-    add(g, new THREE.TorusGeometry(0.32, 0.04, 10, 20), br, [0, 2.78, 0]);
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2 + 0.4;
-      add(g, new THREE.CylinderGeometry(0.03, 0.03, 1.7, 8), br, [Math.cos(a) * 0.66, 1.25, Math.sin(a) * 0.66]);
-    }
-    return [{ g, side: -1, x: -9.2, z: 0.7, r: 0.9, h: 3.1, c: 0x4b4036 }];
+    const br = BRASS(0xc2964e), wd = WOOD(0x3a2a20);
+    add(g, lathe([[0.8, 0], [0.86, 0.04], [0.62, 0.24], [0.44, 0.7], [0.36, 1.28], [0.2, 1.5], [0, 1.52]], 28), br);
+    add(g, new THREE.CylinderGeometry(0.1, 0.13, 1.1, 14), wd, [0, 2.05, 0]);
+    add(g, new THREE.SphereGeometry(0.17, 14, 10), wd, [0, 2.66, 0]);
+    return [{ g, side: -1, x: -9.2, z: 0.7, r: 0.9, h: 2.85, c: 0x4b4036 }];
   },
 
   // 6. 弗兰肯斯坦：玻璃圆底烧瓶 + 铜质微电柱
@@ -192,12 +180,11 @@ const BUILDERS = {
     return [{ g, side: -1, x: -9.2, z: 0.4, r: 0.82, h: 4.38, c: 0xdcd6c8 }];
   },
 
-  // 8. 彷徨：极简青铜方镇纸 + 小油灯碟
+  // 8. 彷徨：极简青铜方镇纸 + 小铜碟
   panghuang() {
     const g = new THREE.Group();
     add(g, new THREE.BoxGeometry(2.4, 0.32, 0.52), IRON(0x283044), [0, 0.16, 0.3], [0, 0.24, 0]);
     add(g, new THREE.CylinderGeometry(0.56, 0.42, 0.26, 20), BRASS(0x9e7d47), [-0.7, 0.13, -0.55]);
-    add(g, new THREE.SphereGeometry(0.09, 10, 8), GLOW(0xffc25c, 0.92), [-0.7, 0.34, -0.55], [0, 0, 0], [0.7, 1.4, 0.7]);
     return [{ g, side: -1, x: -9.3, z: 0.8, r: 1.3, h: 0.5, c: 0x353c4d }];
   },
 
@@ -615,14 +602,13 @@ const BUILDERS = {
     return [{ g, side: -1, x: -9.4, z: 0.7, r: 1.45, h: 0.75, c: 0x9b7e4a }];
   },
 
-  // 40. 地下室手记：一盏微暗冷绿铁皮小油灯
+  // 40. 地下室手记：一只铁墨水瓶 + 一张写了一半的纸
   dixiashi() {
     const g = new THREE.Group();
-    add(g, new THREE.CylinderGeometry(0.66, 0.78, 0.42, 18), IRON(0x24262e), [0, 0.21, 0]);
-    add(g, new THREE.CylinderGeometry(0.42, 0.48, 1.32, 18), GLASS(0xcfdbe6, 0.38), [0, 1.08, 0]);
-    add(g, new THREE.SphereGeometry(0.11, 10, 8), GLOW(0xdce8f2, 0.78), [0, 0.96, 0], [0, 0, 0], [0.85, 1.5, 0.85]);
-    add(g, new THREE.CylinderGeometry(0.32, 0.56, 0.28, 18), IRON(0x24262e), [0, 1.88, 0]);
-    return [{ g, side: -1, x: -9.1, z: 0.7, r: 0.85, h: 2.05, c: 0x3a404c }];
+    add(g, new THREE.CylinderGeometry(0.62, 0.74, 0.86, 18), IRON(0x24262e), [0, 0.43, 0]);
+    add(g, new THREE.CylinderGeometry(0.28, 0.34, 0.3, 16), IRON(0x24262e), [0, 1.01, 0]);
+    add(g, new THREE.BoxGeometry(1.5, 0.03, 1.05), PAPER(0xd9d4c6), [1.3, 0.015, 0.45], [0, 0.3, 0]);
+    return [{ g, side: -1, x: -9.4, z: 0.7, r: 1.3, h: 1.2, c: 0x3a404c }];
   },
 
   // 41. 情感教育：素色陶釉窄瓶 + 一片落梧桐叶
@@ -646,14 +632,12 @@ const BUILDERS = {
     return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.3, h: 1.26, c: 0x3f5a4f }];
   },
 
-  // 43. 白夜：极简拱桥形黄铜镇纸 + 一点琥珀微灯球
+  // 43. 白夜：极简拱桥形镇纸
   baiye() {
     const g = new THREE.Group();
     add(g, new THREE.TorusGeometry(1.12, 0.14, 12, 28, Math.PI), IRON(0x2d323e), [0, 0.1, 0]);
     add(g, new THREE.BoxGeometry(2.6, 0.16, 0.58), STONE(0xcfc9bc), [0, 0.08, 0]);
-    add(g, new THREE.CylinderGeometry(0.03, 0.04, 1.95, 8), IRON(0x2d323e), [1.18, 0.98, 0.15]);
-    add(g, new THREE.SphereGeometry(0.16, 12, 10), GLOW(0xf2c879, 0.92), [1.18, 2.02, 0.15]);
-    return [{ g, side: -1, x: -9.3, z: 0.6, r: 1.4, h: 2.18, c: 0x858d9e }];
+    return [{ g, side: -1, x: -9.3, z: 0.6, r: 1.4, h: 1.26, c: 0x858d9e }];
   },
 
   // 44. 雪国：素白雪釉小圆瓶 + 一枚静卧的朱红漆小托盘
@@ -782,14 +766,13 @@ const BUILDERS = {
     return [{ g, side: -1, x: -9.3, z: 0.7, r: 1.35, h: 1.05, c: 0xe3dac7 }];
   },
 
-  // 56. 斯通纳：一盏极简墨绿罩旧书桌小灯
+  // 56. 斯通纳：三本读旧了的书，叠在一起
   sitongna() {
     const g = new THREE.Group();
-    add(g, new THREE.CylinderGeometry(0.68, 0.76, 0.16, 22), BRASS(0xb38d4c), [0, 0.08, 0]);
-    add(g, new THREE.CylinderGeometry(0.07, 0.08, 2.1, 12), BRASS(0xb38d4c), [0, 1.15, 0]);
-    add(g, new THREE.ConeGeometry(0.85, 0.78, 24, 1, true), GLAZE(0x1f4b3c), [0, 2.25, 0]);
-    add(g, new THREE.SphereGeometry(0.16, 12, 10), GLOW(0xf7dc9a, 0.88), [0, 1.98, 0]);
-    return [{ g, side: -1, x: -9.2, z: 0.6, r: 0.9, h: 2.68, c: 0x3b6352 }];
+    add(g, new THREE.BoxGeometry(2.0, 0.34, 1.4), GLAZE(0x1f4b3c), [0, 0.17, 0], [0, 0.12, 0]);
+    add(g, new THREE.BoxGeometry(1.8, 0.28, 1.3), M(0x6e4a34), [0.05, 0.48, 0], [0, -0.1, 0]);
+    add(g, new THREE.BoxGeometry(1.6, 0.24, 1.15), M(0xb9ad94), [-0.03, 0.74, 0.02], [0, 0.22, 0]);
+    return [{ g, side: -1, x: -9.3, z: 0.6, r: 1.25, h: 0.88, c: 0x3b6352 }];
   },
 
   // 57. 堂吉诃德：袖珍白陶四叶风车塔
@@ -1857,14 +1840,13 @@ const BUILDERS = {
     return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.08, h: 1.08, c: 0xd8ae5a }];
   },
 
-  // 如果在冬夜，一个旅人：三层嵌套镂空金属书框与车站孤灯
+  // 如果在冬夜，一个旅人：三层嵌套镂空金属书框
   dongye() {
     const g = new THREE.Group();
     add(g, new THREE.BoxGeometry(1.26, 0.1, 0.92), IRON(0x1c2733), [0, 0.05, 0]);
     [0.92, 0.66, 0.4].forEach((s, i) => {
       add(g, new THREE.TorusGeometry(s * 0.56, 0.03, 10, 4), i === 2 ? BRASS(0xe4b85a) : IRON(0x52687e), [0, 0.72, -0.18 + i * 0.18], [0, 0, Math.PI / 4]);
     });
-    add(g, new THREE.SphereGeometry(0.12, 20, 14), GLOW(0xe4b85a, 0.95), [0, 0.72, 0.18]);
     return [{ g, side: -1, x: -9.2, z: 0.7, r: 1.04, h: 1.32, c: 0xe4b85a }];
   },
 
