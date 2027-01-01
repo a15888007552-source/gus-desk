@@ -30,7 +30,7 @@ async function ask(id){if(up)return;up=true;const v=document.createElement('div'
   if(!a){// 没取下来就留着字，回车再试；输错了云遮过来，云还没散时敲的字也算
    if(net){busy=false;foc();toast('没取下来，再试一次');return}
    hold=true;busy=false;inp.value='';foc();await sea.cloud();hold=false;if(up&&!busy)sea.set(size());return}
-  inp.blur();inp.value='';L.set('vault',head.id);q('.home').classList.add('off');await sea.flood();q('.lit').style.opacity=1;
+  inp.blur();inp.value='';L.set('vault',head.id);navigator.storage?.persist?.().catch(()=>{});q('.home').classList.add('off');await sea.flood();q('.lit').style.opacity=1;
   const to=id&&a.some(x=>x.id===id)?id:a[0].id,h0='#/b/'+to;B?.remove();B=null;if(location.hash===h0)await route();else location.hash=h0;
   for(let i=0;i<30&&!document.querySelector('.see.on');i++)await new Promise(r=>setTimeout(r,40));
   const g=document.querySelector('.see')?.getBoundingClientRect(),h=g&&g.width?[g.width/2,g.left+g.width/2,g.top+g.height/2]:hole();await move({clipPath:big(h)},{clipPath:C(h[0],h[1],h[2])},{duration:900,easing:'cubic-bezier(.5,0,.1,1)'});await move({opacity:1},{opacity:0},{duration:420,easing:'ease'});over();if(id)UI.enter(to)};
