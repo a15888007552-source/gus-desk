@@ -65,3 +65,4 @@ body.sky #sky{opacity:1;visibility:visible;transition:opacity .8s}
 #sky.on .a{opacity:.3}#sky.on text:not(.h){opacity:.3}
 #sky text{fill:var(--ink);font-family:'EB Garamond',var(--zh);letter-spacing:.05em}#sky text.t{fill:var(--bg);font-family:var(--zh)}#sky.on text.t{opacity:1}
 body.sky{touch-action:manipulation}body.sk #name{display:none}
+#sky.nf text{opacity:0}
