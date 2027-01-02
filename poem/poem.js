@@ -30,11 +30,13 @@ if(!own||!G){if(!POEMS[ID])return location.replace('../#/'+(own?'b/'+ID:''));con
  // 诗名先用分行表里的，正文随后到
  G=c.g;full=false;/* 存下来的那份要是坏了，扔掉重取一次；再对不上才是书换了版 */
  text=ep.then(b=>calm.then(()=>site(c,b).catch(async e=>{console.warn(e);await toss(EU);return site(c,await get(EU,'arrayBuffer'))}))).then(x=>{book.g=x;full=true;if(mode==='ring')[...rays.children].forEach((e,i)=>e.classList.toggle('bud',!!bud(list()[i])))},e=>{back(e);return new Promise(()=>{})});B0=POEMS[ID]}
+const plain=s=>s.replace(/\ue000.*?\ue001/g,'');const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
 const book={t:B0.t,a:B0.a||'',g:G};document.title=book.t;
+// 无题的诗拿首句当题目，书里给它加了引号和省略号：绕着圆排的时候去掉。笔记认的是原来的题目，先记下
+if(own)for(const x of G)for(const q of x.p){const bare=s=>plain(s).replace(/[\s\p{P}]/gu,''),m=/^[“"](.+?)[”"]$/.exec(q.t);let t=q.t.replace(/（“(.+?)…*”）$/,'（$1）');if(m){const k=bare(m[1]).slice(0,5),b=bare(q.s.flatMap(s=>s.l).join(''));if(b.startsWith(k)||k.length>4&&b.includes(k))t=m[1].replace(/…+$/,'')}if(t!==q.t){q._k=hash(q.t+plain(q.s[0].l[0]));q.t=t}}
 const still=/still/.test(location.search)||matchMedia('(prefers-reduced-motion:reduce)').matches,raf=f=>still?setTimeout(()=>f(performance.now()),4):requestAnimationFrame(f),T=ms=>still?1:ms;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mod=(a,n)=>((a%n)+n)%n,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const plain=s=>s.replace(/\ue000.*?\ue001/g,'');
 
 /* ---- 墨粉：图由 toner.py 做好 ---- */
 const N=12,masks=[...Array(N)].map((_,k)=>`url(m${k}.webp)`);
@@ -123,14 +125,14 @@ function split(q){cx.font=orig?"100px 'EB Garamond',serif":`100px ${FAM}`;const 
   const R=a=>a.reduce((n,x)=>n+row(x,fs),0);if(R(l)<=mx)return[{h:s.h,l}];const o=[];let h=s.h;while(l.length){if(R(l)<=mx){o.push({h,l});break}let k=1,b=1e9,c=0;for(let i=1;i<l.length;i++){c+=row(l[i-1],fs);if(c>mx)break;const v=(END.test(plain(l[i-1].x))?0:3)+Math.abs(c-mx*.72)*.4+(l.length-i<2?4:0);if(v<=b){b=v;k=i}}o.push({h,l:l.slice(0,k)});h=null;l=l.slice(k)}return o});
  const aim=ss.length>40?mx:n/ss.length<3?Math.min(7,mx):0,sc=[];for(const s of ss){const c=sc[sc.length-1];if(aim&&c&&!s.h&&rows([...c,s],false,fs)<=aim+.01)c.push(s);else sc.push([s])}
  return{fs,sc}}
-let cut=null;const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+let cut=null;
 const SPOT=[[0,.5],[1,.42],[0,.7],[1,.6],[0,.3],[.5,.5],[1,.75]];
 function compose(){const q=list()[p],s=cut.sc[sc],h=hash(q.t+p),many=cut.sc.length>1,N=q.n||{},mine=notesOf(q);
  // 注的小圆放在标点前面；自己写过想法的句子画一道细线
  const line=l=>{const x=l.x.replace(/([，。；：！？、…—]+)((?:\ue000\d+\ue001)+)/g,'$2$1');let o=l.o,t='';for(const k of x.split(/(\ue000\d+\ue001)/)){if(!k)continue;if(k[0]==='\ue000'){const n=k.slice(1,-1);if(N[n])t+=`<button class="nt" data-n="${n}" aria-label="注"></button>`;continue}
    let a=0;const z=o+k.length;for(const m of mine){const b=Math.max(m.s,o+a),e=Math.min(m.e,z);if(e<=b)continue;t+=esc(k.slice(a,b-o))+`<u data-u="${m.id}">${esc(k.slice(b-o,e-o))}</u>`;a=e-o}t+=esc(k.slice(a));o=z}return t};
  poem.style.fontSize=cut.fs+'px';poem.style.width='';const ML=wide?(q.pr?Math.min(W*.66,Math.max(620,H*.95)):W*.7):W-44;poem.classList.toggle('or',orig);
- const head=sc?'':`<h1>${esc(q.t)}${N['*']?'<button class="nt" data-n="*" aria-label="注"></button>':''}<small>${esc(book.a)}</small>${rnd?`<small class="src" role="button">《${esc(book.t)}》${book.g[g].t&&book.g[g].t!==book.t?' · '+esc(book.g[g].t):''} · 第 ${book.g[g].r?esc(q.t):p+1} 首</small>`:''}${q.o?'<button class="tw" aria-label="原文"></button>':''}${q.d?`<em>${esc(plain(q.d)).replace(/\n/g,'<br>')}</em>`:''}</h1>`,body=a=>a.map(v=>`<div>${v.h?`<h2>${esc(v.h)}</h2>`:''}${v.l.map(l=>`<p data-o="${l.o}" class="${q.pr&&!orig?'pr'+(l.go?' go':''):wid(l.x)*cut.fs<=ML?'fit':''}">${line(l)}</p>`).join('')}</div>`).join('');
+ const head=sc?'':`<h1>${esc(q.t)}${N['*']?'<button class="nt" data-n="*" aria-label="注"></button>':''}<small>${esc(book.a)}</small>${rnd?`<small class="src" role="button">《${esc(book.t)}》${book.g[g].t&&book.g[g].t!==book.t?' · '+esc(book.g[g].t):''} · 第 ${book.g[g].r?book.g[g].r[0]+p:p+1} 首</small>`:''}${q.o?'<button class="tw" aria-label="原文"></button>':''}${q.d?`<em>${esc(plain(q.d)).replace(/\n/g,'<br>')}</em>`:''}</h1>`,body=a=>a.map(v=>`<div>${v.h?`<h2>${esc(v.h)}</h2>`:''}${v.l.map(l=>`<p data-o="${l.o}" class="${q.pr&&!orig?'pr'+(l.go?' go':''):wid(l.x)*cut.fs<=ML?'fit':''}">${line(l)}</p>`).join('')}</div>`).join('');
  poem.classList.toggle('two',!!cut.two);poem.style.maxWidth=cut.two?'none':ML+2+'px';poem.style.left=poem.style.top='0px';const mx=wide?W*.115:22,my=H*(wide?.09:.085);let x,y,spot,b;
  if(cut.two){poem.innerHTML=`<section>${head+body(s.slice(0,cut.two))}</section><section>${body(s.slice(cut.two))}</section>`;const[A,Z]=poem.children;poem.style.left=poem.style.top='0px';b=poem.getBoundingClientRect();const h1=A.offsetHeight,h2=Z.offsetHeight,drop=Math.max(cut.fs*3.7,h1-h2),hh=Math.max(h1,drop+h2);Z.style.marginTop=drop+'px';spot=[0,.6];x=Math.max(24,(W-b.width)*.5);y=(H-hh)/2;poem.style.left=Math.round(x)+'px';poem.style.top=Math.round(y)+'px'}
  else{poem.innerHTML=head+body(s);b=poem.getBoundingClientRect();spot=many?[(h+sc)%2,.34+.32*((sc*.618+h%7/7)%1)]:SPOT[h%SPOT.length];
