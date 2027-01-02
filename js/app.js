@@ -56,7 +56,7 @@ function wheel(k,id){head();const m=MOOD[k],a=sorted().filter(b=>b.e===k),I0=MOO
   for(const n of[1,-1]){const x=MOODS[(I0+n+12)%12].k;setTimeout(()=>{pic(`mood/${x}_b.webp?2`);pic(`mood/${x}.webp?2`)},700)}}
  pin=null;see(null);if(id){pin=id;see(id);}}
 let shown=null;
-const preGot=new Set(),preGet=id=>{const b=id&&Store.book(id);if(!b?.v||b.own||preGot.has(id))return;preGot.add(id);PREGET('prefetch',PRE(id,null,''))};
+const preGot=new Set(),preGet=id=>{const b=id&&Store.book(id);if(b?.own&&SKY[id]&&!preGot.has(id)){preGot.add(id);PREGET('prefetch',SKYGET(id));return}if(!b?.v||b.own||preGot.has(id))return;preGot.add(id);PREGET('prefetch',PRE(id,null,''))};
 function see(id){if(shown===id&&id)return;shown=id;preGet(id);if(id&&Store.book(id)?.lock)Vault.load();const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);const art=b&&(hasCover(b.id)||b.v);e.parentNode.classList.toggle('dim',!!b);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
  const off=()=>{e.classList.remove('on');e.parentNode.classList.remove('solo')},show=async()=>{if(shown!==id||!e.isConnected)return;e.innerHTML=b.v&&(b.own||!hasCover(b.id))?moon(b):round(b);if(plateKey(id))await Promise.all([...e.querySelectorAll('.pl:empty')].map(async p=>{p.innerHTML=await preloadPlate(id)}));if(shown!==id||!e.isConnected)return;e.offsetWidth;e.classList.add('on');e.parentNode.classList.add('solo')};
  if(!art){off();return}const u=rimg(id);if(u&&!got.has(u)){off();pic(u).then(()=>{got.add(u);show()})}else if(plateKey(id)&&!gotP.has(id)){off();preloadPlate(id).then(()=>{gotP.add(id);show()})}else show()}

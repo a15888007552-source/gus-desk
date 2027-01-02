@@ -57,3 +57,11 @@ body.read:not(.awake):not(.edit){cursor:none}
 @media (max-width:760px){#poem{line-height:1.84}#note{font-size:15px}}
 @media (prefers-reduced-motion:reduce){#dot,html.via #ecl,#ecl.on{animation:none}html.via #ecl,#ecl.on{opacity:0}}
 html.via #moon{opacity:0}
+/* 星图：一整张刻线图；指到哪颗，别的退淡 */
+#sky{position:fixed;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}#sky[hidden]{display:none}
+body.sky #sky{opacity:1;visibility:visible;transition:opacity .8s}
+#sky i,#sky svg{position:absolute;inset:0;width:100%;height:100%}#sky i{background:var(--ink);mask-size:100% 100%;-webkit-mask-size:100% 100%}
+#sky .a,#sky text{transition:opacity .35s}#sky .a{will-change:opacity}#sky .b{clip-path:polygon(0 0,0 0,0 0)}
+#sky.on .a{opacity:.3}#sky.on text:not(.h){opacity:.3}
+#sky text{fill:var(--ink);font-family:'EB Garamond',var(--zh);letter-spacing:.05em}#sky text.t{fill:var(--bg);font-family:var(--zh)}#sky.on text.t{opacity:1}
+body.sky{touch-action:manipulation}body.sk #name{display:none}
