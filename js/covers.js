@@ -377,5 +377,5 @@ window.plateKey=id=>!RO[id]&&C[id]&&(String(C[id]).match(/pl\('(\w+)'/)||[])[1];
 const fetchPlate=k=>{if(!plates.has(k))plates.set(k,fetch(`covers/${k}.svg`).then(r=>r.text()));return plates.get(k)};
 window.preloadPlate=id=>{const k=plateKey(id);return k?fetchPlate(k):Promise.resolve()};
 window.plates=root=>root.querySelectorAll('.pl:empty').forEach(async e=>{e.innerHTML=await fetchPlate(e.dataset.pl)});
-window.hasCover=id=>!!C[id];window.esc=esc;
+window.hasCover=id=>!!C[id];window.addCover=(id,c,r)=>{C[id]=c;RO[id]=r};window.esc=esc;
 })();

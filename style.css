@@ -1,6 +1,6 @@
 @font-face{font-family:'Gus Mood';src:url(fonts/mood.woff2) format('woff2');font-display:block}
 /* 首页书名专用，只含书名用字；缺的字退回 Noto Serif SC。加书后跑 tools/ring_font.py */
-@font-face{font-family:'Gus Ring';font-weight:300 700;font-display:swap;src:url(fonts/ring.woff2?1) format('woff2');unicode-range:U+2E80-FFEF}@font-face{font-family:'Gus Ring';font-weight:300 700;font-display:swap;src:url(fonts/ring-l.woff2?1) format('woff2');unicode-range:U+20-2BFF}
+@font-face{font-family:'Gus Ring';font-weight:300 700;font-display:swap;src:url(fonts/ring.woff2?1) format('woff2');unicode-range:U+2E80-FFEF}@font-face{font-family:'Gus Ring';font-weight:300 700;font-display:swap;src:url(fonts/ring2.woff2?1) format('woff2');unicode-range:U+52A0,U+5373,U+5824,U+585E,U+590F,U+5960,U+5A5A,U+5BFC,U+5EB7,U+5F7C,U+65AD,U+660F,U+666E,U+672A,U+68AD,U+6B64,U+72FC,U+7AE5,U+7F2A,U+800C,U+8499,U+8DF5,U+8F6E,U+9732,U+975E,U+9EC4,U+9F50}@font-face{font-family:'Gus Ring';font-weight:300 700;font-display:swap;src:url(fonts/ring-l.woff2?1) format('woff2');unicode-range:U+20-2BFF}
 *{box-sizing:border-box}
 :root{--f:#E8BDB0;--t:#6E1A2A;--e:cubic-bezier(.2,.8,.2,1);--pad:clamp(18px,3.2vw,64px)}
 html{background:var(--f);transition:background-color .55s var(--e);-webkit-text-size-adjust:100%}
@@ -93,3 +93,7 @@ body:has(.o.leave.v){background:var(--v)!important}
 .o.dive{pointer-events:none}.o.dive .bg,.o.dive .disc{opacity:0;transition:opacity .5s ease}.vs i,.vs b{transition:opacity .38s ease}.o.dive .vs i,.o.dive .vs b{opacity:0}body:has(.o.dive){background:var(--v)!important}#top{transition:opacity .4s ease}body:has(.o.dive) #top{opacity:0}.ring{transition:opacity .5s}
 /* 进诗集要等的时候，暗圆掠过月亮 */
 .see>.ecl{position:absolute;inset:0;border-radius:50%;animation:ecl 2.8s cubic-bezier(.45,.1,.55,.9) 1s infinite backwards}@keyframes ecl{from{transform:translateX(-101%) scale(.94)}to{transform:translateX(101%) scale(.94)}}@media (prefers-reduced-motion:reduce){.see>.ecl{display:none}}
+
+/* 上锁的书架：输密码、取书；找书时按作者成组 */
+.ask.shelf form{display:grid;justify-items:center;gap:20px}.ask.shelf input{width:100%;padding:6px 2px 9px;border:0;border-bottom:1.5px solid currentColor;background:none;color:inherit;font:500 18px/1.4 'Noto Serif SC',serif;text-align:center;outline:0}.ask.shelf input::placeholder{color:inherit;opacity:.62}.ask.shelf form>div{display:flex;gap:30px}.ask.shelf .ln{display:block;width:62%;height:2px;background:color-mix(in oklab,currentColor 26%,transparent)}.ask.shelf .ln span{display:block;height:100%;background:currentColor;transform:scaleX(.03);transform-origin:0 50%;transition:transform .2s}
+.find .res .who{display:flex;max-width:none;flex-wrap:wrap;gap:4px 22px;padding:20px 0 16px}.find .who button{width:auto;padding:6px 0;font:500 17px/1.4 'Noto Serif SC',serif;opacity:.86}.who button:hover,.who button:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:6px;outline:0}.who sup{margin-left:3px;font-size:11px;opacity:.7;font-family:'EB Garamond',serif}

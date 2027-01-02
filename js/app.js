@@ -57,7 +57,7 @@ function wheel(k,id){head();const m=MOOD[k],a=sorted().filter(b=>b.e===k),I0=MOO
  pin=null;see(null);if(id){pin=id;see(id);}}
 let shown=null;
 const preGot=new Set(),preGet=id=>{const b=id&&Store.book(id);if(b?.own&&SKY[id]&&!preGot.has(id)){preGot.add(id);PREGET('prefetch',SKYGET(id));return}if(!b?.v||b.own||preGot.has(id))return;preGot.add(id);PREGET('prefetch',PRE(id,null,''))};
-function see(id){if(shown===id&&id)return;shown=id;preGet(id);if(id&&Store.book(id)?.lock)Vault.load();const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);const art=b&&(hasCover(b.id)||b.v);e.parentNode.classList.toggle('dim',!!b);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+function see(id){if(shown===id&&id)return;shown=id;preGet(id);if(id&&Store.book(id)?.lock===1)Vault.load();const e=$('.see'),r=$('.ring:not(.go)');if(!e)return;const b=id&&Store.book(id);const art=b&&(hasCover(b.id)||b.v);e.parentNode.classList.toggle('dim',!!b);r&&r.querySelectorAll('.bk').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
  const off=()=>{e.classList.remove('on');e.parentNode.classList.remove('solo')},show=async()=>{if(shown!==id||!e.isConnected)return;e.innerHTML=b.v&&(b.own||!hasCover(b.id))?moon(b):round(b);if(plateKey(id))await Promise.all([...e.querySelectorAll('.pl:empty')].map(async p=>{p.innerHTML=await preloadPlate(id)}));if(shown!==id||!e.isConnected)return;e.offsetWidth;e.classList.add('on');e.parentNode.classList.add('solo')};
  if(!art){off();return}const u=rimg(id);if(u&&!got.has(u)){off();pic(u).then(()=>{got.add(u);show()})}else if(plateKey(id)&&!gotP.has(id)){off();preloadPlate(id).then(()=>{gotP.add(id);show()})}else show()}
 // 诗集没有封面画：两种颜色一轮褪了墨的月亮
@@ -75,7 +75,7 @@ const dive=async(id,c)=>{const o=$('.o'),e=$('.see'),u='poem/?b='+id;for(let i=0
  g&&anim(g,[{transform:'none',opacity:1},{transform:'scale(1.14) rotate(7deg)',opacity:0}],{duration:520,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
  anim(e,[{transform:'none'},{transform:`translate(${(w?W/2:0)-q.left-q.width/2}px,${H/2-q.top-q.height/2}px) scale(${2*r/q.width})`}],{duration:640,easing:'cubic-bezier(.5,0,.15,1)',fill:'forwards'});e.insertAdjacentHTML('beforeend',`<i class="ecl" style="background:${c}"></i>`);setTimeout(()=>location.href=u,650)};
 const lite=()=>matchMedia('(max-width:820px) and (pointer:coarse)').matches||(innerWidth<820&&navigator.maxTouchPoints>0);
-const enter=id=>{const b=Store.book(id);if(b.lock){Vault.ask(id);return}if(b.v){dive(id,MOOD[b.e].f);return}if(BOOKS.some(x=>x.id===id)&&!b.own){if(lite()){location.hash='#/read/'+id;return}leave('folio/?b='+id);return}if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
+const enter=id=>{const b=Store.book(id);if(b.lock){b.lock===2?Shelf.enter(id):Vault.ask(id);return}if(b.v){dive(id,MOOD[b.e].f);return}if(BOOKS.some(x=>x.id===id)&&!b.own){if(lite()){location.hash='#/read/'+id;return}leave('folio/?b='+id);return}if(ready(b))location.hash='#/read/'+id;else{toast(`选《${b.t}》的文件`);put(id)}};
 const turn=n=>{const i=MOODS.findIndex(m=>m.k===now);location.hash='#/m/'+MOODS[(i+n+12)%12].k};
 V.addEventListener('click',e=>{if(!$('.o'))return;const g=e.target.closest('.bk')?.dataset.id;
  if(e.target.closest('.disc')&&!pin){turn(1);return}
@@ -110,8 +110,9 @@ function mood(b){open('pick',`<div class="grid">${MOODS.map((m,i)=>`<button data
  $('.grid',LY).onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;const a=L.get('mood',{});a[b.id]=k;L.set('mood',a);close();now=null;route()}}
 window.UI.mood=mood;
 function find(){open('find',`<input type="search" placeholder="书名、作者、人物" aria-label="搜索" enterkeyhint="go"><button class="x" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="res"></div>`,'搜索');$('.x',LY).onclick=close;const i=$('input',LY),r=$('.res',LY);
- const go=()=>{const q=i.value.trim().toLowerCase(),a=sorted().filter(b=>!q||[b.t,b.a,b.c,b.o,MOOD[b.e].z].join(' ').toLowerCase().includes(q));let e='';r.scrollTop=0;r.innerHTML=a.map(b=>{const z=b.e===e?'':MOOD[b.e].z;e=b.e;return `<a href="#/b/${b.id}"${z?' class="n"':''}><i>${z}</i><b>${esc(b.t)}</b><span>${esc(b.a||'')}</span></a>`}).join('')||'<p>没有</p>'};
- i.oninput=go;go();r.onclick=e=>{if(e.target.closest('a'))close()};i.onkeydown=e=>{if(e.key==='Enter'){const a=$('a',r);if(a){e.preventDefault();close();location.hash=a.getAttribute('href')}}};
+ const last=a=>{const x=a.split(/[·\s]/).pop();return x.length>1?x:a},who=()=>{const m={};for(const b of Store.books())for(const a of (b.a||'').split(/[、，]/))if(/[\u4e00-\u9fff]/.test(a))(m[a]??=[]).push(b);const k=Object.keys(m);return Object.entries(m).filter(x=>x[1].length>2).sort((a,b)=>b[1].length-a[1].length).map(([a,v])=>[k.filter(x=>x.endsWith(last(a))).length>1?a:last(a),v])};
+ const go=()=>{const q=i.value.trim().toLowerCase(),a=sorted().filter(b=>!q||[b.t,b.a,b.c,b.o,MOOD[b.e].z].join(' ').toLowerCase().includes(q));let e='';r.scrollTop=0;r.innerHTML=(q?'':`<div class="who">${who().map(([k,v])=>`<button data-w="${esc(k)}">${esc(k)}<sup>${v.length}</sup></button>`).join('')}</div>`)+a.map(b=>{const z=b.e===e?'':MOOD[b.e].z;e=b.e;return `<a href="#/b/${b.id}"${z?' class="n"':''}><i>${z}</i><b>${esc(b.t)}</b><span>${esc(b.a||'')}</span></a>`}).join('')||'<p>没有</p>'};
+ i.oninput=go;go();r.onclick=e=>{const w=e.target.closest('[data-w]');if(w){i.value=w.dataset.w;go();i.focus();return}if(e.target.closest('a'))close()};i.onkeydown=e=>{if(e.key==='Enter'){const a=$('a',r);if(a){e.preventDefault();close();location.hash=a.getAttribute('href')}}};
  LY.onkeydown=e=>{if(!LY.classList.contains('find')||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();const a=[...r.querySelectorAll('a')],k=a.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1);(k<0?i:a[Math.min(k,a.length-1)])?.focus()}}
 
 /* ---- 路由 ---- */
