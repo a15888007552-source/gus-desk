@@ -139,7 +139,7 @@ addEventListener('DOMContentLoaded',route);
  const go=()=>{while(on<3&&q.length){const u=q.shift();on++;fetch(u,{priority:'low'}).then(r=>{const k=r.clone();if(r.ok&&typeof caches!=='undefined'&&(!/^folio\/books\//.test(u)||/\?v=/.test(u))&&!(u==='poem/'&&navigator.serviceWorker?.controller))caches.open('gusdesk-ui-v2').then(c=>c.put(u,k)).catch(()=>{});return r.blob()}).catch(()=>{}).finally(()=>{on--;go()})}};
  const add=u=>{if(u&&!done.has(u)){done.add(u);q.push(u)}};
  const ed=i=>5+(globalThis.BOOKREV?.[i]||0)/100;
- const ring=()=>{if(liteMob)return;document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(BOOKS.some(b=>b.id===i)){add(`folio/books/${i}.json?${ed(i)}`);add(`folio/books/${i}.jpg?${ed(i)}`)}});go()};
+ const ring=()=>{if(liteMob)return;document.querySelectorAll('.bk[data-id]').forEach(e=>{const i=e.dataset.id;if(!POEMS[i]&&BOOKS.some(b=>b.id===i)){add(`folio/books/${i}.json?${ed(i)}`);add(`folio/books/${i}.jpg?${ed(i)}`)}});go()};
  const warm=async()=>{
   // 桌面端先预热 3D 阅读页程序；手机轻装模式下不抢跑 4 MB 3D 资产，把带宽留给当前点开的书
   if(!liteMob){try{const a=await(await fetch('folio/preload.json?6',{priority:'low'})).json();['folio/css/app.css','folio/css/desk.css','folio/fonts/folio-serif.woff2','folio/assets/gus-song.woff2'].forEach(add);a.forEach(x=>add('folio/'+x));go()}catch(e){}}

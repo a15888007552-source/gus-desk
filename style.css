@@ -1,4 +1,6 @@
 @font-face{font-family:'Gus Mood';src:url(fonts/mood.woff2) format('woff2');font-display:block}
+/* 首页书名专用，只含书名用字；缺的字退回 Noto Serif SC。加书后跑 tools/ring_font.py */
+@font-face{font-family:'Gus Ring';font-weight:300 700;font-display:swap;src:url(fonts/ring.woff2?1) format('woff2');unicode-range:U+2E80-FFEF}@font-face{font-family:'Gus Ring';font-weight:300 700;font-display:swap;src:url(fonts/ring-l.woff2?1) format('woff2');unicode-range:U+20-2BFF}
 *{box-sizing:border-box}
 :root{--f:#E8BDB0;--t:#6E1A2A;--e:cubic-bezier(.2,.8,.2,1);--pad:clamp(18px,3.2vw,64px)}
 html{background:var(--f);transition:background-color .55s var(--e);-webkit-text-size-adjust:100%}
@@ -23,6 +25,7 @@ h1,h2,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 .sw button:hover{opacity:1;transform:translateY(-2px)}
 .sw button.on{flex:2.2;opacity:1;transform:none}
 .sw button.on::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--t);opacity:.88}
+.bar-sub,.bar-sub button{font-family:'Gus Ring','Noto Serif SC','Songti SC',serif}
 .bar-sub{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;letter-spacing:.12em;line-height:1;height:15px;color:var(--t);white-space:nowrap}
 .bar-sub button{opacity:.84;transition:opacity .2s;padding:2px 3px}
 .bar-sub button:hover{opacity:1}.bar-sub button{position:relative}.sw button::before{content:'';position:absolute;inset:-4px -1px -2px}
@@ -40,7 +43,7 @@ h1,h2,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 .bg,.bg i,.pic,.pic i{position:absolute;inset:0;background-size:cover;background-position:center}
 .hold,.disc,.see{position:absolute;left:50%;top:50%}
 .hold{width:calc(var(--u)*1000);height:calc(var(--u)*1000);margin:calc(var(--u)*-500)}.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ring.go{pointer-events:none}
-.ring text{font-family:'Noto Serif SC','Songti SC',serif;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:var(--t);pointer-events:none}
+.ring text{font-family:'Gus Ring','Noto Serif SC','Songti SC',serif;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:var(--t);pointer-events:none}
 .bk{cursor:pointer;outline:0;transition:opacity .4s}.bk path{fill:none;stroke:transparent;pointer-events:stroke}.dim .bk:not(.on){opacity:.42}.bk:focus-visible text{text-decoration:underline}
 .disc,.see{width:var(--D);height:var(--D);margin:calc(var(--D)/-2);border-radius:50%}
 .disc{overflow:hidden;color:#FBEEDD;transform:translateZ(0)}.pic{transition:transform 1.4s var(--e)}.disc:hover .pic{transform:scale(1.05)}
